@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PixelChart, type ChartLine } from "@/components/sim/PixelChart";
 import { isLatest, simulateInWorker } from "@/lib/sim/browser/client";
 import { cloneScenario, PRESETS, type Scenario } from "@/lib/sim/presets";
+import type { CacheSpec } from "@/lib/sim/cache";
 import type { ScenarioRun } from "@/lib/sim/run";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
@@ -42,6 +43,33 @@ function Stat({ label, value, warn }: { label: string; value: string; warn?: boo
     <div className="panel px-3 py-2">
       <div className="text-xs opacity-70">{label}</div>
       <div className={`font-display text-lg ${warn ? "text-red-300" : "text-amber-200"}`}>{value}</div>
+    </div>
+  );
+}
+
+/** Cache-aside settings of a call: the call happens only on a miss (ARCH §4, Che approximation). */
+function CacheFields({ cache, onEdit }: { cache: CacheSpec; onEdit: (f: (c: CacheSpec) => void) => void }) {
+  const flush = cache.flushAt[0];
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="cache-fields">
+      <p className="mb-2 text-xs opacity-75">
+        Cache in front ({cache.policy.toUpperCase()}): this call is made only on a miss. Hit ratio from the {cache.policy === "lru" ? "Che approximation" : "TTL renewal formula"} over Zipf({cache.zipf}) keys.
+      </p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <NumField label="keys" value={cache.keys} step={1000} min={1} max={1_000_000} onChange={(v) => onEdit((c) => (c.keys = Math.min(1_000_000, Math.max(1, Math.round(v)))))} />
+        <NumField label="zipf s" value={cache.zipf} step={0.1} max={3} onChange={(v) => onEdit((c) => (c.zipf = Math.min(3, Math.max(0, v))))} />
+        {cache.policy === "lru" ? (
+          <NumField label="capacity (entries)" value={cache.capacity} step={500} onChange={(v) => onEdit((c) => (c.capacity = Math.max(0, Math.round(v))))} />
+        ) : (
+          <NumField label="ttl (s)" value={cache.ttl} step={1} onChange={(v) => onEdit((c) => (c.ttl = Math.max(0, v)))} />
+        )}
+        <NumField
+          label="flush at s (-1 off)"
+          value={flush ?? -1}
+          min={-1}
+          onChange={(v) => onEdit((c) => (c.flushAt = v < 0 ? [] : [Math.round(v)]))}
+        />
+      </div>
     </div>
   );
 }
@@ -146,6 +174,15 @@ export default function SimPage() {
               unit="requests waiting"
               lines={Object.keys(charts.s.nodes).map((id, i) => ({ label: id, color: NODE_COLORS[i % NODE_COLORS.length], values: charts.s.nodes[id].backlog }))}
             />
+            {Object.keys(charts.s.cacheHit).length > 0 && (
+              <PixelChart
+                testId="chart-cache"
+                title="Cache hit ratio"
+                unit="share of lookups"
+                lines={Object.entries(charts.s.cacheHit).map(([key, values], i) => ({ label: key, color: NODE_COLORS[(i + 2) % NODE_COLORS.length], values }))}
+                max={1}
+              />
+            )}
           </section>
         )}
 
@@ -182,6 +219,7 @@ export default function SimPage() {
                       <NumField label="retries" value={e.retries} max={10} onChange={(v) => edit((s) => (s.topology.edges[i].retries = Math.min(10, Math.max(0, Math.round(v)))))} />
                       <NumField label="latency (ms)" value={+(e.latency * 1000).toFixed(3)} step={0.5} onChange={(v) => edit((s) => (s.topology.edges[i].latency = Math.max(0, v) / 1000))} />
                     </div>
+                    {e.cache && <CacheFields cache={e.cache} onEdit={(f) => edit((s) => f(s.topology.edges[i].cache as CacheSpec))} />}
                   </fieldset>
                 ))}
               </div>

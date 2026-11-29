@@ -1,4 +1,5 @@
 // Topology and traffic types for the fluid tick model (ARCH §4). Pure data plus validation.
+import type { CacheSpec } from "./cache";
 
 export interface ComponentSpec {
   id: string;
@@ -21,6 +22,11 @@ export interface EdgeSpec {
   latency: number;
   /** Extra attempts after a failed call (0 = no retry). */
   retries: number;
+  /**
+   * Cache-aside in front of `to`: the caller looks up a cache first and calls `to` only on a miss,
+   * so the effective weight each tick is weight x (1 - hit ratio from the cache model).
+   */
+  cache?: CacheSpec;
 }
 
 export interface Topology {
@@ -68,6 +74,7 @@ export function topologicalOrder(topology: Topology): string[] {
     if (!(e.weight >= 0 && e.weight <= 1)) throw new RangeError(`edge ${e.from}->${e.to}: weight must be in [0, 1]`);
     if (!(e.latency >= 0)) throw new RangeError(`edge ${e.from}->${e.to}: latency must be non-negative`);
     if (!Number.isInteger(e.retries) || e.retries < 0) throw new RangeError(`edge ${e.from}->${e.to}: retries must be a non-negative integer`);
+    if (e.cache) validateCache(`edge ${e.from}->${e.to}`, e.cache);
     indegree.set(e.to, (indegree.get(e.to) ?? 0) + 1);
   }
   const order: string[] = [];
@@ -78,10 +85,19 @@ export function topologicalOrder(topology: Topology): string[] {
     for (const e of topology.edges) {
       if (e.from !== id) continue;
       const left = (indegree.get(e.to) ?? 0) - 1;
-      indegree.set(e.to, left);
+      if (e.cache) validateCache(`edge ${e.from}->${e.to}`, e.cache);
+    indegree.set(e.to, left);
       if (left === 0) ready.push(e.to);
     }
   }
   if (order.length !== ids.size) throw new Error("topology has a cycle");
   return order;
+}
+
+function validateCache(where: string, c: CacheSpec): void {
+  if (!Number.isInteger(c.keys) || c.keys < 1 || c.keys > 1_000_000) throw new RangeError(`${where}: cache keys must be an integer in [1, 1e6]`);
+  if (!(c.zipf >= 0 && c.zipf <= 3)) throw new RangeError(`${where}: zipf must be in [0, 3]`);
+  if (c.policy !== "lru" && c.policy !== "ttl") throw new RangeError(`${where}: unknown cache policy`);
+  if (!(c.capacity >= 0) || !(c.ttl >= 0)) throw new RangeError(`${where}: capacity and ttl must be non-negative`);
+  if (!c.flushAt.every((t) => Number.isFinite(t) && t >= 0)) throw new RangeError(`${where}: flush times must be non-negative`);
 }

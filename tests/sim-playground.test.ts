@@ -77,12 +77,61 @@ describe("preset lessons hold in the model", () => {
     expect(none.series.nodes.orders.rho[30]).toBeCloseTo(0.75, 6);
     expect(three.series.nodes.orders.rho[40]).toBeCloseTo(0.75, 6);
   });
+
+  it("cache-flush: healthy before the flush, sheds load while refilling, a bigger cache does not shorten it", () => {
+    const base = run("cache-flush");
+    const hits = base.series.cacheHit["api->db"];
+    expect(hits).toHaveLength(120);
+    expect(hits[59]).toBeGreaterThan(0.7);
+    expect(hits[60]).toBeLessThan(0.5);
+    expect(base.series.nodes.db.rho[59]).toBeLessThan(0.9);
+    expect(base.series.nodes.db.rho[60]).toBeGreaterThan(1.5);
+    expect(base.summary.unhealthyTicks).toBeGreaterThan(0);
+    expect(base.summary.lastUnhealthy).toBeGreaterThanOrEqual(60);
+    expect(base.summary.lastUnhealthy).toBeLessThan(70);
+    expect(base.series.errors.slice(0, 60).every((e) => e === 0)).toBe(true);
+
+    const bigger = run("cache-flush", (s) => (s.topology.edges[1].cache!.capacity = 10_000));
+    expect(bigger.series.cacheHit["api->db"][59]).toBeGreaterThan(hits[59] + 0.05);
+    // While refilling, both caches hold every key requested since the flush, so the misses match.
+    for (let t = 60; t < 64; t++) expect(bigger.series.cacheHit["api->db"][t]).toBeCloseTo(hits[t], 9);
+    expect(bigger.summary.unhealthyTicks).toBe(base.summary.unhealthyTicks);
+
+    const headroom = run("cache-flush", (s) => (s.topology.components[2].servers = 9));
+    expect(headroom.summary.unhealthyTicks).toBe(0);
+    const coldStart = run("cache-flush", (s) => (s.topology.edges[1].cache!.startWarm = false));
+    expect(coldStart.series.errors[0]).toBeGreaterThan(0);
+  });
+});
+
+describe("cached edges in the tick model", () => {
+  it("call load is weight × miss ratio, and a cache holding every key sends nothing once warm", () => {
+    const scenario = cloneScenario(presetById("cache-flush")!);
+    const { series } = runScenario(scenario);
+    for (const t of [10, 60, 90]) {
+      expect(series.nodes.db.rho[t] * 500).toBeCloseTo(1500 * (1 - series.cacheHit["api->db"][t]), 6);
+    }
+    scenario.topology.edges[1].cache!.capacity = 50_000;
+    const all = runScenario(scenario);
+    expect(all.series.cacheHit["api->db"][30]).toBe(1);
+    expect(all.series.nodes.db.rho[30]).toBe(0);
+  });
+
+  it("rejects a malformed cache", () => {
+    const scenario = cloneScenario(presetById("cache-flush")!);
+    scenario.topology.edges[1].cache!.zipf = -1;
+    expect(() => topologicalOrder(scenario.topology)).toThrow(/zipf/);
+  });
 });
 
 describe("performance budget (ARCH §4)", () => {
   it("a 10-minute wave over 20 components runs well inside 2 s", () => {
     const components = Array.from({ length: 20 }, (_, i) => ({ id: `c${i}`, servers: 4, serviceRate: 100, queueLimit: 500, timeout: 2 }));
     const edges = components.slice(1).map((c, i) => ({ from: components[i].id, to: c.id, weight: 0.9, latency: 0.001, retries: 2 }));
+    // Two cached edges over 100k keys, flushed every minute, so the warm-up maths runs often.
+    for (const e of [edges[3], edges[10]]) {
+      Object.assign(e, { cache: { keys: 100_000, zipf: 0.9, policy: "lru", capacity: 10_000, ttl: 0, flushAt: [60, 120, 180, 240, 300, 360, 420, 480, 540] } });
+    }
     const scenario = { id: "perf", name: "perf", lesson: "", seconds: 600, topology: { entry: "c0", components, edges }, traffic: [{ from: 0, rate: 300 }, { from: 200, rate: 500 }, { from: 300, rate: 300 }] };
     const started = performance.now();
     const { series } = runScenario(scenario);

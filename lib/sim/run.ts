@@ -1,7 +1,7 @@
 // Runs a scenario through the fluid tick model and flattens the result into chart series plus a
 // summary. Pure: the playground calls it inside a Web Worker, tests call it directly.
 import type { Scenario } from "./presets";
-import { Simulation } from "./tick";
+import { Simulation, edgeKey } from "./tick";
 import { piecewiseRate } from "./topology";
 
 /** Errors below this share of the offered load in a tick count as "healthy" for the summary. */
@@ -18,6 +18,8 @@ export interface ScenarioSeries {
   latencyMs: number[];
   /** Per component: utilisation ρ (offered / capacity) and backlog. */
   nodes: Record<string, { rho: number[]; backlog: number[] }>;
+  /** Per cached edge ("from->to"): hit ratio per tick. */
+  cacheHit: Record<string, number[]>;
 }
 
 export interface ScenarioSummary {
@@ -51,6 +53,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
     backlog: [],
     latencyMs: [],
     nodes: Object.fromEntries(ids.map((id) => [id, { rho: [], backlog: [] }])),
+    cacheHit: Object.fromEntries(scenario.topology.edges.filter((e) => e.cache).map((e) => [edgeKey(e), []])),
   };
   let offered = 0;
   let goodput = 0;
@@ -69,6 +72,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       series.nodes[id].backlog.push(n.backlog);
       if (n.rho > hottest.rho) Object.assign(hottest, { id, rho: n.rho });
     }
+    for (const [key, hits] of Object.entries(series.cacheHit)) hits.push(tick.cacheHit[key] ?? 0);
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
     series.offered.push(tick.offered);

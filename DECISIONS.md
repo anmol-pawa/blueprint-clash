@@ -18,3 +18,8 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - What: inserted and did D1a (estimation solvers + queueing core) before the next workshop problem (Cricket/football scoreboard).
 - Why: ROUTINE_V2 coverage check. The HLD half of the product had zero shipped code (no `lib/sim`, no `lib/estimation`) against 32 LLD problems, and every Siege/Fermi box depends on this foundation. C12af is lower marginal value.
 - Alternatives: keep going down C12; do all of D1 in one run (too big, so split into D1a/D1b).
+
+## 2026-11-29 - D2 split; D2a (cache model) ahead of C12af
+- What: split D2 into D2a-D2d and did D2a (Che cache model, validation simulators, cached edges and a flush preset) instead of C12af (Cricket/football scoreboard). C3c stays blocked on Fermi Forge and the Siege.
+- Why: same ROUTINE_V2 coverage reasoning as D1a: caching is a core system-design round topic and the HLD side had no cache model, while the LLD side already has 32 workshop problems.
+- Alternatives: C12af next; doing all of D2 in one run (too big). Chosen grouping tolerance 1 % for popularity (tested error under 1e-4) over exact per-key sums, which took 1.8 s of the 2 s budget with two 100k-key caches.

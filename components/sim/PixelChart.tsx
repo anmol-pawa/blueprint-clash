@@ -15,6 +15,8 @@ interface Props {
   lines: readonly ChartLine[];
   /** Optional horizontal reference line (for example ρ = 1). */
   reference?: { value: number; label: string };
+  /** Fixed top of the y axis (for ratios); otherwise it rounds up from the data. */
+  max?: number;
   testId?: string;
 }
 
@@ -36,10 +38,10 @@ export function formatTick(v: number): string {
   return `${+v.toFixed(v < 10 ? 2 : 0)}`;
 }
 
-export function PixelChart({ title, unit, lines, reference, testId }: Props) {
+export function PixelChart({ title, unit, lines, reference, max, testId }: Props) {
   const n = Math.max(1, ...lines.map((l) => l.values.length));
   const peak = Math.max(0, reference?.value ?? 0, ...lines.flatMap((l) => l.values));
-  const yMax = niceMax(peak * 1.05);
+  const yMax = max ?? niceMax(peak * 1.05);
   const x = (i: number) => PAD.l + (i / n) * (W - PAD.l - PAD.r);
   const y = (v: number) => H - PAD.b - (Math.min(v, yMax) / yMax) * (H - PAD.t - PAD.b);
   const stepPath = (values: readonly number[]) =>

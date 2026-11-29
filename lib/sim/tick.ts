@@ -1,6 +1,7 @@
 // Fluid tick model (ARCH §4). One tick = one simulated second. Each component is an M/M/c queue
 // whose backlog is carried between ticks; retries feed amplified load back into the graph with
 // a one-tick lag, so retry storms emerge instead of being scripted. Deterministic (no randomness).
+import { CacheModel } from "./cache";
 import { mmc, waitQuantile } from "./queueing";
 import { topologicalOrder, type ComponentSpec, type EdgeSpec, type Topology } from "./topology";
 
@@ -34,7 +35,11 @@ export interface TickResult {
   /** Mean end-to-end latency of requests that reach the entry, seconds (retry delay not included). */
   meanLatency: number;
   nodes: Record<string, NodeTick>;
+  /** Hit ratio this tick of every cached edge, keyed "from->to". */
+  cacheHit: Record<string, number>;
 }
+
+export const edgeKey = (e: Pick<EdgeSpec, "from" | "to">): string => `${e.from}->${e.to}`;
 
 /** Attempts per call when each attempt fails with probability f and up to r retries follow. */
 export function attemptsPerCall(f: number, retries: number): number {
@@ -53,6 +58,7 @@ export class Simulation {
   private readonly outgoing = new Map<string, EdgeSpec[]>();
   private readonly backlog = new Map<string, number>();
   private readonly lastFailure = new Map<string, number>();
+  private readonly caches = new Map<EdgeSpec, CacheModel>();
   private time = 0;
 
   constructor(
@@ -66,7 +72,10 @@ export class Simulation {
       this.backlog.set(c.id, 0);
       this.lastFailure.set(c.id, 0);
     }
-    for (const e of topology.edges) this.outgoing.get(e.from)?.push(e);
+    for (const e of topology.edges) {
+      this.outgoing.get(e.from)?.push(e);
+      if (e.cache) this.caches.set(e, new CacheModel(e.cache));
+    }
   }
 
   step(): TickResult {
@@ -75,6 +84,8 @@ export class Simulation {
     arrivals.set(this.topology.entry, offered);
     const nodes: Record<string, NodeTick> = {};
     const response = new Map<string, number>();
+    const weight = new Map<EdgeSpec, number>();
+    const cacheHit: Record<string, number> = {};
 
     // Forward pass: load flows from callers to callees.
     for (const id of this.order) {
@@ -101,8 +112,16 @@ export class Simulation {
       response.set(id, meanLatency);
       nodes[id] = { arrivals: arrive, served, dropped, backlog: keep, rho, meanLatency, p95Latency: p95, failure: ownFailure };
       for (const e of this.outgoing.get(id) ?? []) {
+        const cache = this.caches.get(e);
+        let w = e.weight;
+        if (cache) {
+          const hit = cache.tick(this.time, served * e.weight);
+          cacheHit[edgeKey(e)] = hit;
+          w *= 1 - hit;
+        }
+        weight.set(e, w);
         const attempts = attemptsPerCall(this.lastFailure.get(e.to) ?? 0, e.retries);
-        arrivals.set(e.to, (arrivals.get(e.to) ?? 0) + served * e.weight * attempts);
+        arrivals.set(e.to, (arrivals.get(e.to) ?? 0) + served * w * attempts);
       }
     }
 
@@ -116,8 +135,9 @@ export class Simulation {
       for (const e of this.outgoing.get(id) ?? []) {
         const child = success.get(e.to) ?? 1;
         const callSuccess = 1 - Math.pow(1 - child, e.retries + 1);
-        s *= 1 - e.weight + e.weight * callSuccess;
-        l += e.weight * (2 * e.latency + (latency.get(e.to) ?? 0));
+        const w = weight.get(e) ?? e.weight;
+        s *= 1 - w + w * callSuccess;
+        l += w * (2 * e.latency + (latency.get(e.to) ?? 0));
       }
       success.set(id, s);
       latency.set(id, l);
@@ -134,6 +154,7 @@ export class Simulation {
       errors: offered - goodput,
       meanLatency: latency.get(entry) ?? 0,
       nodes,
+      cacheHit,
     };
     this.time += 1;
     return result;

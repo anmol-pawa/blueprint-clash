@@ -204,6 +204,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] D1b. Topology + traffic types and the fluid tick model with backlog, timeouts, retry amplification and determinism tests (`lib/sim/topology.ts`, `lib/sim/tick.ts`).
   - [x] D1c. `/dev/sim` playground: pick a preset topology, edit rates/servers/retries, run the tick model in a Web Worker and chart throughput, errors, backlog and latency (pixel-styled, desktop + iPhone check).
 - [ ] D2. **Simulator components, part 1:** LB algorithms, app tier + autoscaling, cache (Che approximation + validation), DB primary/replicas with lag and stale reads.
+  - [x] D2a. Cache model (`lib/sim/cache.ts`): Zipf popularity, LRU hit ratio by the Che approximation, static-LFU bound, TTL (expire-after-write) closed form, LRU warm-up after a flush; exact LRU/TTL simulators for validation (Zipf 0.8-1.2); cache edges in the tick model (miss ratio per tick, flush stampede) and a flush preset in `/dev/sim`.
+  - [ ] D2b. Load balancer algorithms (round robin, least connections, power of two choices, weighted) with imbalance validation against simulation.
+  - [ ] D2c. App tier autoscaling (target utilisation, delay, warm-up, min/max) with tests for lag and oscillation.
+  - [ ] D2d. DB primary plus replicas: read/write split, replication lag distribution, stale-read fraction (closed form vs simulation), failover lost writes.
 - [ ] D3. **Simulator components, part 2:** sharding + consistent hashing (with validation), leaderless N/R/W, queues + DLQ, CDN, rate limiter, circuit breaker, retries (amplification validation).
 - [ ] D4. **Chaos scheduler and bottleneck analyser.**
 - [ ] D5. **Siege UI:** the pixel city grid canvas, component palette, wiring, config panels, live cost, wave playback with request particles and component strain/faint animations, the report screen, 3 iterations and stars.

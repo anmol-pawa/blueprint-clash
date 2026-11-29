@@ -74,6 +74,32 @@ export const PRESETS: readonly Scenario[] = [
     seconds: 120,
   },
   {
+    id: "cache-flush",
+    name: "Cache flush stampede",
+    lesson: "At second 60 the cache is flushed and every read misses at once: the database gets twice its steady load and sheds requests for a few seconds while the cache refills. Doubling the cache capacity raises the steady hit ratio but leaves the stampede unchanged, because a refilling cache misses the same keys whatever its size; headroom, warming before cutover or coalescing misses is what helps.",
+    topology: {
+      entry: "api",
+      components: [
+        { id: "api", servers: 10, serviceRate: 200, queueLimit: 4000, timeout: 3 },
+        { id: "cache", servers: 4, serviceRate: 2000, queueLimit: 4000, timeout: 1 },
+        { id: "db", servers: 5, serviceRate: 100, queueLimit: 150, timeout: 2 },
+      ],
+      edges: [
+        { from: "api", to: "cache", weight: 1, latency: 0.0005, retries: 0 },
+        {
+          from: "api",
+          to: "db",
+          weight: 1,
+          latency: 0.001,
+          retries: 0,
+          cache: { keys: 50_000, zipf: 1, policy: "lru", capacity: 5000, ttl: 0, flushAt: [60], startWarm: true },
+        },
+      ],
+    },
+    traffic: [{ from: 0, rate: 1500 }],
+    seconds: 120,
+  },
+  {
     id: "retry-storm",
     name: "Retry storm after a spike",
     lesson: "A spike to 1.5× the capacity of orders becomes about 4× once three retries pile on, yet goodput stays capped at capacity, and the retry load lingers after traffic falls. Set retries to 0 to compare. (This fluid model wastes no work on abandoned calls, so it recovers; real systems can stay down.)",
