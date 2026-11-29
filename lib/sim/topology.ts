@@ -85,8 +85,7 @@ export function topologicalOrder(topology: Topology): string[] {
     for (const e of topology.edges) {
       if (e.from !== id) continue;
       const left = (indegree.get(e.to) ?? 0) - 1;
-      if (e.cache) validateCache(`edge ${e.from}->${e.to}`, e.cache);
-    indegree.set(e.to, left);
+      indegree.set(e.to, left);
       if (left === 0) ready.push(e.to);
     }
   }
