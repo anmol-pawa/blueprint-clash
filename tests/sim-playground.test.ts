@@ -138,6 +138,10 @@ describe("performance budget (ARCH §4)", () => {
     Object.assign(components[6], { balancer: { algorithm: "round-robin", instances: [inst(50), inst(50), inst(50), inst(25)] } });
     Object.assign(components[12], { balancer: { algorithm: "least-connections", instances: [inst(50), inst(50), inst(50), inst(50)] } });
     Object.assign(components[17], { balancer: { algorithm: "random", instances: [inst(100), inst(100)] } });
+    // Two autoscaled tiers with long windows, so the metric averaging and warm-up maths run every tick.
+    const scale = { policy: "ratio", min: 1, max: 200, target: 0.6, interval: 5, window: 300, delay: 30, warmup: 60, scaleInWindow: 600 };
+    Object.assign(components[8], { autoscale: scale });
+    Object.assign(components[14], { autoscale: { ...scale, policy: "tracking" } });
     const scenario = { id: "perf", name: "perf", lesson: "", seconds: 600, topology: { entry: "c0", components, edges }, traffic: [{ from: 0, rate: 300 }, { from: 200, rate: 500 }, { from: 300, rate: 300 }] };
     const started = performance.now();
     const { series } = runScenario(scenario);

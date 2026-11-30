@@ -1,6 +1,7 @@
 // Fluid tick model (ARCH §4). One tick = one simulated second. Each component is an M/M/c queue
 // whose backlog is carried between ticks; retries feed amplified load back into the graph with
 // a one-tick lag, so retry storms emerge instead of being scripted. Deterministic (no randomness).
+import { Autoscaler, type ScalingTick } from "./autoscale";
 import { balancerShares, estimateBalancer, type InstanceSpec } from "./balancer";
 import { CacheModel } from "./cache";
 import { mmc, waitQuantile } from "./queueing";
@@ -39,6 +40,8 @@ export interface NodeTick {
   p95Latency: number;
   /** Per instance, only for components with a balancer. */
   instances?: InstanceTick[];
+  /** Fleet size during this tick, only for autoscaled components. */
+  scaling?: ScalingTick;
   /** Probability that a request reaching this component fails, here or further down. */
   failure: number;
 }
@@ -77,6 +80,7 @@ export class Simulation {
   private readonly backlog = new Map<string, number[]>();
   private readonly lastFailure = new Map<string, number>();
   private readonly caches = new Map<EdgeSpec, CacheModel>();
+  private readonly scalers = new Map<string, Autoscaler>();
   private time = 0;
 
   constructor(
@@ -89,6 +93,7 @@ export class Simulation {
       this.outgoing.set(c.id, []);
       this.backlog.set(c.id, poolOf(c).map(() => 0));
       this.lastFailure.set(c.id, 0);
+      if (c.autoscale) this.scalers.set(c.id, new Autoscaler(c.autoscale));
     }
     for (const e of topology.edges) {
       this.outgoing.get(e.from)?.push(e);
@@ -168,7 +173,15 @@ export class Simulation {
    * drains fastest; an approximation that is slightly kind to a slow instance, see ARCH §4).
    */
   private serve(c: ComponentSpec, arrive: number): { node: NodeTick; served: number } {
-    const pool = poolOf(c);
+    const scaler = this.scalers.get(c.id);
+    // An autoscaled fleet is one ideally balanced queue whose capacity is the warm-instance
+    // equivalent this tick (warming instances count fractionally), spread over every serving server.
+    let pool = poolOf(c);
+    if (scaler) {
+      const serving = Math.max(1, scaler.serving(this.time));
+      const effective = scaler.effective(this.time);
+      pool = [{ servers: c.servers * serving, serviceRate: (c.serviceRate * effective) / serving }];
+    }
     const backlogs = this.backlog.get(c.id) as number[];
     const shares = c.balancer ? balancerShares(c.balancer.algorithm, pool) : [1];
     // Latency below saturation: the balancer model when there is a pool, plain M/M/c otherwise.
@@ -210,6 +223,7 @@ export class Simulation {
     const ownFailure = arrive > 0 ? Math.min(1, dropped / arrive) : dropped > 0 ? 1 : 0;
     const node: NodeTick = { arrivals: arrive, served, dropped, backlog, rho: arrive / capacity, meanLatency, p95Latency: p95, failure: ownFailure };
     if (c.balancer) node.instances = instances;
+    if (scaler) node.scaling = scaler.observe(this.time, served, c.servers * c.serviceRate);
     return { node, served };
   }
 

@@ -134,6 +134,32 @@ export const PRESETS: readonly Scenario[] = [
     seconds: 130,
   },
   {
+    id: "autoscale-spike",
+    name: "Autoscaling behind a spike",
+    lesson: "Traffic quadruples at 60 s and the app tier needs 10 instances at its 60 % target. A saturated instance reports at most 100 %, so one evaluation can grow the fleet only to about 1/0.6 of its size, and every step waits for a 45 s boot, a 30 s warm-up and a 60 s metric window: full capacity arrives at 315 s and about 12 % of requests fail. The ratio policy multiplies booting instances by a stale metric: it has capacity by 140 s (about 4 % fail) but overshoots to the 30-instance cap, and with the scale-in window at 0 it flaps between 6 and 30 under steady load. If the peak is known, raise min to 10 before it: no errors, for 28 % more instance-seconds than tracking.",
+    topology: {
+      entry: "lb",
+      components: [
+        { id: "lb", servers: 8, serviceRate: 2000, queueLimit: 8000, timeout: 5 },
+        {
+          id: "app",
+          servers: 2,
+          serviceRate: 50,
+          queueLimit: 2000,
+          timeout: 10,
+          autoscale: { policy: "tracking", min: 2, max: 30, target: 0.6, interval: 15, window: 60, delay: 45, warmup: 30, scaleInWindow: 300 },
+        },
+      ],
+      edges: [{ from: "lb", to: "app", weight: 1, latency: 0.0005, retries: 0 }],
+    },
+    traffic: [
+      { from: 0, rate: 150 },
+      { from: 60, rate: 600 },
+      { from: 420, rate: 150 },
+    ],
+    seconds: 900,
+  },
+  {
     id: "retry-storm",
     name: "Retry storm after a spike",
     lesson: "A spike to 1.5× the capacity of orders becomes about 4× once three retries pile on, yet goodput stays capped at capacity, and the retry load lingers after traffic falls. Set retries to 0 to compare. (This fluid model wastes no work on abandoned calls, so it recovers; real systems can stay down.)",

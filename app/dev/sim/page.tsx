@@ -6,6 +6,7 @@ import { cloneScenario, PRESETS, type Scenario } from "@/lib/sim/presets";
 import type { CacheSpec } from "@/lib/sim/cache";
 import { BALANCER_ALGORITHMS, type BalancerAlgorithm } from "@/lib/sim/balancer";
 import type { PoolSpec } from "@/lib/sim/topology";
+import { SCALING_POLICIES, type AutoscaleSpec, type ScalingPolicy } from "@/lib/sim/autoscale";
 import type { ScenarioRun } from "@/lib/sim/run";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
@@ -116,6 +117,67 @@ function PoolFields({ pool, onEdit }: { pool: PoolSpec; onEdit: (f: (p: PoolSpec
   );
 }
 
+const POLICY_NAMES: Record<ScalingPolicy, string> = {
+  tracking: "Target tracking",
+  ratio: "Ratio (counts booting)",
+};
+
+/** Autoscaling settings of a component (ARCH §4, D2c). One instance = the servers x μ above. */
+function AutoscaleFields({ spec, onEdit }: { spec: AutoscaleSpec; onEdit: (f: (a: AutoscaleSpec) => void) => void }) {
+  const int = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)));
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="autoscale-fields">
+      <label className="flex min-w-0 flex-col gap-1 text-xs">
+        <span className="opacity-75">scaling policy</span>
+        <select
+          className="min-h-11 w-full min-w-0 rounded border-2 border-[#060d20] bg-[#071027] px-2 font-mono text-sm text-sky-100"
+          value={spec.policy}
+          onChange={(e) => onEdit((a) => (a.policy = e.target.value as ScalingPolicy))}
+        >
+          {SCALING_POLICIES.map((p) => (
+            <option key={p} value={p}>
+              {POLICY_NAMES[p]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="my-2 text-xs opacity-75">Target tracking sizes the fleet from measured demand; ratio multiplies every instance, booting ones included, by the utilisation of those serving. Each instance is the servers × μ above. The queue limit and timeout apply to the whole fleet, balanced ideally.</p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <NumField
+          label="min"
+          value={spec.min}
+          min={1}
+          max={spec.max}
+          onChange={(v) =>
+            onEdit((a) => {
+              a.min = int(v, 1, a.max);
+              a.initial = Math.max(a.min, Math.min(a.max, a.initial ?? a.min));
+            })
+          }
+        />
+        <NumField
+          label="max"
+          value={spec.max}
+          min={spec.min}
+          max={1000}
+          onChange={(v) =>
+            onEdit((a) => {
+              a.max = int(v, a.min, 1000);
+              a.initial = Math.min(a.max, a.initial ?? a.min);
+            })
+          }
+        />
+        <NumField label="target ρ" value={spec.target} step={0.05} min={0.05} max={1} onChange={(v) => onEdit((a) => (a.target = Math.min(1, Math.max(0.05, v))))} />
+        <NumField label="interval (s)" value={spec.interval} min={1} max={600} onChange={(v) => onEdit((a) => (a.interval = int(v, 1, 600)))} />
+        <NumField label="metric window (s)" value={spec.window} min={1} max={900} onChange={(v) => onEdit((a) => (a.window = int(v, 1, 900)))} />
+        <NumField label="boot delay (s)" value={spec.delay} max={900} onChange={(v) => onEdit((a) => (a.delay = int(v, 0, 900)))} />
+        <NumField label="warm-up (s)" value={spec.warmup} max={900} onChange={(v) => onEdit((a) => (a.warmup = int(v, 0, 900)))} />
+        <NumField label="scale-in window (s)" value={spec.scaleInWindow} step={30} max={3600} onChange={(v) => onEdit((a) => (a.scaleInWindow = int(v, 0, 3600)))} />
+      </div>
+    </div>
+  );
+}
+
 /** Simulator playground (ARCH §4): pick a preset, edit it, and watch the fluid tick model react. */
 export default function SimPage() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -157,7 +219,12 @@ export default function SimPage() {
     const instances: ChartLine[] = Object.entries(s.instanceRho).flatMap(([id, perInstance]) =>
       perInstance.map((values, k) => ({ label: `${id} #${k + 1}`, color: NODE_COLORS[k % NODE_COLORS.length], values })),
     );
-    return { s, rho, instances };
+    const scaling: ChartLine[] = Object.entries(s.scaling).flatMap(([id, f]) => [
+      { label: `${id} needed`, color: "#e6edff", values: f.needed, dashed: true },
+      { label: `${id} paid`, color: "#fbbf24", values: f.instances },
+      { label: `${id} serving`, color: "#a3e635", values: f.effective },
+    ]);
+    return { s, rho, instances, scaling };
   }, [result]);
 
   const sum = result?.run.summary;
@@ -195,7 +262,9 @@ export default function SimPage() {
             <Stat label="Peak backlog" value={`${Math.round(sum.peakBacklog)}`} warn={sum.peakBacklog > 0} />
             <Stat label="Peak latency" value={`${sum.peakLatencyMs.toFixed(0)} ms`} />
             <Stat label={`Hottest: ${sum.hottest.id}`} value={`ρ ${sum.hottest.rho.toFixed(2)}`} warn={sum.hottest.rho >= 1} />
-            {sum.hottestInstance ? (
+            {sum.instanceSeconds !== null ? (
+              <Stat label="Instance-seconds" value={`${Math.round(sum.instanceSeconds)}`} />
+            ) : sum.hottestInstance ? (
               <Stat label={`Hottest instance: ${sum.hottestInstance.id} #${sum.hottestInstance.index + 1}`} value={`ρ ${sum.hottestInstance.rho.toFixed(2)}`} warn={sum.hottestInstance.rho >= 1} />
             ) : (
               <Stat label="Worker run" value={`${result.ms.toFixed(1)} ms`} />
@@ -219,6 +288,9 @@ export default function SimPage() {
             <PixelChart testId="chart-rho" title="Utilisation ρ" unit="arrivals / capacity" lines={charts.rho} reference={{ value: 1, label: "ρ = 1" }} />
             {charts.instances.length > 0 && (
               <PixelChart testId="chart-instances" title="Utilisation per instance" unit="arrivals / instance capacity" lines={charts.instances} reference={{ value: 1, label: "ρ = 1" }} />
+            )}
+            {charts.scaling.length > 0 && (
+              <PixelChart testId="chart-scaling" title="Fleet size" unit="instances; serving counts warm-up as a fraction" lines={charts.scaling} />
             )}
             <PixelChart
               testId="chart-backlog"
@@ -249,7 +321,7 @@ export default function SimPage() {
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                   {!c.balancer && (
-                    <NumField label="servers c" value={c.servers} min={1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(1, Math.round(v))))} />
+                    <NumField label={c.autoscale ? "servers per instance" : "servers c"} value={c.servers} min={1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(1, Math.round(v))))} />
                   )}
                   {!c.balancer && (
                     <NumField label="μ per server (req/s)" value={c.serviceRate} min={1} onChange={(v) => edit((s) => (s.topology.components[i].serviceRate = Math.max(1, v)))} />
@@ -257,6 +329,7 @@ export default function SimPage() {
                   <NumField label="queue limit" value={c.queueLimit} step={50} onChange={(v) => edit((s) => (s.topology.components[i].queueLimit = Math.max(0, v)))} />
                   <NumField label="timeout (s)" value={c.timeout} step={0.5} min={0.1} onChange={(v) => edit((s) => (s.topology.components[i].timeout = Math.max(0.1, v)))} />
                 </div>
+                {c.autoscale && <AutoscaleFields spec={c.autoscale} onEdit={(f) => edit((s) => f(s.topology.components[i].autoscale as AutoscaleSpec))} />}
                 {c.balancer && <PoolFields pool={c.balancer} onEdit={(f) => edit((s) => f(s.topology.components[i].balancer as PoolSpec))} />}
               </fieldset>
             ))}

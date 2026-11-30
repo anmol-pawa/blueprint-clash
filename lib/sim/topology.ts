@@ -1,5 +1,6 @@
 // Topology and traffic types for the fluid tick model (ARCH §4). Pure data plus validation.
 import { BALANCER_ALGORITHMS, validatePool, type BalancerAlgorithm, type InstanceSpec } from "./balancer";
+import { validateAutoscale, type AutoscaleSpec } from "./autoscale";
 import type { CacheSpec } from "./cache";
 
 /**
@@ -27,14 +28,21 @@ export interface ComponentSpec {
    * `queueLimit` and `timeout` apply to each instance's own queue.
    */
   balancer?: PoolSpec;
+  /**
+   * Optional autoscaling (D2c): the component runs a varying number of instances, each of
+   * `servers` x `serviceRate`, with ideal balancing between them. Not combined with `balancer`.
+   */
+  autoscale?: AutoscaleSpec;
 }
 
 /** The instances a component runs on: its balancer pool, or one instance of c servers at μ. */
 export function poolOf(c: ComponentSpec): InstanceSpec[] {
-  return c.balancer ? c.balancer.instances : [{ servers: c.servers, serviceRate: c.serviceRate }];
+  if (c.balancer) return c.balancer.instances;
+  const n = c.autoscale ? (c.autoscale.initial ?? c.autoscale.min) : 1;
+  return [{ servers: c.servers * n, serviceRate: c.serviceRate }];
 }
 
-/** Total requests per second a component can complete. */
+/** Total requests per second a component can complete (at its initial size when autoscaled). */
 export function componentCapacity(c: ComponentSpec): number {
   return poolOf(c).reduce((sum, i) => sum + i.servers * i.serviceRate, 0);
 }
@@ -96,6 +104,14 @@ export function topologicalOrder(topology: Topology): string[] {
       if (!BALANCER_ALGORITHMS.includes(c.balancer.algorithm)) throw new RangeError(`${c.id}: unknown balancer algorithm`);
       try {
         validatePool(c.balancer.instances);
+      } catch (err) {
+        throw new RangeError(`${c.id}: ${(err as Error).message}`);
+      }
+    }
+    if (c.autoscale) {
+      if (c.balancer) throw new RangeError(`${c.id}: autoscale and balancer cannot be combined`);
+      try {
+        validateAutoscale(c.autoscale);
       } catch (err) {
         throw new RangeError(`${c.id}: ${(err as Error).message}`);
       }

@@ -208,7 +208,7 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] D2b. Load balancer algorithms (round robin, least connections, power of two choices, weighted) with imbalance validation against simulation.
     - [x] D2b1. Pure model `lib/sim/balancer.ts` (per-algorithm shares, utilisation, imbalance and mean response, each labelled exact / bound / mean-field / approximation) and the event simulator `lib/sim/balancerSim.ts`; closed-form and simulation tests, including the mixed-pool imbalance lesson.
     - [x] D2b2. Balancer in the tick model (`ComponentSpec.balancer`: per-instance backlog so an overloaded instance fails while the pool looks healthy) plus a `/dev/sim` preset and per-instance utilisation chart; desktop + iPhone 14 screenshots.
-  - [ ] D2c. App tier autoscaling (target utilisation, delay, warm-up, min/max) with tests for lag and oscillation.
+  - [x] D2c. App tier autoscaling (target utilisation, delay, warm-up, min/max) with tests for lag and oscillation.
   - [ ] D2d. DB primary plus replicas: read/write split, replication lag distribution, stale-read fraction (closed form vs simulation), failover lost writes.
 - [ ] D3. **Simulator components, part 2:** sharding + consistent hashing (with validation), leaderless N/R/W, queues + DLQ, CDN, rate limiter, circuit breaker, retries (amplification validation).
 - [ ] D4. **Chaos scheduler and bottleneck analyser.**

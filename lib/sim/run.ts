@@ -22,6 +22,12 @@ export interface ScenarioSeries {
   cacheHit: Record<string, number[]>;
   /** Per load-balanced component: each instance's utilisation per tick (instanceRho[id][i][t]). */
   instanceRho: Record<string, number[][]>;
+  /**
+   * Per autoscaled component: instances paid for (booting included), capacity in warm-instance
+   * units, and the instances the offered load needs at the target utilisation (arrivals / (one
+   * instance's capacity x target)), which shows the scaler's lag.
+   */
+  scaling: Record<string, { instances: number[]; effective: number[]; needed: number[] }>;
 }
 
 export interface ScenarioSummary {
@@ -35,6 +41,8 @@ export interface ScenarioSummary {
   hottest: { id: string; rho: number };
   /** Instance with the highest peak utilisation across every balancer, or null without one. */
   hottestInstance: { id: string; index: number; rho: number } | null;
+  /** Instance-seconds paid for across every autoscaled component (the cost side), or null without one. */
+  instanceSeconds: number | null;
   /** Ticks in which more than HEALTHY_ERROR_SHARE of the offered load failed. */
   unhealthyTicks: number;
   /** Last unhealthy tick, or null when every tick was healthy. */
@@ -61,7 +69,12 @@ export function runScenario(scenario: Scenario): ScenarioRun {
     instanceRho: Object.fromEntries(
       scenario.topology.components.filter((c) => c.balancer).map((c) => [c.id, (c.balancer?.instances ?? []).map(() => [] as number[])]),
     ),
+    scaling: Object.fromEntries(
+      scenario.topology.components.filter((c) => c.autoscale).map((c) => [c.id, { instances: [], effective: [], needed: [] }]),
+    ),
   };
+  const scaled = scenario.topology.components.filter((c) => c.autoscale);
+  let instanceSeconds: number | null = scaled.length > 0 ? 0 : null;
   let hottestInstance: ScenarioSummary["hottestInstance"] = null;
   let offered = 0;
   let goodput = 0;
@@ -86,6 +99,15 @@ export function runScenario(scenario: Scenario): ScenarioRun {
         perInstance[index].push(inst.rho);
         if (!hottestInstance || inst.rho > hottestInstance.rho) hottestInstance = { id, index, rho: inst.rho };
       });
+    }
+    for (const c of scaled) {
+      const node = tick.nodes[c.id];
+      const fleet = node.scaling;
+      const out = series.scaling[c.id];
+      out.instances.push(fleet?.instances ?? 0);
+      out.effective.push(fleet?.effective ?? 0);
+      out.needed.push(node.arrivals / (c.servers * c.serviceRate * (c.autoscale?.target ?? 1)));
+      instanceSeconds = (instanceSeconds ?? 0) + (fleet?.instances ?? 0);
     }
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
@@ -113,6 +135,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       peakLatencyMs,
       hottest,
       hottestInstance,
+      instanceSeconds,
       unhealthyTicks,
       lastUnhealthy,
     },
