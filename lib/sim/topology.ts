@@ -1,5 +1,15 @@
 // Topology and traffic types for the fluid tick model (ARCH §4). Pure data plus validation.
+import { BALANCER_ALGORITHMS, validatePool, type BalancerAlgorithm, type InstanceSpec } from "./balancer";
 import type { CacheSpec } from "./cache";
+
+/**
+ * A pool of instances behind a load balancer (D2b2). Each instance keeps its own backlog, so one
+ * overloaded instance sheds requests while the pool as a whole still looks healthy.
+ */
+export interface PoolSpec {
+  algorithm: BalancerAlgorithm;
+  instances: InstanceSpec[];
+}
 
 export interface ComponentSpec {
   id: string;
@@ -11,6 +21,22 @@ export interface ComponentSpec {
   queueLimit: number;
   /** Seconds a request waits before the caller gives up. */
   timeout: number;
+  /**
+   * Optional load-balanced pool. When set, the instances define the capacity (`servers` and
+   * `serviceRate` describe one instance only when there is no pool; see `poolOf`), and
+   * `queueLimit` and `timeout` apply to each instance's own queue.
+   */
+  balancer?: PoolSpec;
+}
+
+/** The instances a component runs on: its balancer pool, or one instance of c servers at μ. */
+export function poolOf(c: ComponentSpec): InstanceSpec[] {
+  return c.balancer ? c.balancer.instances : [{ servers: c.servers, serviceRate: c.serviceRate }];
+}
+
+/** Total requests per second a component can complete. */
+export function componentCapacity(c: ComponentSpec): number {
+  return poolOf(c).reduce((sum, i) => sum + i.servers * i.serviceRate, 0);
 }
 
 export interface EdgeSpec {
@@ -66,6 +92,14 @@ export function topologicalOrder(topology: Topology): string[] {
     if (!(c.serviceRate > 0)) throw new RangeError(`${c.id}: serviceRate must be positive`);
     if (!(c.queueLimit >= 0)) throw new RangeError(`${c.id}: queueLimit must be non-negative`);
     if (!(c.timeout > 0)) throw new RangeError(`${c.id}: timeout must be positive`);
+    if (c.balancer) {
+      if (!BALANCER_ALGORITHMS.includes(c.balancer.algorithm)) throw new RangeError(`${c.id}: unknown balancer algorithm`);
+      try {
+        validatePool(c.balancer.instances);
+      } catch (err) {
+        throw new RangeError(`${c.id}: ${(err as Error).message}`);
+      }
+    }
   }
   if (!ids.has(topology.entry)) throw new Error(`unknown entry ${topology.entry}`);
   const indegree = new Map<string, number>([...ids].map((id) => [id, 0]));

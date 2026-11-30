@@ -4,6 +4,8 @@ import { PixelChart, type ChartLine } from "@/components/sim/PixelChart";
 import { isLatest, simulateInWorker } from "@/lib/sim/browser/client";
 import { cloneScenario, PRESETS, type Scenario } from "@/lib/sim/presets";
 import type { CacheSpec } from "@/lib/sim/cache";
+import { BALANCER_ALGORITHMS, type BalancerAlgorithm } from "@/lib/sim/balancer";
+import type { PoolSpec } from "@/lib/sim/topology";
 import type { ScenarioRun } from "@/lib/sim/run";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
@@ -74,6 +76,46 @@ function CacheFields({ cache, onEdit }: { cache: CacheSpec; onEdit: (f: (c: Cach
   );
 }
 
+const ALGORITHM_NAMES: Record<BalancerAlgorithm, string> = {
+  "round-robin": "Round robin",
+  "weighted-round-robin": "Weighted round robin",
+  random: "Random",
+  "least-connections": "Least connections",
+  "power-of-two": "Power of two choices",
+};
+
+/** A load-balanced pool: the algorithm and each instance's workers, speed and weight (ARCH §4, D2b). */
+function PoolFields({ pool, onEdit }: { pool: PoolSpec; onEdit: (f: (p: PoolSpec) => void) => void }) {
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="pool-fields">
+      <label className="flex min-w-0 flex-col gap-1 text-xs">
+        <span className="opacity-75">balancer</span>
+        <select
+          className="min-h-11 w-full min-w-0 rounded border-2 border-[#060d20] bg-[#071027] px-2 font-mono text-sm text-sky-100"
+          value={pool.algorithm}
+          onChange={(e) => onEdit((p) => (p.algorithm = e.target.value as BalancerAlgorithm))}
+        >
+          {BALANCER_ALGORITHMS.map((a) => (
+            <option key={a} value={a}>
+              {ALGORITHM_NAMES[a]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="my-2 text-xs opacity-75">Each instance has its own queue (the limit and timeout above apply per instance). Weights matter only to weighted round robin.</p>
+      <div className="space-y-2">
+        {pool.instances.map((inst, k) => (
+          <div key={k} className="grid grid-cols-3 gap-2">
+            <NumField label={`#${k + 1} workers`} value={inst.servers} min={1} max={500} onChange={(v) => onEdit((p) => (p.instances[k].servers = Math.max(1, Math.round(v))))} />
+            <NumField label="μ (req/s)" value={inst.serviceRate} min={1} onChange={(v) => onEdit((p) => (p.instances[k].serviceRate = Math.max(1, v)))} />
+            <NumField label="weight" value={inst.weight ?? 1} min={1} max={100} onChange={(v) => onEdit((p) => (p.instances[k].weight = Math.min(100, Math.max(1, Math.round(v)))))} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Simulator playground (ARCH §4): pick a preset, edit it, and watch the fluid tick model react. */
 export default function SimPage() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -112,7 +154,10 @@ export default function SimPage() {
     const s = result.run.series;
     const ids = Object.keys(s.nodes);
     const rho: ChartLine[] = ids.map((id, i) => ({ label: id, color: NODE_COLORS[i % NODE_COLORS.length], values: s.nodes[id].rho }));
-    return { s, rho };
+    const instances: ChartLine[] = Object.entries(s.instanceRho).flatMap(([id, perInstance]) =>
+      perInstance.map((values, k) => ({ label: `${id} #${k + 1}`, color: NODE_COLORS[k % NODE_COLORS.length], values })),
+    );
+    return { s, rho, instances };
   }, [result]);
 
   const sum = result?.run.summary;
@@ -150,7 +195,11 @@ export default function SimPage() {
             <Stat label="Peak backlog" value={`${Math.round(sum.peakBacklog)}`} warn={sum.peakBacklog > 0} />
             <Stat label="Peak latency" value={`${sum.peakLatencyMs.toFixed(0)} ms`} />
             <Stat label={`Hottest: ${sum.hottest.id}`} value={`ρ ${sum.hottest.rho.toFixed(2)}`} warn={sum.hottest.rho >= 1} />
-            <Stat label="Worker run" value={`${result.ms.toFixed(1)} ms`} />
+            {sum.hottestInstance ? (
+              <Stat label={`Hottest instance: ${sum.hottestInstance.id} #${sum.hottestInstance.index + 1}`} value={`ρ ${sum.hottestInstance.rho.toFixed(2)}`} warn={sum.hottestInstance.rho >= 1} />
+            ) : (
+              <Stat label="Worker run" value={`${result.ms.toFixed(1)} ms`} />
+            )}
           </section>
         )}
 
@@ -168,6 +217,9 @@ export default function SimPage() {
             />
             <PixelChart testId="chart-latency" title="Mean latency" unit="ms" lines={[{ label: "end to end", color: "#fbbf24", values: charts.s.latencyMs }]} />
             <PixelChart testId="chart-rho" title="Utilisation ρ" unit="arrivals / capacity" lines={charts.rho} reference={{ value: 1, label: "ρ = 1" }} />
+            {charts.instances.length > 0 && (
+              <PixelChart testId="chart-instances" title="Utilisation per instance" unit="arrivals / instance capacity" lines={charts.instances} reference={{ value: 1, label: "ρ = 1" }} />
+            )}
             <PixelChart
               testId="chart-backlog"
               title="Backlog"
@@ -196,11 +248,16 @@ export default function SimPage() {
                   {c.id === scenario.topology.entry ? " (entry)" : ""}
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
-                  <NumField label="servers c" value={c.servers} min={1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(1, Math.round(v))))} />
-                  <NumField label="μ per server (req/s)" value={c.serviceRate} min={1} onChange={(v) => edit((s) => (s.topology.components[i].serviceRate = Math.max(1, v)))} />
+                  {!c.balancer && (
+                    <NumField label="servers c" value={c.servers} min={1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(1, Math.round(v))))} />
+                  )}
+                  {!c.balancer && (
+                    <NumField label="μ per server (req/s)" value={c.serviceRate} min={1} onChange={(v) => edit((s) => (s.topology.components[i].serviceRate = Math.max(1, v)))} />
+                  )}
                   <NumField label="queue limit" value={c.queueLimit} step={50} onChange={(v) => edit((s) => (s.topology.components[i].queueLimit = Math.max(0, v)))} />
                   <NumField label="timeout (s)" value={c.timeout} step={0.5} min={0.1} onChange={(v) => edit((s) => (s.topology.components[i].timeout = Math.max(0.1, v)))} />
                 </div>
+                {c.balancer && <PoolFields pool={c.balancer} onEdit={(f) => edit((s) => f(s.topology.components[i].balancer as PoolSpec))} />}
               </fieldset>
             ))}
           </div>

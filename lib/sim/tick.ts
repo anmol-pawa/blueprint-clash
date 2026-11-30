@@ -1,12 +1,24 @@
 // Fluid tick model (ARCH §4). One tick = one simulated second. Each component is an M/M/c queue
 // whose backlog is carried between ticks; retries feed amplified load back into the graph with
 // a one-tick lag, so retry storms emerge instead of being scripted. Deterministic (no randomness).
+import { balancerShares, estimateBalancer, type InstanceSpec } from "./balancer";
 import { CacheModel } from "./cache";
 import { mmc, waitQuantile } from "./queueing";
-import { topologicalOrder, type ComponentSpec, type EdgeSpec, type Topology } from "./topology";
+import { poolOf, topologicalOrder, type ComponentSpec, type EdgeSpec, type Topology } from "./topology";
 
 /** Above this utilisation the analytic M/M/c latency is replaced by backlog drain time. */
 export const SATURATION_RHO = 0.95;
+
+/** One instance of a load-balanced pool in one tick (D2b2). */
+export interface InstanceTick {
+  arrivals: number;
+  served: number;
+  dropped: number;
+  backlog: number;
+  /** This instance's utilisation: arrivals / its capacity. */
+  rho: number;
+  meanLatency: number;
+}
 
 export interface NodeTick {
   /** Requests that arrived this tick (including retries). */
@@ -16,12 +28,17 @@ export interface NodeTick {
   dropped: number;
   /** Requests still waiting at the end of the tick. */
   backlog: number;
-  /** Offered utilisation: arrivals / capacity. */
+  /** Offered utilisation of the whole component: arrivals / total capacity (pool ρ behind a balancer). */
   rho: number;
-  /** Mean time in this component (queue plus service), seconds. */
+  /** Mean time in this component (queue plus service), seconds; request-weighted over instances. */
   meanLatency: number;
-  /** 95th-percentile time in this component, seconds. */
+  /**
+   * 95th-percentile time in this component, seconds. Behind a balancer this is the worst
+   * instance's p95, an upper bound on the pool's (a mixture's quantile never exceeds the largest).
+   */
   p95Latency: number;
+  /** Per instance, only for components with a balancer. */
+  instances?: InstanceTick[];
   /** Probability that a request reaching this component fails, here or further down. */
   failure: number;
 }
@@ -56,7 +73,8 @@ export class Simulation {
   private readonly order: string[];
   private readonly spec = new Map<string, ComponentSpec>();
   private readonly outgoing = new Map<string, EdgeSpec[]>();
-  private readonly backlog = new Map<string, number>();
+  /** Per component, the backlog of each instance (one entry without a balancer). */
+  private readonly backlog = new Map<string, number[]>();
   private readonly lastFailure = new Map<string, number>();
   private readonly caches = new Map<EdgeSpec, CacheModel>();
   private time = 0;
@@ -69,7 +87,7 @@ export class Simulation {
     for (const c of topology.components) {
       this.spec.set(c.id, c);
       this.outgoing.set(c.id, []);
-      this.backlog.set(c.id, 0);
+      this.backlog.set(c.id, poolOf(c).map(() => 0));
       this.lastFailure.set(c.id, 0);
     }
     for (const e of topology.edges) {
@@ -91,26 +109,9 @@ export class Simulation {
     for (const id of this.order) {
       const c = this.spec.get(id) as ComponentSpec;
       const arrive = arrivals.get(id) ?? 0;
-      const capacity = c.servers * c.serviceRate;
-      const demand = (this.backlog.get(id) ?? 0) + arrive;
-      const served = Math.min(demand, capacity);
-      const rest = demand - served;
-      const keep = Math.min(rest, c.queueLimit, c.timeout * capacity);
-      const dropped = rest - keep;
-      this.backlog.set(id, keep);
-      const rho = arrive / capacity;
-      let meanLatency: number;
-      let p95: number;
-      if (rho < SATURATION_RHO && keep === 0) {
-        meanLatency = mmc(c.servers, arrive, c.serviceRate).meanResponse;
-        p95 = waitQuantile(c.servers, arrive, c.serviceRate, 0.95) + 1 / c.serviceRate;
-      } else {
-        meanLatency = keep / capacity + 1 / c.serviceRate;
-        p95 = meanLatency;
-      }
-      const ownFailure = arrive > 0 ? Math.min(1, dropped / arrive) : dropped > 0 ? 1 : 0;
-      response.set(id, meanLatency);
-      nodes[id] = { arrivals: arrive, served, dropped, backlog: keep, rho, meanLatency, p95Latency: p95, failure: ownFailure };
+      const { node, served } = this.serve(c, arrive);
+      response.set(id, node.meanLatency);
+      nodes[id] = node;
       for (const e of this.outgoing.get(id) ?? []) {
         const cache = this.caches.get(e);
         let w = e.weight;
@@ -158,6 +159,58 @@ export class Simulation {
     };
     this.time += 1;
     return result;
+  }
+
+  /**
+   * Serves one tick of arrivals at a component. Each instance is its own M/M/k queue with a
+   * carried backlog; a balancer splits arrivals by fixed shares (round robin, weighted, random) or
+   * in proportion to capacity (least connections and power of two, which steer work to whoever
+   * drains fastest; an approximation that is slightly kind to a slow instance, see ARCH §4).
+   */
+  private serve(c: ComponentSpec, arrive: number): { node: NodeTick; served: number } {
+    const pool = poolOf(c);
+    const backlogs = this.backlog.get(c.id) as number[];
+    const shares = c.balancer ? balancerShares(c.balancer.algorithm, pool) : [1];
+    // Latency below saturation: the balancer model when there is a pool, plain M/M/c otherwise.
+    const estimate = c.balancer && pool.length > 1 && arrive > 0 ? estimateBalancer(c.balancer.algorithm, pool, arrive) : null;
+    const instances: InstanceTick[] = [];
+    let served = 0;
+    let dropped = 0;
+    let backlog = 0;
+    let capacity = 0;
+    let meanLatency = 0;
+    let p95 = 0;
+    pool.forEach((inst: InstanceSpec, i) => {
+      const a = arrive * shares[i];
+      const cap = inst.servers * inst.serviceRate;
+      const demand = backlogs[i] + a;
+      const done = Math.min(demand, cap);
+      const rest = demand - done;
+      const keep = Math.min(rest, c.queueLimit, c.timeout * cap);
+      backlogs[i] = keep;
+      const rho = a / cap;
+      let mean: number;
+      let q95: number;
+      if (rho < SATURATION_RHO && keep === 0) {
+        const modelled = estimate?.instances[i].meanResponse;
+        mean = modelled !== undefined && Number.isFinite(modelled) ? modelled : mmc(inst.servers, a, inst.serviceRate).meanResponse;
+        q95 = waitQuantile(inst.servers, a, inst.serviceRate, 0.95) + 1 / inst.serviceRate;
+      } else {
+        mean = keep / cap + 1 / inst.serviceRate;
+        q95 = mean;
+      }
+      instances.push({ arrivals: a, served: done, dropped: rest - keep, backlog: keep, rho, meanLatency: mean });
+      served += done;
+      dropped += rest - keep;
+      backlog += keep;
+      capacity += cap;
+      meanLatency += shares[i] * mean;
+      if (shares[i] > 0) p95 = Math.max(p95, q95);
+    });
+    const ownFailure = arrive > 0 ? Math.min(1, dropped / arrive) : dropped > 0 ? 1 : 0;
+    const node: NodeTick = { arrivals: arrive, served, dropped, backlog, rho: arrive / capacity, meanLatency, p95Latency: p95, failure: ownFailure };
+    if (c.balancer) node.instances = instances;
+    return { node, served };
   }
 
   run(seconds: number): TickResult[] {

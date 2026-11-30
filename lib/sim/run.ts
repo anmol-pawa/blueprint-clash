@@ -20,6 +20,8 @@ export interface ScenarioSeries {
   nodes: Record<string, { rho: number[]; backlog: number[] }>;
   /** Per cached edge ("from->to"): hit ratio per tick. */
   cacheHit: Record<string, number[]>;
+  /** Per load-balanced component: each instance's utilisation per tick (instanceRho[id][i][t]). */
+  instanceRho: Record<string, number[][]>;
 }
 
 export interface ScenarioSummary {
@@ -29,8 +31,10 @@ export interface ScenarioSummary {
   successRatio: number;
   peakBacklog: number;
   peakLatencyMs: number;
-  /** Component with the highest peak utilisation, and that peak. */
+  /** Component with the highest peak utilisation (pool ρ behind a balancer), and that peak. */
   hottest: { id: string; rho: number };
+  /** Instance with the highest peak utilisation across every balancer, or null without one. */
+  hottestInstance: { id: string; index: number; rho: number } | null;
   /** Ticks in which more than HEALTHY_ERROR_SHARE of the offered load failed. */
   unhealthyTicks: number;
   /** Last unhealthy tick, or null when every tick was healthy. */
@@ -54,7 +58,11 @@ export function runScenario(scenario: Scenario): ScenarioRun {
     latencyMs: [],
     nodes: Object.fromEntries(ids.map((id) => [id, { rho: [], backlog: [] }])),
     cacheHit: Object.fromEntries(scenario.topology.edges.filter((e) => e.cache).map((e) => [edgeKey(e), []])),
+    instanceRho: Object.fromEntries(
+      scenario.topology.components.filter((c) => c.balancer).map((c) => [c.id, (c.balancer?.instances ?? []).map(() => [] as number[])]),
+    ),
   };
+  let hottestInstance: ScenarioSummary["hottestInstance"] = null;
   let offered = 0;
   let goodput = 0;
   let peakBacklog = 0;
@@ -73,6 +81,12 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       if (n.rho > hottest.rho) Object.assign(hottest, { id, rho: n.rho });
     }
     for (const [key, hits] of Object.entries(series.cacheHit)) hits.push(tick.cacheHit[key] ?? 0);
+    for (const [id, perInstance] of Object.entries(series.instanceRho)) {
+      (tick.nodes[id].instances ?? []).forEach((inst, index) => {
+        perInstance[index].push(inst.rho);
+        if (!hottestInstance || inst.rho > hottestInstance.rho) hottestInstance = { id, index, rho: inst.rho };
+      });
+    }
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
     series.offered.push(tick.offered);
@@ -98,6 +112,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       peakBacklog,
       peakLatencyMs,
       hottest,
+      hottestInstance,
       unhealthyTicks,
       lastUnhealthy,
     },

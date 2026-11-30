@@ -100,6 +100,40 @@ export const PRESETS: readonly Scenario[] = [
     seconds: 120,
   },
   {
+    id: "mixed-pool",
+    name: "Round robin on a mixed pool",
+    lesson: "Four instances, one of them older and half as fast. At 560 req/s the pool runs at ρ 0.8 and looks healthy, but round robin gives every instance 140 req/s: the slow one runs at ρ 1.4, fills its queue and sheds requests while the other three idle at 0.7. Switch to least connections or power of two (they steer work to whoever drains), or weight the slow instance 1 against 2 for the others, and the errors vanish with no new hardware.",
+    topology: {
+      entry: "lb",
+      components: [
+        { id: "lb", servers: 8, serviceRate: 2000, queueLimit: 8000, timeout: 5 },
+        {
+          id: "app",
+          servers: 8,
+          serviceRate: 100,
+          queueLimit: 200,
+          timeout: 2,
+          balancer: {
+            algorithm: "round-robin",
+            instances: [
+              { servers: 2, serviceRate: 100, weight: 1 },
+              { servers: 2, serviceRate: 100, weight: 1 },
+              { servers: 2, serviceRate: 100, weight: 1 },
+              { servers: 2, serviceRate: 50, weight: 1 },
+            ],
+          },
+        },
+      ],
+      edges: [{ from: "lb", to: "app", weight: 1, latency: 0.0005, retries: 0 }],
+    },
+    traffic: [
+      { from: 0, rate: 350 },
+      { from: 30, rate: 560 },
+      { from: 90, rate: 350 },
+    ],
+    seconds: 130,
+  },
+  {
     id: "retry-storm",
     name: "Retry storm after a spike",
     lesson: "A spike to 1.5× the capacity of orders becomes about 4× once three retries pile on, yet goodput stays capped at capacity, and the retry load lingers after traffic falls. Set retries to 0 to compare. (This fluid model wastes no work on abandoned calls, so it recovers; real systems can stay down.)",

@@ -132,6 +132,12 @@ describe("performance budget (ARCH §4)", () => {
     for (const e of [edges[3], edges[10]]) {
       Object.assign(e, { cache: { keys: 100_000, zipf: 0.9, policy: "lru", capacity: 10_000, ttl: 0, flushAt: [60, 120, 180, 240, 300, 360, 420, 480, 540] } });
     }
+    // Four balanced pools, including power of two (mean-field solve every tick) and a mixed pool.
+    const inst = (serviceRate: number) => ({ servers: 2, serviceRate, weight: 1 });
+    Object.assign(components[2], { balancer: { algorithm: "power-of-two", instances: [inst(50), inst(50), inst(50), inst(50)] } });
+    Object.assign(components[6], { balancer: { algorithm: "round-robin", instances: [inst(50), inst(50), inst(50), inst(25)] } });
+    Object.assign(components[12], { balancer: { algorithm: "least-connections", instances: [inst(50), inst(50), inst(50), inst(50)] } });
+    Object.assign(components[17], { balancer: { algorithm: "random", instances: [inst(100), inst(100)] } });
     const scenario = { id: "perf", name: "perf", lesson: "", seconds: 600, topology: { entry: "c0", components, edges }, traffic: [{ from: 0, rate: 300 }, { from: 200, rate: 500 }, { from: 300, rate: 300 }] };
     const started = performance.now();
     const { series } = runScenario(scenario);
