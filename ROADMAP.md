@@ -210,6 +210,8 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
     - [x] D2b2. Balancer in the tick model (`ComponentSpec.balancer`: per-instance backlog so an overloaded instance fails while the pool looks healthy) plus a `/dev/sim` preset and per-instance utilisation chart; desktop + iPhone 14 screenshots.
   - [x] D2c. App tier autoscaling (target utilisation, delay, warm-up, min/max) with tests for lag and oscillation.
   - [ ] D2d. DB primary plus replicas: read/write split, replication lag distribution, stale-read fraction (closed form vs simulation), failover lost writes.
+    - [x] D2d1. Pure model `lib/sim/replication.ts` (lag distribution, stale-read fraction by two derivations, read-your-writes and primary pinning, read scaling, async vs semi-sync failover) and the event simulator `lib/sim/replicationSim.ts`; closed-form vs simulation tests.
+    - [ ] D2d2. Replicas in the tick model (`ComponentSpec.replication`: read/write split, per-tick stale reads, lost writes on a primary crash) plus a `/dev/sim` preset and charts; desktop + iPhone 14 screenshots.
 - [ ] D3. **Simulator components, part 2:** sharding + consistent hashing (with validation), leaderless N/R/W, queues + DLQ, CDN, rate limiter, circuit breaker, retries (amplification validation).
 - [ ] D4. **Chaos scheduler and bottleneck analyser.**
 - [ ] D5. **Siege UI:** the pixel city grid canvas, component palette, wiring, config panels, live cost, wave playback with request particles and component strain/faint animations, the report screen, 3 iterations and stars.
