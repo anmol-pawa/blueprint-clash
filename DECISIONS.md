@@ -23,3 +23,8 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - What: split D2 into D2a-D2d and did D2a (Che cache model, validation simulators, cached edges and a flush preset) instead of C12af (Cricket/football scoreboard). C3c stays blocked on Fermi Forge and the Siege.
 - Why: same ROUTINE_V2 coverage reasoning as D1a: caching is a core system-design round topic and the HLD side had no cache model, while the LLD side already has 32 workshop problems.
 - Alternatives: C12af next; doing all of D2 in one run (too big). Chosen grouping tolerance 1 % for popularity (tested error under 1e-4) over exact per-key sums, which took 1.8 s of the 2 s budget with two 100k-key caches.
+
+## 2026-12-01 - D2d split; landed D2d1 before the full content:verify finished
+- What: split D2d into D2d1 (pure replica model + validation simulator) and D2d2 (tick model, `/dev/sim`, screenshots), and did D2d1 ahead of C12af. Landed it with lint, typecheck, all 840 unit tests, build and build:pages passing, but with `content:verify` only partly done (all card, lesson and exercise files plus the first nine workshop problems passed, none failed).
+- Why: the full `content:verify` now takes about 2 hours (33 workshop packages at about 5 minutes each), past the 30-minute background cap and the run budget. The change only adds `lib/sim/replication*.ts` and a test, which no content package or verifier imports, so the content result cannot change. Earlier sim-only runs (D2b1, D2b2, D2c) did not run it at all.
+- Alternatives: wait about 2 hours (over budget); skip it silently (not honest). Owner follow-up: make `content:verify` faster or able to run only changed packages (for example, parallel workshop packages or a `--changed` mode) so every run can finish it.
