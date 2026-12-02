@@ -29,3 +29,9 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Why: the full `content:verify` now takes about 2 hours (33 workshop packages at about 5 minutes each), past the 30-minute background cap and the run budget. The change only adds `lib/sim/replication*.ts` and a test, which no content package or verifier imports, so the content result cannot change. Earlier sim-only runs (D2b1, D2b2, D2c) did not run it at all.
 - Alternatives: wait about 2 hours (over budget); skip it silently (not honest). Owner follow-up: make `content:verify` faster or able to run only changed packages (for example, parallel workshop packages or a `--changed` mode) so every run can finish it.
 - Outcome: the full `content:verify` finished after landing and passed (8 files, 428 tests).
+
+## 2026-12-02 - D2d2 landed without re-running the workshop content:verify
+- What: landed D2d2 (`lib/sim/replicaSet.ts`, tick-model and `/dev/sim` changes) after running the card, lesson and exercise verify files but not `workshop.verify.ts` (about 2 hours).
+- Why: no content package or verifier imports `lib/sim`, so the workshop result cannot change; the full run exceeds the run budget. Same reasoning as the D2d1 entry.
+- Alternatives: wait about 2 hours (over budget); skip all verification (not honest). Owner follow-up stands: a `--changed` or parallel mode for `content:verify`.
+- Also: took over a 12-hour-old routine lock from a run that committed nothing else.

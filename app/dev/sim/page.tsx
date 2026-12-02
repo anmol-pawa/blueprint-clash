@@ -8,6 +8,7 @@ import { BALANCER_ALGORITHMS, type BalancerAlgorithm } from "@/lib/sim/balancer"
 import type { PoolSpec } from "@/lib/sim/topology";
 import { SCALING_POLICIES, type AutoscaleSpec, type ScalingPolicy } from "@/lib/sim/autoscale";
 import type { ScenarioRun } from "@/lib/sim/run";
+import type { ReplicaSetSpec } from "@/lib/sim/replicaSet";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
 
@@ -178,6 +179,40 @@ function AutoscaleFields({ spec, onEdit }: { spec: AutoscaleSpec; onEdit: (f: (a
   );
 }
 
+/** Primary + read replicas of a component (ARCH §4, D2d2). Each replica is the servers x μ above. */
+function ReplicationFields({ spec, onEdit }: { spec: ReplicaSetSpec; onEdit: (f: (r: ReplicaSetSpec) => void) => void }) {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const crash = spec.crashAt?.[0];
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="replication-fields">
+      <label className="flex min-w-0 flex-col gap-1 text-xs">
+        <span className="opacity-75">replication</span>
+        <select
+          className="min-h-11 w-full min-w-0 rounded border-2 border-[#060d20] bg-[#071027] px-2 font-mono text-sm text-sky-100"
+          value={spec.mode ?? "async"}
+          onChange={(e) => onEdit((r) => (r.mode = e.target.value as ReplicaSetSpec["mode"]))}
+        >
+          <option value="async">Async (may lose writes)</option>
+          <option value="semi-sync">Semi-sync (+2d commit)</option>
+        </select>
+      </label>
+      <p className="my-2 text-xs opacity-75">
+        A primary plus replicas, each the servers × μ above. Writes and pinned reads go to the primary; other reads spread over the replicas, which also spend one apply thread on every write. Stale share over Zipf({spec.zipf}) keys.
+      </p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <NumField label="replicas" value={spec.replicas} min={1} max={16} onChange={(v) => onEdit((r) => (r.replicas = clamp(Math.round(v), 1, 16)))} />
+        <NumField label="read share" value={spec.readShare} step={0.05} max={1} onChange={(v) => onEdit((r) => (r.readShare = clamp(v, 0, 1)))} />
+        <NumField label="reads pinned to primary" value={spec.primaryReads} step={0.1} max={1} onChange={(v) => onEdit((r) => (r.primaryReads = clamp(v, 0, 1)))} />
+        <NumField label="apply μa (writes/s)" value={spec.applyRate} step={10} min={1} onChange={(v) => onEdit((r) => (r.applyRate = Math.max(1, v)))} />
+        <NumField label="ship delay d (ms)" value={+(spec.shipDelay * 1000).toFixed(3)} step={10} onChange={(v) => onEdit((r) => (r.shipDelay = Math.max(0, v) / 1000))} />
+        <NumField label="crash at s (-1 off)" value={crash ?? -1} min={-1} onChange={(v) => onEdit((r) => (r.crashAt = v < 0 ? [] : [Math.round(v)]))} />
+        <NumField label="detect (s)" value={spec.detectSeconds} max={600} onChange={(v) => onEdit((r) => (r.detectSeconds = clamp(Math.round(v), 0, 600)))} />
+        <NumField label="promote (s)" value={spec.promoteSeconds} max={600} onChange={(v) => onEdit((r) => (r.promoteSeconds = clamp(Math.round(v), 0, 600)))} />
+      </div>
+    </div>
+  );
+}
+
 /** Simulator playground (ARCH §4): pick a preset, edit it, and watch the fluid tick model react. */
 export default function SimPage() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -224,7 +259,12 @@ export default function SimPage() {
       { label: `${id} paid`, color: "#fbbf24", values: f.instances },
       { label: `${id} serving`, color: "#a3e635", values: f.effective },
     ]);
-    return { s, rho, instances, scaling };
+    const lag: ChartLine[] = Object.entries(s.replication).flatMap(([id, r]) => [
+      { label: `${id} p95`, color: "#f472b6", values: r.p95LagMs, dashed: true },
+      { label: `${id} mean`, color: "#fbbf24", values: r.lagMs },
+    ]);
+    const stale: ChartLine[] = Object.entries(s.replication).map(([id, r], i) => ({ label: id, color: NODE_COLORS[(i + 3) % NODE_COLORS.length], values: r.staleShare }));
+    return { s, rho, instances, scaling, lag, stale };
   }, [result]);
 
   const sum = result?.run.summary;
@@ -269,6 +309,14 @@ export default function SimPage() {
             ) : (
               <Stat label="Worker run" value={`${result.ms.toFixed(1)} ms`} />
             )}
+            {sum.replication && (
+              <>
+                <Stat label="Stale replica reads" value={`${(sum.replication.staleShare * 100).toFixed(1)} %`} warn={sum.replication.staleShare > 0.05} />
+                <Stat label="Peak replica lag" value={sum.replication.peakLagMs >= 1000 ? `${(sum.replication.peakLagMs / 1000).toFixed(1)} s` : `${sum.replication.peakLagMs.toFixed(0)} ms`} warn={sum.replication.peakLagMs >= 1000} />
+                <Stat label="Writes lost (expected)" value={sum.replication.lostWrites.toFixed(1)} warn={sum.replication.lostWrites > 0} />
+                <Stat label="No writable primary" value={`${sum.replication.writeOutageSeconds} s`} warn={sum.replication.writeOutageSeconds > 0} />
+              </>
+            )}
           </section>
         )}
 
@@ -292,6 +340,8 @@ export default function SimPage() {
             {charts.scaling.length > 0 && (
               <PixelChart testId="chart-scaling" title="Fleet size" unit="instances; serving counts warm-up as a fraction" lines={charts.scaling} />
             )}
+            {charts.lag.length > 0 && <PixelChart testId="chart-lag" title="Replication lag" unit="ms, commit to visible on a replica" lines={charts.lag} />}
+            {charts.stale.length > 0 && <PixelChart testId="chart-stale" title="Stale replica reads" unit="share of replica reads" lines={charts.stale} max={1} />}
             <PixelChart
               testId="chart-backlog"
               title="Backlog"
@@ -321,7 +371,7 @@ export default function SimPage() {
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                   {!c.balancer && (
-                    <NumField label={c.autoscale ? "servers per instance" : "servers c"} value={c.servers} min={1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(1, Math.round(v))))} />
+                    <NumField label={c.autoscale ? "servers per instance" : c.replication ? "servers per node" : "servers c"} value={c.servers} min={c.replication ? 2 : 1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(c.replication ? 2 : 1, Math.round(v))))} />
                   )}
                   {!c.balancer && (
                     <NumField label="μ per server (req/s)" value={c.serviceRate} min={1} onChange={(v) => edit((s) => (s.topology.components[i].serviceRate = Math.max(1, v)))} />
@@ -330,6 +380,7 @@ export default function SimPage() {
                   <NumField label="timeout (s)" value={c.timeout} step={0.5} min={0.1} onChange={(v) => edit((s) => (s.topology.components[i].timeout = Math.max(0.1, v)))} />
                 </div>
                 {c.autoscale && <AutoscaleFields spec={c.autoscale} onEdit={(f) => edit((s) => f(s.topology.components[i].autoscale as AutoscaleSpec))} />}
+                {c.replication && <ReplicationFields spec={c.replication} onEdit={(f) => edit((s) => f(s.topology.components[i].replication as ReplicaSetSpec))} />}
                 {c.balancer && <PoolFields pool={c.balancer} onEdit={(f) => edit((s) => f(s.topology.components[i].balancer as PoolSpec))} />}
               </fieldset>
             ))}
