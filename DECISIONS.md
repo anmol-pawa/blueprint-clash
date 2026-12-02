@@ -35,3 +35,10 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Why: no content package or verifier imports `lib/sim`, so the workshop result cannot change; the full run exceeds the run budget. Same reasoning as the D2d1 entry.
 - Alternatives: wait about 2 hours (over budget); skip all verification (not honest). Owner follow-up stands: a `--changed` or parallel mode for `content:verify`.
 - Also: took over a 12-hour-old routine lock from a run that committed nothing else.
+
+## 2026-12-02 - D3 split; D3a (sharding + consistent hashing model) ahead of C12af
+- What: split D3 into D3a-D3f and did D3a (pure sharding model and placement simulator, no UI) instead of C12af (Cricket/football scoreboard). Landed with the card, lesson and exercise verify files but not `workshop.verify.ts` (about 2 hours), same reasoning as the D2d entries: no content package or verifier imports `lib/sim`.
+- Why: ROUTINE_V2 coverage check. Partitioning and consistent hashing (CUR H6) is a core system-design topic with no model until now, and ARCH §4 requires consistent-hash placement and movement validation before Siege content. The previous run named D3 next.
+- Model choices: tokens at uniform random positions (what a ring with random tokens does, and it gives the exact Beta(v, M − v) share), so balanced token assignment, Jump hash and bounded-load hashing are left as later options; the hottest-node mean for v > 1 uses the independent-Beta approximation (1 to 5 % low against simulation, pinned and labelled) rather than a slower exact order-statistic integral.
+- Alternatives: C12af next; one run for all of D3 (too big).
+- Also: `npm run build` again stopped at the Next.js security-advisory check and passed on the second identical attempt. The build output asks to run `next upgrade --agent=security`; that is a dependency change for the owner to approve, so it was not run (unchanged from earlier runs).
