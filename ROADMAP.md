@@ -213,6 +213,12 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
     - [x] D2d1. Pure model `lib/sim/replication.ts` (lag distribution, stale-read fraction by two derivations, read-your-writes and primary pinning, read scaling, async vs semi-sync failover) and the event simulator `lib/sim/replicationSim.ts`; closed-form vs simulation tests.
     - [x] D2d2. Replicas in the tick model (`ComponentSpec.replication`: read/write split, per-tick stale reads, lost writes on a primary crash) plus a `/dev/sim` preset and charts; desktop + iPhone 14 screenshots.
 - [ ] D3. **Simulator components, part 2:** sharding + consistent hashing (with validation), leaderless N/R/W, queues + DLQ, CDN, rate limiter, circuit breaker, retries (amplification validation).
+  - [x] D3a. Pure model `lib/sim/sharding.ts` (hash mod N, consistent-hash ring with virtual nodes, rendezvous: share distribution, expected hottest node, movement on add/remove, hot-key shard load and salting) and the placement simulator `lib/sim/shardingSim.ts`; closed-form vs simulation tests.
+  - [ ] D3b. Sharded store in the tick model (`ComponentSpec.sharding`: strategy, shards, vnodes, per-shard queues so a hot key makes a hot shard, add/remove a shard mid-run with a data-movement window) plus a `/dev/sim` preset and charts; desktop + iPhone 14 screenshots.
+  - [ ] D3c. Leaderless N/R/W: pure model (read-after-write probability under failed nodes and lagging writes, availability of reads and writes) with exhaustive checks on all N/R/W up to N = 5 and simulation; then in the tick model.
+  - [ ] D3d. Queues + DLQ (burst absorption, consumer throughput, poison messages to the DLQ after k attempts) with closed-form vs simulation tests; tick model and preset.
+  - [ ] D3e. CDN (edge hit ratio by region, origin shield) and rate limiter (token bucket, sliding window: admitted rate and burst) with validation; tick model and presets.
+  - [ ] D3f. Circuit breaker (closed/open/half-open) and retries with backoff and budgets: amplification vs the independent-failure closed form; tick model and presets.
 - [ ] D4. **Chaos scheduler and bottleneck analyser.**
 - [ ] D5. **Siege UI:** the pixel city grid canvas, component palette, wiring, config panels, live cost, wave playback with request particles and component strain/faint animations, the report screen, 3 iterations and stars.
 - [ ] D6. **Systemling art:** 15 component creatures (64×64, full animation sets), in batches of 4–5 per run.
