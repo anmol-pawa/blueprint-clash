@@ -2,6 +2,7 @@
 import { BALANCER_ALGORITHMS, validatePool, type BalancerAlgorithm, type InstanceSpec } from "./balancer";
 import { validateAutoscale, type AutoscaleSpec } from "./autoscale";
 import type { CacheSpec } from "./cache";
+import { validateReplicaSet, type ReplicaSetSpec } from "./replicaSet";
 
 /**
  * A pool of instances behind a load balancer (D2b2). Each instance keeps its own backlog, so one
@@ -33,16 +34,26 @@ export interface ComponentSpec {
    * `servers` x `serviceRate`, with ideal balancing between them. Not combined with `balancer`.
    */
   autoscale?: AutoscaleSpec;
+  /**
+   * Optional primary + read replicas (D2d2): the component is a primary and `replicas` copies, each
+   * of `servers` x `serviceRate`, with a read/write split, replication lag, stale reads and primary
+   * failover. `queueLimit` and `timeout` apply to each node. Not combined with `balancer` or `autoscale`.
+   */
+  replication?: ReplicaSetSpec;
 }
 
 /** The instances a component runs on: its balancer pool, or one instance of c servers at μ. */
 export function poolOf(c: ComponentSpec): InstanceSpec[] {
   if (c.balancer) return c.balancer.instances;
+  if (c.replication) return Array.from({ length: 1 + c.replication.replicas }, () => ({ servers: c.servers, serviceRate: c.serviceRate }));
   const n = c.autoscale ? (c.autoscale.initial ?? c.autoscale.min) : 1;
   return [{ servers: c.servers * n, serviceRate: c.serviceRate }];
 }
 
-/** Total requests per second a component can complete (at its initial size when autoscaled). */
+/**
+ * Total requests per second a component can complete (at its initial size when autoscaled; for a
+ * replica set, primary plus replicas before the apply thread takes its share).
+ */
 export function componentCapacity(c: ComponentSpec): number {
   return poolOf(c).reduce((sum, i) => sum + i.servers * i.serviceRate, 0);
 }
@@ -115,6 +126,11 @@ export function topologicalOrder(topology: Topology): string[] {
       } catch (err) {
         throw new RangeError(`${c.id}: ${(err as Error).message}`);
       }
+    }
+    if (c.replication) {
+      if (c.balancer || c.autoscale) throw new RangeError(`${c.id}: replication cannot be combined with a balancer or autoscaling`);
+      const errors = validateReplicaSet(c.replication, c.servers);
+      if (errors.length > 0) throw new RangeError(`${c.id}: ${errors.join("; ")}`);
     }
   }
   if (!ids.has(topology.entry)) throw new Error(`unknown entry ${topology.entry}`);

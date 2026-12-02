@@ -5,6 +5,7 @@ import { Autoscaler, type ScalingTick } from "./autoscale";
 import { balancerShares, estimateBalancer, type InstanceSpec } from "./balancer";
 import { CacheModel } from "./cache";
 import { mmc, waitQuantile } from "./queueing";
+import { lagAt, ReplicaSet, staleShareAt, type ReplicaTick } from "./replicaSet";
 import { poolOf, topologicalOrder, type ComponentSpec, type EdgeSpec, type Topology } from "./topology";
 
 /** Above this utilisation the analytic M/M/c latency is replaced by backlog drain time. */
@@ -42,6 +43,8 @@ export interface NodeTick {
   instances?: InstanceTick[];
   /** Fleet size during this tick, only for autoscaled components. */
   scaling?: ScalingTick;
+  /** Read/write split, lag, stale reads and failover, only for replicated components (D2d2). */
+  replication?: ReplicaTick;
   /** Probability that a request reaching this component fails, here or further down. */
   failure: number;
 }
@@ -81,6 +84,7 @@ export class Simulation {
   private readonly lastFailure = new Map<string, number>();
   private readonly caches = new Map<EdgeSpec, CacheModel>();
   private readonly scalers = new Map<string, Autoscaler>();
+  private readonly replicaSets = new Map<string, ReplicaSet>();
   private time = 0;
 
   constructor(
@@ -94,6 +98,7 @@ export class Simulation {
       this.backlog.set(c.id, poolOf(c).map(() => 0));
       this.lastFailure.set(c.id, 0);
       if (c.autoscale) this.scalers.set(c.id, new Autoscaler(c.autoscale));
+      if (c.replication) this.replicaSets.set(c.id, new ReplicaSet(c.replication));
     }
     for (const e of topology.edges) {
       this.outgoing.get(e.from)?.push(e);
@@ -173,6 +178,8 @@ export class Simulation {
    * drains fastest; an approximation that is slightly kind to a slow instance, see ARCH §4).
    */
   private serve(c: ComponentSpec, arrive: number): { node: NodeTick; served: number } {
+    const replicaSet = this.replicaSets.get(c.id);
+    if (replicaSet) return this.serveReplicated(c, replicaSet, arrive);
     const scaler = this.scalers.get(c.id);
     // An autoscaled fleet is one ideally balanced queue whose capacity is the warm-instance
     // equivalent this tick (warming instances count fractionally), spread over every serving server.
@@ -195,30 +202,14 @@ export class Simulation {
     let p95 = 0;
     pool.forEach((inst: InstanceSpec, i) => {
       const a = arrive * shares[i];
-      const cap = inst.servers * inst.serviceRate;
-      const demand = backlogs[i] + a;
-      const done = Math.min(demand, cap);
-      const rest = demand - done;
-      const keep = Math.min(rest, c.queueLimit, c.timeout * cap);
-      backlogs[i] = keep;
-      const rho = a / cap;
-      let mean: number;
-      let q95: number;
-      if (rho < SATURATION_RHO && keep === 0) {
-        const modelled = estimate?.instances[i].meanResponse;
-        mean = modelled !== undefined && Number.isFinite(modelled) ? modelled : mmc(inst.servers, a, inst.serviceRate).meanResponse;
-        q95 = waitQuantile(inst.servers, a, inst.serviceRate, 0.95) + 1 / inst.serviceRate;
-      } else {
-        mean = keep / cap + 1 / inst.serviceRate;
-        q95 = mean;
-      }
-      instances.push({ arrivals: a, served: done, dropped: rest - keep, backlog: keep, rho, meanLatency: mean });
-      served += done;
-      dropped += rest - keep;
-      backlog += keep;
-      capacity += cap;
-      meanLatency += shares[i] * mean;
-      if (shares[i] > 0) p95 = Math.max(p95, q95);
+      const out = serveInstance(c, inst, a, backlogs, i, estimate?.instances[i].meanResponse);
+      instances.push(out.tick);
+      served += out.tick.served;
+      dropped += out.tick.dropped;
+      backlog += out.tick.backlog;
+      capacity += inst.servers * inst.serviceRate;
+      meanLatency += shares[i] * out.tick.meanLatency;
+      if (shares[i] > 0) p95 = Math.max(p95, out.p95);
     });
     const ownFailure = arrive > 0 ? Math.min(1, dropped / arrive) : dropped > 0 ? 1 : 0;
     const node: NodeTick = { arrivals: arrive, served, dropped, backlog, rho: arrive / capacity, meanLatency, p95Latency: p95, failure: ownFailure };
@@ -227,9 +218,152 @@ export class Simulation {
     return { node, served };
   }
 
+  /**
+   * A primary and its read replicas (D2d2, see lib/sim/replicaSet.ts). Writes and pinned reads go to
+   * the primary; the primary's committed writes feed the replicas' apply thread, which takes its share
+   * of each replica's capacity before the replica serves reads. During a failover there is no
+   * writable primary: writes and pinned reads fail, and the requests queued on the dead primary are lost.
+   */
+  private serveReplicated(c: ComponentSpec, set: ReplicaSet, arrive: number): { node: NodeTick; served: number } {
+    const spec = set.spec;
+    const backlogs = this.backlog.get(c.id) as number[];
+    const reads = arrive * spec.readShare;
+    const writes = arrive - reads;
+    const { lost } = set.begin(this.time, writes);
+    const writable = set.writable;
+    const serving = set.serving;
+    // Reads with no replica to go to fall back to the primary; pinned reads need the primary.
+    let pinned = reads * spec.primaryReads;
+    let toReplicas = reads - pinned;
+    if (serving === 0) {
+      pinned += toReplicas;
+      toReplicas = 0;
+    }
+    let dropped = 0;
+    let outageFailures = 0;
+    let served = 0;
+    let backlog = 0;
+    let weightedLatency = 0;
+    let p95 = 0;
+    let capacity = 0;
+    const node = (inst: InstanceSpec, a: number, index: number) => {
+      const out = serveInstance(c, inst, a, backlogs, index);
+      served += out.tick.served;
+      dropped += out.tick.dropped;
+      backlog += out.tick.backlog;
+      capacity += inst.servers * inst.serviceRate;
+      weightedLatency += a * out.tick.meanLatency;
+      if (a > 0) p95 = Math.max(p95, out.p95);
+      return out.tick;
+    };
+
+    // Primary.
+    let committed = 0;
+    const nominal: InstanceSpec = { servers: c.servers, serviceRate: c.serviceRate };
+    if (writable) {
+      const primaryLoad = writes + pinned;
+      const tick = node(nominal, primaryLoad, 0);
+      committed = primaryLoad > 0 ? tick.served * (writes / primaryLoad) : 0;
+    } else {
+      outageFailures = writes + pinned + backlogs[0];
+      dropped += outageFailures;
+      backlogs[0] = 0;
+    }
+
+    // Replication stream: the apply thread keeps one server busy applied/μa of the second.
+    const applied = set.apply(committed);
+    const busy = applied / spec.applyRate;
+    const replicaInst: InstanceSpec = { servers: c.servers, serviceRate: c.serviceRate * (1 - busy / c.servers) };
+    let replicaServed = 0;
+    for (let k = 0; k < spec.replicas; k++) {
+      const index = 1 + k;
+      if (k < serving) replicaServed += node(replicaInst, toReplicas / serving, index).served;
+      else {
+        // Promoted or promoting: its queued reads are dropped and it serves no reads here.
+        dropped += backlogs[index];
+        backlogs[index] = 0;
+      }
+    }
+    if (!writable && serving === 0) {
+      outageFailures += toReplicas;
+      dropped += toReplicas;
+    }
+
+    const lag = lagAt(spec, committed, set.backlog);
+    const staleShare = staleShareAt(spec, set.popularity, committed, set.backlog);
+    const semiSync = (spec.mode ?? "async") === "semi-sync";
+    // Semi-sync: each commit waits one round trip for a replica to acknowledge receipt.
+    if (semiSync && writable) weightedLatency += writes * 2 * spec.shipDelay;
+    const replication: ReplicaTick = {
+      phase: set.currentPhase,
+      serving,
+      reads,
+      writes,
+      primaryReads: pinned,
+      replicaReads: toReplicas,
+      replicaServed,
+      staleShare,
+      staleReads: replicaServed * staleShare,
+      committed,
+      applyBacklog: set.backlog,
+      applyRho: committed / spec.applyRate,
+      meanLag: lag.mean,
+      p95Lag: lag.p95,
+      lostWrites: lost,
+      outageFailures,
+    };
+    const ownFailure = arrive > 0 ? Math.min(1, dropped / arrive) : dropped > 0 ? 1 : 0;
+    return {
+      node: {
+        arrivals: arrive,
+        served,
+        dropped,
+        backlog,
+        rho: capacity > 0 ? arrive / capacity : arrive > 0 ? Infinity : 0,
+        meanLatency: arrive > 0 ? weightedLatency / arrive : 1 / c.serviceRate,
+        p95Latency: p95 + (semiSync ? 2 * spec.shipDelay : 0),
+        replication,
+        failure: ownFailure,
+      },
+      served,
+    };
+  }
+
   run(seconds: number): TickResult[] {
     const out: TickResult[] = [];
     for (let i = 0; i < seconds; i++) out.push(this.step());
     return out;
   }
+}
+
+/**
+ * One tick of one instance: an M/M/k queue with a carried backlog (`backlogs[index]`), a queue limit
+ * and a timeout. Below saturation the latency is analytic (or `modelledMean` from the balancer
+ * model); at saturation it is the backlog's drain time.
+ */
+function serveInstance(
+  c: ComponentSpec,
+  inst: InstanceSpec,
+  a: number,
+  backlogs: number[],
+  index: number,
+  modelledMean?: number,
+): { tick: InstanceTick; p95: number } {
+  const cap = inst.servers * inst.serviceRate;
+  const demand = backlogs[index] + a;
+  const done = Math.min(demand, cap);
+  const rest = demand - done;
+  const keep = Math.min(rest, c.queueLimit, c.timeout * cap);
+  backlogs[index] = keep;
+  const rho = a / cap;
+  let mean: number;
+  let q95: number;
+  if (rho < SATURATION_RHO && keep === 0) {
+    mean = modelledMean !== undefined && Number.isFinite(modelledMean) ? modelledMean : mmc(inst.servers, a, inst.serviceRate).meanResponse;
+    q95 = waitQuantile(inst.servers, a, inst.serviceRate, 0.95) + 1 / inst.serviceRate;
+  } else {
+    mean = keep / cap + 1 / inst.serviceRate;
+    q95 = mean;
+  }
+  return { tick: { arrivals: a, served: done, dropped: rest - keep, backlog: keep, rho, meanLatency: mean }, p95: q95 };
 }

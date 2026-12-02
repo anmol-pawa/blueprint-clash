@@ -142,6 +142,10 @@ describe("performance budget (ARCH §4)", () => {
     const scale = { policy: "ratio", min: 1, max: 200, target: 0.6, interval: 5, window: 300, delay: 30, warmup: 60, scaleInWindow: 600 };
     Object.assign(components[8], { autoscale: scale });
     Object.assign(components[14], { autoscale: { ...scale, policy: "tracking" } });
+    // Two replica sets over 100k keys (the stale-share sum runs every tick), one crashing mid-run.
+    const replication = { replicas: 3, readShare: 0.9, primaryReads: 0.1, applyRate: 100, shipDelay: 0.05, keys: 100_000, zipf: 0.9, detectSeconds: 10, promoteSeconds: 5 };
+    Object.assign(components[4], { replication });
+    Object.assign(components[10], { replication: { ...replication, crashAt: [250] } });
     const scenario = { id: "perf", name: "perf", lesson: "", seconds: 600, topology: { entry: "c0", components, edges }, traffic: [{ from: 0, rate: 300 }, { from: 200, rate: 500 }, { from: 300, rate: 300 }] };
     const started = performance.now();
     const { series } = runScenario(scenario);

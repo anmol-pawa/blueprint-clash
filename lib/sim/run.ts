@@ -28,6 +28,25 @@ export interface ScenarioSeries {
    * instance's capacity x target)), which shows the scaler's lag.
    */
   scaling: Record<string, { instances: number[]; effective: number[]; needed: number[] }>;
+  /**
+   * Per replicated component (D2d2): mean and p95 replication lag (ms), the stale share of replica
+   * reads, the apply backlog (writes shipped but not applied) and the replicas serving reads.
+   */
+  replication: Record<string, { lagMs: number[]; p95LagMs: number[]; staleShare: number[]; applyBacklog: number[]; serving: number[] }>;
+}
+
+/** Totals over every replicated component, or null without one. */
+export interface ReplicationSummary {
+  /** Expected stale replica reads, and their share of all replica reads served. */
+  staleReads: number;
+  staleShare: number;
+  replicaReads: number;
+  /** Expected acknowledged writes lost to primary crashes (async replication). */
+  lostWrites: number;
+  /** Seconds with no writable primary, and the writes and pinned reads failed during them. */
+  writeOutageSeconds: number;
+  outageFailures: number;
+  peakLagMs: number;
 }
 
 export interface ScenarioSummary {
@@ -43,6 +62,7 @@ export interface ScenarioSummary {
   hottestInstance: { id: string; index: number; rho: number } | null;
   /** Instance-seconds paid for across every autoscaled component (the cost side), or null without one. */
   instanceSeconds: number | null;
+  replication: ReplicationSummary | null;
   /** Ticks in which more than HEALTHY_ERROR_SHARE of the offered load failed. */
   unhealthyTicks: number;
   /** Last unhealthy tick, or null when every tick was healthy. */
@@ -72,7 +92,17 @@ export function runScenario(scenario: Scenario): ScenarioRun {
     scaling: Object.fromEntries(
       scenario.topology.components.filter((c) => c.autoscale).map((c) => [c.id, { instances: [], effective: [], needed: [] }]),
     ),
+    replication: Object.fromEntries(
+      scenario.topology.components
+        .filter((c) => c.replication)
+        .map((c) => [c.id, { lagMs: [], p95LagMs: [], staleShare: [], applyBacklog: [], serving: [] }]),
+    ),
   };
+  const replicated = scenario.topology.components.filter((c) => c.replication);
+  const replication: ReplicationSummary | null =
+    replicated.length > 0
+      ? { staleReads: 0, staleShare: 0, replicaReads: 0, lostWrites: 0, writeOutageSeconds: 0, outageFailures: 0, peakLagMs: 0 }
+      : null;
   const scaled = scenario.topology.components.filter((c) => c.autoscale);
   let instanceSeconds: number | null = scaled.length > 0 ? 0 : null;
   let hottestInstance: ScenarioSummary["hottestInstance"] = null;
@@ -109,6 +139,22 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       out.needed.push(node.arrivals / (c.servers * c.serviceRate * (c.autoscale?.target ?? 1)));
       instanceSeconds = (instanceSeconds ?? 0) + (fleet?.instances ?? 0);
     }
+    for (const c of replicated) {
+      const r = tick.nodes[c.id].replication;
+      const out = series.replication[c.id];
+      if (!r || !replication) continue;
+      out.lagMs.push(r.meanLag * 1000);
+      out.p95LagMs.push(r.p95Lag * 1000);
+      out.staleShare.push(r.staleShare);
+      out.applyBacklog.push(r.applyBacklog);
+      out.serving.push(r.serving);
+      replication.staleReads += r.staleReads;
+      replication.replicaReads += r.replicaServed;
+      replication.lostWrites += r.lostWrites;
+      replication.outageFailures += r.outageFailures;
+      if (r.phase !== "ok") replication.writeOutageSeconds += 1;
+      replication.peakLagMs = Math.max(replication.peakLagMs, r.meanLag * 1000);
+    }
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
     series.offered.push(tick.offered);
@@ -136,6 +182,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       hottest,
       hottestInstance,
       instanceSeconds,
+      replication: replication && { ...replication, staleShare: replication.replicaReads > 0 ? replication.staleReads / replication.replicaReads : 0 },
       unhealthyTicks,
       lastUnhealthy,
     },

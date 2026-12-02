@@ -203,15 +203,15 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] D1a. `lib/estimation/` solvers (ARCH §6) and the queueing core: seeded `Rng`, Erlang C / M/M/1 / M/M/c with wait quantiles, a DES used only for validation; closed-form, DES (±5 %), Little's-law and determinism tests.
   - [x] D1b. Topology + traffic types and the fluid tick model with backlog, timeouts, retry amplification and determinism tests (`lib/sim/topology.ts`, `lib/sim/tick.ts`).
   - [x] D1c. `/dev/sim` playground: pick a preset topology, edit rates/servers/retries, run the tick model in a Web Worker and chart throughput, errors, backlog and latency (pixel-styled, desktop + iPhone check).
-- [ ] D2. **Simulator components, part 1:** LB algorithms, app tier + autoscaling, cache (Che approximation + validation), DB primary/replicas with lag and stale reads.
+- [x] D2. **Simulator components, part 1:** LB algorithms, app tier + autoscaling, cache (Che approximation + validation), DB primary/replicas with lag and stale reads.
   - [x] D2a. Cache model (`lib/sim/cache.ts`): Zipf popularity, LRU hit ratio by the Che approximation, static-LFU bound, TTL (expire-after-write) closed form, LRU warm-up after a flush; exact LRU/TTL simulators for validation (Zipf 0.8-1.2); cache edges in the tick model (miss ratio per tick, flush stampede) and a flush preset in `/dev/sim`.
   - [x] D2b. Load balancer algorithms (round robin, least connections, power of two choices, weighted) with imbalance validation against simulation.
     - [x] D2b1. Pure model `lib/sim/balancer.ts` (per-algorithm shares, utilisation, imbalance and mean response, each labelled exact / bound / mean-field / approximation) and the event simulator `lib/sim/balancerSim.ts`; closed-form and simulation tests, including the mixed-pool imbalance lesson.
     - [x] D2b2. Balancer in the tick model (`ComponentSpec.balancer`: per-instance backlog so an overloaded instance fails while the pool looks healthy) plus a `/dev/sim` preset and per-instance utilisation chart; desktop + iPhone 14 screenshots.
   - [x] D2c. App tier autoscaling (target utilisation, delay, warm-up, min/max) with tests for lag and oscillation.
-  - [ ] D2d. DB primary plus replicas: read/write split, replication lag distribution, stale-read fraction (closed form vs simulation), failover lost writes.
+  - [x] D2d. DB primary plus replicas: read/write split, replication lag distribution, stale-read fraction (closed form vs simulation), failover lost writes.
     - [x] D2d1. Pure model `lib/sim/replication.ts` (lag distribution, stale-read fraction by two derivations, read-your-writes and primary pinning, read scaling, async vs semi-sync failover) and the event simulator `lib/sim/replicationSim.ts`; closed-form vs simulation tests.
-    - [ ] D2d2. Replicas in the tick model (`ComponentSpec.replication`: read/write split, per-tick stale reads, lost writes on a primary crash) plus a `/dev/sim` preset and charts; desktop + iPhone 14 screenshots.
+    - [x] D2d2. Replicas in the tick model (`ComponentSpec.replication`: read/write split, per-tick stale reads, lost writes on a primary crash) plus a `/dev/sim` preset and charts; desktop + iPhone 14 screenshots.
 - [ ] D3. **Simulator components, part 2:** sharding + consistent hashing (with validation), leaderless N/R/W, queues + DLQ, CDN, rate limiter, circuit breaker, retries (amplification validation).
 - [ ] D4. **Chaos scheduler and bottleneck analyser.**
 - [ ] D5. **Siege UI:** the pixel city grid canvas, component palette, wiring, config panels, live cost, wave playback with request particles and component strain/faint animations, the report screen, 3 iterations and stars.
