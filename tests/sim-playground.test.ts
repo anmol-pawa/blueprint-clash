@@ -146,6 +146,10 @@ describe("performance budget (ARCH §4)", () => {
     const replication = { replicas: 3, readShare: 0.9, primaryReads: 0.1, applyRate: 100, shipDelay: 0.05, keys: 100_000, zipf: 0.9, detectSeconds: 10, promoteSeconds: 5 };
     Object.assign(components[4], { replication });
     Object.assign(components[10], { replication: { ...replication, crashAt: [250] } });
+    // Two sharded stores over 100k keys that add and remove shards, so placements are rebuilt mid-run.
+    const sharding = { strategy: "ring", shards: 16, vnodes: 256, keys: 100_000, zipf: 1, migrationRate: 2000, migrationCost: 0.05, changes: [{ at: 100, action: "add" }, { at: 300, action: "remove" }] };
+    Object.assign(components[15], { sharding });
+    Object.assign(components[18], { sharding: { ...sharding, strategy: "rendezvous" } });
     const scenario = { id: "perf", name: "perf", lesson: "", seconds: 600, topology: { entry: "c0", components, edges }, traffic: [{ from: 0, rate: 300 }, { from: 200, rate: 500 }, { from: 300, rate: 300 }] };
     const started = performance.now();
     const { series } = runScenario(scenario);

@@ -42,3 +42,9 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Model choices: tokens at uniform random positions (what a ring with random tokens does, and it gives the exact Beta(v, M − v) share), so balanced token assignment, Jump hash and bounded-load hashing are left as later options; the hottest-node mean for v > 1 uses the independent-Beta approximation (1 to 5 % low against simulation, pinned and labelled) rather than a slower exact order-statistic integral.
 - Alternatives: C12af next; one run for all of D3 (too big).
 - Also: `npm run build` again stopped at the Next.js security-advisory check and passed on the second identical attempt. The build output asks to run `next upgrade --agent=security`; that is a dependency change for the owner to approve, so it was not run (unchanged from earlier runs).
+
+## 2026-12-03 - D3b (sharded store in the tick model) ahead of C12af
+- What: did D3b, continuing the D3 split, instead of C12af. Same coverage reasoning as the 2026-12-02 entry; the previous run named D3b next.
+- Model choices: the tick model reuses the D3a placement code on real keys (not the Beta closed forms) so the hot shard is a concrete, reproducible shard and the ring's actual token draw shows; during a rebalance shares interpolate linearly by keys copied (expected value; keys copy in hash order, independent of popularity); copy work is charged on both ends and bounded by validation at half a shard so a shard never loses all capacity; one rebalance at a time.
+- Alternatives: copying hot keys first (faster relief but unrealistic default), modelling dual reads during a move (left as a gap), a closed-form-only shard share (would hide which shard is hot).
+- Also: `workshop.verify.ts` not re-run (no content imports `lib/sim`), as in the D2d and D3a entries.

@@ -2,6 +2,7 @@
 // summary. Pure: the playground calls it inside a Web Worker, tests call it directly.
 import type { Scenario } from "./presets";
 import { Simulation, edgeKey } from "./tick";
+import { shardSlots } from "./shardSet";
 import { piecewiseRate } from "./topology";
 
 /** Errors below this share of the offered load in a tick count as "healthy" for the summary. */
@@ -33,6 +34,21 @@ export interface ScenarioSeries {
    * reads, the apply backlog (writes shipped but not applied) and the replicas serving reads.
    */
   replication: Record<string, { lagMs: number[]; p95LagMs: number[]; staleShare: number[]; applyBacklog: number[]; serving: number[] }>;
+  /**
+   * Per sharded component (D3b): the hottest shard's load share against a fair share (1 / live
+   * shards), the live shard count and the keys still to copy in a rebalance. Per-shard utilisation
+   * goes in `instanceRho` (one line per shard slot).
+   */
+  sharding: Record<string, { hottestShare: number[]; fairShare: number[]; live: number[]; remaining: number[] }>;
+}
+
+/** Totals over every sharded component, or null without one. */
+export interface ShardingSummary {
+  /** Largest hottest-shard share × live shards seen (1 = perfectly even). */
+  peakImbalance: number;
+  /** Seconds spent rebalancing, and keys copied. */
+  rebalanceSeconds: number;
+  keysMoved: number;
 }
 
 /** Totals over every replicated component, or null without one. */
@@ -63,6 +79,7 @@ export interface ScenarioSummary {
   /** Instance-seconds paid for across every autoscaled component (the cost side), or null without one. */
   instanceSeconds: number | null;
   replication: ReplicationSummary | null;
+  sharding: ShardingSummary | null;
   /** Ticks in which more than HEALTHY_ERROR_SHARE of the offered load failed. */
   unhealthyTicks: number;
   /** Last unhealthy tick, or null when every tick was healthy. */
@@ -86,9 +103,10 @@ export function runScenario(scenario: Scenario): ScenarioRun {
     latencyMs: [],
     nodes: Object.fromEntries(ids.map((id) => [id, { rho: [], backlog: [] }])),
     cacheHit: Object.fromEntries(scenario.topology.edges.filter((e) => e.cache).map((e) => [edgeKey(e), []])),
-    instanceRho: Object.fromEntries(
-      scenario.topology.components.filter((c) => c.balancer).map((c) => [c.id, (c.balancer?.instances ?? []).map(() => [] as number[])]),
-    ),
+    instanceRho: Object.fromEntries([
+      ...scenario.topology.components.filter((c) => c.balancer).map((c) => [c.id, (c.balancer?.instances ?? []).map(() => [] as number[])]),
+      ...scenario.topology.components.filter((c) => c.sharding).map((c) => [c.id, Array.from({ length: c.sharding ? shardSlots(c.sharding) : 0 }, () => [] as number[])]),
+    ]),
     scaling: Object.fromEntries(
       scenario.topology.components.filter((c) => c.autoscale).map((c) => [c.id, { instances: [], effective: [], needed: [] }]),
     ),
@@ -97,7 +115,12 @@ export function runScenario(scenario: Scenario): ScenarioRun {
         .filter((c) => c.replication)
         .map((c) => [c.id, { lagMs: [], p95LagMs: [], staleShare: [], applyBacklog: [], serving: [] }]),
     ),
+    sharding: Object.fromEntries(
+      scenario.topology.components.filter((c) => c.sharding).map((c) => [c.id, { hottestShare: [], fairShare: [], live: [], remaining: [] }]),
+    ),
   };
+  const sharded = scenario.topology.components.filter((c) => c.sharding);
+  const sharding: ShardingSummary | null = sharded.length > 0 ? { peakImbalance: 0, rebalanceSeconds: 0, keysMoved: 0 } : null;
   const replicated = scenario.topology.components.filter((c) => c.replication);
   const replication: ReplicationSummary | null =
     replicated.length > 0
@@ -155,6 +178,18 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       if (r.phase !== "ok") replication.writeOutageSeconds += 1;
       replication.peakLagMs = Math.max(replication.peakLagMs, r.meanLag * 1000);
     }
+    for (const c of sharded) {
+      const st = tick.nodes[c.id].sharding;
+      const out = series.sharding[c.id];
+      if (!st || !sharding) continue;
+      out.hottestShare.push(st.hottestShare);
+      out.fairShare.push(1 / st.live);
+      out.live.push(st.live);
+      out.remaining.push(st.remaining);
+      sharding.peakImbalance = Math.max(sharding.peakImbalance, st.hottestShare * st.live);
+      if (st.rebalancing) sharding.rebalanceSeconds += 1;
+      sharding.keysMoved += st.movedThisTick;
+    }
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
     series.offered.push(tick.offered);
@@ -183,6 +218,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       hottestInstance,
       instanceSeconds,
       replication: replication && { ...replication, staleShare: replication.replicaReads > 0 ? replication.staleReads / replication.replicaReads : 0 },
+      sharding,
       unhealthyTicks,
       lastUnhealthy,
     },

@@ -9,6 +9,7 @@ import type { PoolSpec } from "@/lib/sim/topology";
 import { SCALING_POLICIES, type AutoscaleSpec, type ScalingPolicy } from "@/lib/sim/autoscale";
 import type { ScenarioRun } from "@/lib/sim/run";
 import type { ReplicaSetSpec } from "@/lib/sim/replicaSet";
+import { SHARD_STRATEGIES, type ShardingSpec } from "@/lib/sim/shardSet";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
 
@@ -213,6 +214,49 @@ function ReplicationFields({ spec, onEdit }: { spec: ReplicaSetSpec; onEdit: (f:
   );
 }
 
+const STRATEGY_LABELS: Record<ShardingSpec["strategy"], string> = {
+  mod: "Hash mod N",
+  ring: "Consistent-hash ring",
+  rendezvous: "Rendezvous (HRW)",
+};
+
+/** Sharded store (ARCH §4, D3b). Each shard is the servers x μ above, with its own queue. */
+function ShardingFields({ spec, capacity, onEdit }: { spec: ShardingSpec; capacity: number; onEdit: (f: (r: ShardingSpec) => void) => void }) {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const add = spec.changes?.find((c) => c.action === "add")?.at;
+  // Keep copy work within the validated budget (half a shard) when the rate or cost is edited.
+  const maxRate = spec.migrationCost > 0 ? (0.5 * capacity) / spec.migrationCost : 1e6;
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="sharding-fields">
+      <label className="flex min-w-0 flex-col gap-1 text-xs">
+        <span className="opacity-75">placement</span>
+        <select
+          className="min-h-11 w-full min-w-0 rounded border-2 border-[#060d20] bg-[#071027] px-2 font-mono text-sm text-sky-100"
+          value={spec.strategy}
+          onChange={(e) => onEdit((r) => (r.strategy = e.target.value as ShardingSpec["strategy"]))}
+        >
+          {SHARD_STRATEGIES.map((st) => (
+            <option key={st} value={st}>
+              {STRATEGY_LABELS[st]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="my-2 text-xs opacity-75">
+        Shards, each the servers × μ above with its own queue. A shard gets the summed popularity of its keys (Zipf({spec.zipf}) over {spec.keys} keys), so a hot key makes a hot shard. Adding a shard copies the keys that change owner at the copy rate, costing work on both ends.
+      </p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <NumField label="shards" value={spec.shards} min={1} max={32} onChange={(v) => onEdit((r) => (r.shards = clamp(Math.round(v), 1, 32)))} />
+        <NumField label="tokens per shard" value={spec.vnodes} min={1} max={1024} onChange={(v) => onEdit((r) => (r.vnodes = clamp(Math.round(v), 1, 1024)))} />
+        <NumField label="zipf s" value={spec.zipf} step={0.1} max={3} onChange={(v) => onEdit((r) => (r.zipf = clamp(v, 0, 3)))} />
+        <NumField label="add a shard at s (-1 off)" value={add ?? -1} min={-1} onChange={(v) => onEdit((r) => (r.changes = v < 0 ? [] : [{ at: Math.round(v), action: "add" }]))} />
+        <NumField label="copy rate (keys/s)" value={spec.migrationRate} step={50} min={1} onChange={(v) => onEdit((r) => (r.migrationRate = clamp(v, 1, maxRate)))} />
+        <NumField label="copy cost (req per key)" value={spec.migrationCost} step={0.1} onChange={(v) => onEdit((r) => (r.migrationCost = clamp(v, 0, (0.5 * capacity) / r.migrationRate)))} />
+      </div>
+    </div>
+  );
+}
+
 /** Simulator playground (ARCH §4): pick a preset, edit it, and watch the fluid tick model react. */
 export default function SimPage() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -252,8 +296,14 @@ export default function SimPage() {
     const ids = Object.keys(s.nodes);
     const rho: ChartLine[] = ids.map((id, i) => ({ label: id, color: NODE_COLORS[i % NODE_COLORS.length], values: s.nodes[id].rho }));
     const instances: ChartLine[] = Object.entries(s.instanceRho).flatMap(([id, perInstance]) =>
-      perInstance.map((values, k) => ({ label: `${id} #${k + 1}`, color: NODE_COLORS[k % NODE_COLORS.length], values })),
+      perInstance.map((values, k) => ({ label: s.sharding[id] ? `${id} shard ${k + 1}` : `${id} #${k + 1}`, color: NODE_COLORS[k % NODE_COLORS.length], values })),
     );
+    const sharded = Object.keys(s.sharding).length > 0;
+    const hotShare: ChartLine[] = Object.entries(s.sharding).flatMap(([id, h]) => [
+      { label: `${id} fair (1/N)`, color: "#e6edff", values: h.fairShare, dashed: true },
+      { label: `${id} hottest`, color: "#f87171", values: h.hottestShare },
+    ]);
+    const copying: ChartLine[] = Object.entries(s.sharding).map(([id, h], i) => ({ label: id, color: NODE_COLORS[(i + 2) % NODE_COLORS.length], values: h.remaining }));
     const scaling: ChartLine[] = Object.entries(s.scaling).flatMap(([id, f]) => [
       { label: `${id} needed`, color: "#e6edff", values: f.needed, dashed: true },
       { label: `${id} paid`, color: "#fbbf24", values: f.instances },
@@ -264,7 +314,7 @@ export default function SimPage() {
       { label: `${id} mean`, color: "#fbbf24", values: r.lagMs },
     ]);
     const stale: ChartLine[] = Object.entries(s.replication).map(([id, r], i) => ({ label: id, color: NODE_COLORS[(i + 3) % NODE_COLORS.length], values: r.staleShare }));
-    return { s, rho, instances, scaling, lag, stale };
+    return { s, rho, instances, sharded, hotShare, copying, scaling, lag, stale };
   }, [result]);
 
   const sum = result?.run.summary;
@@ -305,7 +355,8 @@ export default function SimPage() {
             {sum.instanceSeconds !== null ? (
               <Stat label="Instance-seconds" value={`${Math.round(sum.instanceSeconds)}`} />
             ) : sum.hottestInstance ? (
-              <Stat label={`Hottest instance: ${sum.hottestInstance.id} #${sum.hottestInstance.index + 1}`} value={`ρ ${sum.hottestInstance.rho.toFixed(2)}`} warn={sum.hottestInstance.rho >= 1} />
+              <Stat
+                label={sum.sharding ? `Hottest shard: ${sum.hottestInstance.id} ${sum.hottestInstance.index + 1}` : `Hottest instance: ${sum.hottestInstance.id} #${sum.hottestInstance.index + 1}`} value={`ρ ${sum.hottestInstance.rho.toFixed(2)}`} warn={sum.hottestInstance.rho >= 1} />
             ) : (
               <Stat label="Worker run" value={`${result.ms.toFixed(1)} ms`} />
             )}
@@ -315,6 +366,13 @@ export default function SimPage() {
                 <Stat label="Peak replica lag" value={sum.replication.peakLagMs >= 1000 ? `${(sum.replication.peakLagMs / 1000).toFixed(1)} s` : `${sum.replication.peakLagMs.toFixed(0)} ms`} warn={sum.replication.peakLagMs >= 1000} />
                 <Stat label="Writes lost (expected)" value={sum.replication.lostWrites.toFixed(1)} warn={sum.replication.lostWrites > 0} />
                 <Stat label="No writable primary" value={`${sum.replication.writeOutageSeconds} s`} warn={sum.replication.writeOutageSeconds > 0} />
+              </>
+            )}
+            {sum.sharding && (
+              <>
+                <Stat label="Peak imbalance (hottest × N)" value={`${sum.sharding.peakImbalance.toFixed(2)}×`} warn={sum.sharding.peakImbalance > 1.25} />
+                <Stat label="Keys copied" value={`${Math.round(sum.sharding.keysMoved)}`} />
+                <Stat label="Rebalancing" value={`${sum.sharding.rebalanceSeconds} s`} warn={sum.sharding.rebalanceSeconds > 20} />
               </>
             )}
           </section>
@@ -335,11 +393,19 @@ export default function SimPage() {
             <PixelChart testId="chart-latency" title="Mean latency" unit="ms" lines={[{ label: "end to end", color: "#fbbf24", values: charts.s.latencyMs }]} />
             <PixelChart testId="chart-rho" title="Utilisation ρ" unit="arrivals / capacity" lines={charts.rho} reference={{ value: 1, label: "ρ = 1" }} />
             {charts.instances.length > 0 && (
-              <PixelChart testId="chart-instances" title="Utilisation per instance" unit="arrivals / instance capacity" lines={charts.instances} reference={{ value: 1, label: "ρ = 1" }} />
+              <PixelChart
+                testId="chart-instances"
+                title={charts.sharded ? "Utilisation per shard" : "Utilisation per instance"}
+                unit={charts.sharded ? "(arrivals + copy work) / shard capacity" : "arrivals / instance capacity"}
+                lines={charts.instances}
+                reference={{ value: 1, label: "ρ = 1" }}
+              />
             )}
             {charts.scaling.length > 0 && (
               <PixelChart testId="chart-scaling" title="Fleet size" unit="instances; serving counts warm-up as a fraction" lines={charts.scaling} />
             )}
+            {charts.hotShare.length > 0 && <PixelChart testId="chart-hot-share" title="Hottest shard's share" unit="share of all requests" lines={charts.hotShare} max={0.5} />}
+            {charts.copying.length > 0 && <PixelChart testId="chart-copying" title="Keys left to copy" unit="keys, during a rebalance" lines={charts.copying} />}
             {charts.lag.length > 0 && <PixelChart testId="chart-lag" title="Replication lag" unit="ms, commit to visible on a replica" lines={charts.lag} />}
             {charts.stale.length > 0 && <PixelChart testId="chart-stale" title="Stale replica reads" unit="share of replica reads" lines={charts.stale} max={1} />}
             <PixelChart
@@ -380,6 +446,7 @@ export default function SimPage() {
                   <NumField label="timeout (s)" value={c.timeout} step={0.5} min={0.1} onChange={(v) => edit((s) => (s.topology.components[i].timeout = Math.max(0.1, v)))} />
                 </div>
                 {c.autoscale && <AutoscaleFields spec={c.autoscale} onEdit={(f) => edit((s) => f(s.topology.components[i].autoscale as AutoscaleSpec))} />}
+                {c.sharding && <ShardingFields spec={c.sharding} capacity={c.servers * c.serviceRate} onEdit={(f) => edit((s) => f(s.topology.components[i].sharding as ShardingSpec))} />}
                 {c.replication && <ReplicationFields spec={c.replication} onEdit={(f) => edit((s) => f(s.topology.components[i].replication as ReplicaSetSpec))} />}
                 {c.balancer && <PoolFields pool={c.balancer} onEdit={(f) => edit((s) => f(s.topology.components[i].balancer as PoolSpec))} />}
               </fieldset>
