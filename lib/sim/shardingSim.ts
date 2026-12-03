@@ -1,4 +1,4 @@
-// Concrete shard placement for validating lib/sim/sharding.ts (tests only, not the tick model).
+// Concrete shard placement: validates lib/sim/sharding.ts in tests and places keys for the sharded store (shardSet.ts).
 // Builds real rings from seeded token positions, hashes real integer keys with a murmur3
 // finaliser, and measures shares, key counts and movement on node add/remove.
 

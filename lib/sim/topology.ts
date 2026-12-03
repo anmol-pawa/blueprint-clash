@@ -3,6 +3,7 @@ import { BALANCER_ALGORITHMS, validatePool, type BalancerAlgorithm, type Instanc
 import { validateAutoscale, type AutoscaleSpec } from "./autoscale";
 import type { CacheSpec } from "./cache";
 import { validateReplicaSet, type ReplicaSetSpec } from "./replicaSet";
+import { validateMigrationBudget, validateShardSet, type ShardingSpec } from "./shardSet";
 
 /**
  * A pool of instances behind a load balancer (D2b2). Each instance keeps its own backlog, so one
@@ -40,11 +41,19 @@ export interface ComponentSpec {
    * failover. `queueLimit` and `timeout` apply to each node. Not combined with `balancer` or `autoscale`.
    */
   replication?: ReplicaSetSpec;
+  /**
+   * Optional sharded store (D3b): the component is `sharding.shards` shards, each of `servers` x
+   * `serviceRate` with its own queue, and keys placed by mod N, a consistent-hash ring or
+   * rendezvous, so a hot key makes a hot shard. Shards can be added or removed mid-run with a
+   * rebalance window. `queueLimit` and `timeout` apply to each shard. Not combined with the others.
+   */
+  sharding?: ShardingSpec;
 }
 
 /** The instances a component runs on: its balancer pool, or one instance of c servers at μ. */
 export function poolOf(c: ComponentSpec): InstanceSpec[] {
   if (c.balancer) return c.balancer.instances;
+  if (c.sharding) return Array.from({ length: c.sharding.shards }, () => ({ servers: c.servers, serviceRate: c.serviceRate }));
   if (c.replication) return Array.from({ length: 1 + c.replication.replicas }, () => ({ servers: c.servers, serviceRate: c.serviceRate }));
   const n = c.autoscale ? (c.autoscale.initial ?? c.autoscale.min) : 1;
   return [{ servers: c.servers * n, serviceRate: c.serviceRate }];
@@ -52,7 +61,8 @@ export function poolOf(c: ComponentSpec): InstanceSpec[] {
 
 /**
  * Total requests per second a component can complete (at its initial size when autoscaled; for a
- * replica set, primary plus replicas before the apply thread takes its share).
+ * replica set, primary plus replicas before the apply thread takes its share; for a sharded store,
+ * the initial shards).
  */
 export function componentCapacity(c: ComponentSpec): number {
   return poolOf(c).reduce((sum, i) => sum + i.servers * i.serviceRate, 0);
@@ -130,6 +140,11 @@ export function topologicalOrder(topology: Topology): string[] {
     if (c.replication) {
       if (c.balancer || c.autoscale) throw new RangeError(`${c.id}: replication cannot be combined with a balancer or autoscaling`);
       const errors = validateReplicaSet(c.replication, c.servers);
+      if (errors.length > 0) throw new RangeError(`${c.id}: ${errors.join("; ")}`);
+    }
+    if (c.sharding) {
+      if (c.balancer || c.autoscale || c.replication) throw new RangeError(`${c.id}: sharding cannot be combined with a balancer, autoscaling or replication`);
+      const errors = [...validateShardSet(c.sharding), ...validateMigrationBudget(c.sharding, c.servers * c.serviceRate)];
       if (errors.length > 0) throw new RangeError(`${c.id}: ${errors.join("; ")}`);
     }
   }

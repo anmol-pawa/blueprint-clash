@@ -6,6 +6,7 @@ import { balancerShares, estimateBalancer, type InstanceSpec } from "./balancer"
 import { CacheModel } from "./cache";
 import { mmc, waitQuantile } from "./queueing";
 import { lagAt, ReplicaSet, staleShareAt, type ReplicaTick } from "./replicaSet";
+import { ShardSet, type ShardTick } from "./shardSet";
 import { poolOf, topologicalOrder, type ComponentSpec, type EdgeSpec, type Topology } from "./topology";
 
 /** Above this utilisation the analytic M/M/c latency is replaced by backlog drain time. */
@@ -39,12 +40,14 @@ export interface NodeTick {
    * instance's p95, an upper bound on the pool's (a mixture's quantile never exceeds the largest).
    */
   p95Latency: number;
-  /** Per instance, only for components with a balancer. */
+  /** Per instance, for components with a balancer; per shard slot for a sharded store. */
   instances?: InstanceTick[];
   /** Fleet size during this tick, only for autoscaled components. */
   scaling?: ScalingTick;
   /** Read/write split, lag, stale reads and failover, only for replicated components (D2d2). */
   replication?: ReplicaTick;
+  /** Shard shares, the hottest shard and any rebalance in progress, only for sharded stores (D3b). */
+  sharding?: ShardTick;
   /** Probability that a request reaching this component fails, here or further down. */
   failure: number;
 }
@@ -85,6 +88,7 @@ export class Simulation {
   private readonly caches = new Map<EdgeSpec, CacheModel>();
   private readonly scalers = new Map<string, Autoscaler>();
   private readonly replicaSets = new Map<string, ReplicaSet>();
+  private readonly shardSets = new Map<string, ShardSet>();
   private time = 0;
 
   constructor(
@@ -99,6 +103,11 @@ export class Simulation {
       this.lastFailure.set(c.id, 0);
       if (c.autoscale) this.scalers.set(c.id, new Autoscaler(c.autoscale));
       if (c.replication) this.replicaSets.set(c.id, new ReplicaSet(c.replication));
+      if (c.sharding) {
+        const set = new ShardSet(c.sharding);
+        this.shardSets.set(c.id, set);
+        this.backlog.set(c.id, new Array<number>(set.slots).fill(0));
+      }
     }
     for (const e of topology.edges) {
       this.outgoing.get(e.from)?.push(e);
@@ -180,6 +189,8 @@ export class Simulation {
   private serve(c: ComponentSpec, arrive: number): { node: NodeTick; served: number } {
     const replicaSet = this.replicaSets.get(c.id);
     if (replicaSet) return this.serveReplicated(c, replicaSet, arrive);
+    const shardSet = this.shardSets.get(c.id);
+    if (shardSet) return this.serveSharded(c, shardSet, arrive);
     const scaler = this.scalers.get(c.id);
     // An autoscaled fleet is one ideally balanced queue whose capacity is the warm-instance
     // equivalent this tick (warming instances count fractionally), spread over every serving server.
@@ -323,6 +334,69 @@ export class Simulation {
         meanLatency: arrive > 0 ? weightedLatency / arrive : 1 / c.serviceRate,
         p95Latency: p95 + (semiSync ? 2 * spec.shipDelay : 0),
         replication,
+        failure: ownFailure,
+      },
+      served,
+    };
+  }
+
+  /**
+   * A sharded store (D3b, see lib/sim/shardSet.ts). Each live shard is its own M/M/c queue that
+   * receives arrivals x its load share, so the shard holding a hot key saturates first. During a
+   * rebalance the shares move linearly from the old placement to the new one and copying keys takes
+   * its share of the sending and receiving shards' capacity. When a removed shard leaves, anything
+   * still queued on it is dropped.
+   */
+  private serveSharded(c: ComponentSpec, set: ShardSet, arrive: number): { node: NodeTick; served: number } {
+    const backlogs = this.backlog.get(c.id) as number[];
+    const sharding = set.begin(this.time);
+    const nominal = c.servers * c.serviceRate;
+    const instances: InstanceTick[] = [];
+    let served = 0;
+    let dropped = 0;
+    let backlog = 0;
+    let capacity = 0;
+    let meanLatency = 0;
+    let p95 = 0;
+    for (let i = 0; i < set.slots; i++) {
+      if (!set.isLive(i)) {
+        instances.push({ arrivals: 0, served: 0, dropped: 0, backlog: 0, rho: 0, meanLatency: 0 });
+        continue;
+      }
+      const share = sharding.shares[i];
+      const free = Math.max(0, 1 - sharding.migrationWork[i] / nominal);
+      const inst: InstanceSpec = { servers: c.servers, serviceRate: c.serviceRate * free };
+      const out = serveInstance(c, inst, arrive * share, backlogs, i);
+      // Utilisation against the shard's nominal capacity, so copying work shows as lost headroom.
+      out.tick.rho = (arrive * share + sharding.migrationWork[i]) / nominal;
+      instances.push(out.tick);
+      served += out.tick.served;
+      dropped += out.tick.dropped;
+      backlog += out.tick.backlog;
+      capacity += nominal;
+      meanLatency += share * out.tick.meanLatency;
+      if (share > 0 && arrive > 0) p95 = Math.max(p95, out.p95);
+    }
+    const left = set.finish();
+    if (left >= 0) {
+      dropped += backlogs[left];
+      backlog -= backlogs[left];
+      instances[left].dropped += backlogs[left];
+      instances[left].backlog = 0;
+      backlogs[left] = 0;
+    }
+    const ownFailure = arrive > 0 ? Math.min(1, dropped / arrive) : dropped > 0 ? 1 : 0;
+    return {
+      node: {
+        arrivals: arrive,
+        served,
+        dropped,
+        backlog,
+        rho: capacity > 0 ? arrive / capacity : 0,
+        meanLatency: arrive > 0 ? meanLatency : 1 / c.serviceRate,
+        p95Latency: p95,
+        instances,
+        sharding,
         failure: ownFailure,
       },
       served,

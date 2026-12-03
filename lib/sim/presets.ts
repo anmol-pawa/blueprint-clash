@@ -198,6 +198,79 @@ export const PRESETS: readonly Scenario[] = [
     seconds: 220,
   },
   {
+    id: "shard-rebalance",
+    name: "Adding a shard: mod N vs consistent hashing",
+    lesson: "Four shards of 500 req/s each, keys spread by hash mod N. Popularity is uneven (Zipf 0.8 over 20,000 keys), so the hottest shard carries about 27 % of the load: at 1500 req/s it runs at ρ 0.81 while the cluster shows 0.75. At 40 s traffic reaches 2000 req/s and that shard sheds. A fifth shard joins at 60 s. Mod N gives most keys a new home (16,088 of 20,000, about N/(N+1)): copying 400 keys/s takes 41 s, every shard spends capacity sending and receiving, and errors last until 99 s. Switch the strategy to ring or rendezvous: only about 1/5 of the keys move, all of them onto the new shard, the copy takes 10 s and the last error is at 68 s.",
+    topology: {
+      entry: "db",
+      components: [
+        {
+          id: "db",
+          servers: 2,
+          serviceRate: 250,
+          queueLimit: 500,
+          timeout: 2,
+          sharding: {
+            strategy: "mod",
+            shards: 4,
+            vnodes: 64,
+            keys: 20000,
+            zipf: 0.8,
+            seed: 7,
+            migrationRate: 400,
+            migrationCost: 0.5,
+            changes: [
+              { at: 60, action: "add" },
+            ],
+          },
+        },
+      ],
+      edges: [],
+    },
+    traffic: [
+      { from: 0, rate: 1500 },
+      { from: 40, rate: 2000 },
+    ],
+    seconds: 180,
+  },
+  {
+    id: "hot-key",
+    name: "A hot key makes a hot shard",
+    lesson: "Eight shards (4000 req/s in all), keys Zipf 1.2 over 20,000. The single hottest key is about 20 % of all requests, and the shard that owns it carries about 26 %. At 2400 req/s the cluster is only at ρ 0.6, yet that shard is offered 630 req/s against its 500. Shards nine and ten join at 60 s and 100 s and barely help: the hottest share only falls to about 24 %, so errors never stop. No placement can split one key, so this store can never serve more than about 500 / 0.20 ≈ 2450 req/s. The fixes work per key: cache it in front, replicate it for reads, or salt it across several shards and pay a fan-out on reads.",
+    topology: {
+      entry: "db",
+      components: [
+        {
+          id: "db",
+          servers: 2,
+          serviceRate: 250,
+          queueLimit: 500,
+          timeout: 2,
+          sharding: {
+            strategy: "ring",
+            shards: 8,
+            vnodes: 64,
+            keys: 20000,
+            zipf: 1.2,
+            seed: 7,
+            migrationRate: 400,
+            migrationCost: 0.5,
+            changes: [
+              { at: 60, action: "add" },
+              { at: 100, action: "add" },
+            ],
+          },
+        },
+      ],
+      edges: [],
+    },
+    traffic: [
+      { from: 0, rate: 1500 },
+      { from: 30, rate: 2400 },
+    ],
+    seconds: 160,
+  },
+  {
     id: "retry-storm",
     name: "Retry storm after a spike",
     lesson: "A spike to 1.5× the capacity of orders becomes about 4× once three retries pile on, yet goodput stays capped at capacity, and the retry load lingers after traffic falls. Set retries to 0 to compare. (This fluid model wastes no work on abandoned calls, so it recovers; real systems can stay down.)",
