@@ -221,21 +221,28 @@ export function kOfNCdf(n: number, k: number, rate: number, x: number): number {
   return binomialAtLeast(n, k, 1 - Math.exp(-rate * x));
 }
 
-/** Time until k of n replicas (each Exp(rate)) have answered: the k-th order statistic. */
-export function kOfNLatency(n: number, k: number, rate: number): KOfNLatency {
+/** Mean of the k-th fastest of n Exp(rate) responses: Σ_{i<k} 1 / ((n − i) rate). */
+export function kOfNMean(n: number, k: number, rate: number): number {
   if (!Number.isInteger(k) || k < 1 || k > n) throw new Error("k must be an integer from 1 to n");
   let mean = 0;
   for (let i = 0; i < k; i++) mean += 1 / ((n - i) * rate);
-  const quantile = (p: number) => {
-    let lo = 0;
-    let hi = mean;
-    while (kOfNCdf(n, k, rate, hi) < p) hi *= 2;
-    for (let i = 0; i < 80; i++) {
-      const mid = (lo + hi) / 2;
-      if (kOfNCdf(n, k, rate, mid) < p) lo = mid;
-      else hi = mid;
-    }
-    return hi;
-  };
-  return { mean, p50: quantile(0.5), p99: quantile(0.99) };
+  return mean;
+}
+
+/** The p-quantile of the k-th fastest of n Exp(rate) responses (bisection on the CDF). */
+export function kOfNQuantile(n: number, k: number, rate: number, p: number): number {
+  let lo = 0;
+  let hi = kOfNMean(n, k, rate);
+  while (kOfNCdf(n, k, rate, hi) < p) hi *= 2;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (kOfNCdf(n, k, rate, mid) < p) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+/** Time until k of n replicas (each Exp(rate)) have answered: the k-th order statistic. */
+export function kOfNLatency(n: number, k: number, rate: number): KOfNLatency {
+  return { mean: kOfNMean(n, k, rate), p50: kOfNQuantile(n, k, rate, 0.5), p99: kOfNQuantile(n, k, rate, 0.99) };
 }

@@ -10,6 +10,7 @@ import { SCALING_POLICIES, type AutoscaleSpec, type ScalingPolicy } from "@/lib/
 import type { ScenarioRun } from "@/lib/sim/run";
 import type { ReplicaSetSpec } from "@/lib/sim/replicaSet";
 import { SHARD_STRATEGIES, type ShardingSpec } from "@/lib/sim/shardSet";
+import type { QuorumStoreSpec } from "@/lib/sim/quorumStore";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
 
@@ -257,6 +258,51 @@ function ShardingFields({ spec, capacity, onEdit }: { spec: ShardingSpec; capaci
   );
 }
 
+/** Leaderless store (ARCH §4, D3c2). Each node is the servers x μ above and holds every key. */
+function QuorumFields({ spec, onEdit }: { spec: QuorumStoreSpec; onEdit: (f: (q: QuorumStoreSpec) => void) => void }) {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const outage = (k: number) => spec.outages?.[k];
+  const setOutage = (k: number, field: "at" | "recoverAt", v: number) =>
+    onEdit((q) => {
+      const list = [...(q.outages ?? [])];
+      const cur = list[k] ?? { node: k, at: -1 };
+      const next = { ...cur, node: Math.min(k, q.n - 1), [field]: Math.round(v) };
+      if (next.at < 0) {
+        list.splice(k, 1);
+      } else {
+        if (next.recoverAt !== undefined && (next.recoverAt < 0 || next.recoverAt <= next.at)) delete next.recoverAt;
+        list[k] = next;
+      }
+      q.outages = list.filter(Boolean);
+    });
+  const overlap = spec.r + spec.w > spec.n;
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="quorum-fields">
+      <p className="mb-2 text-xs opacity-75">
+        N nodes, each the servers × μ above, every key on every node. A write goes to all live nodes and waits for W acks; a read asks R nodes and waits for all R. Stale share over Zipf({spec.zipf}) keys.{" "}
+        <span className={overlap ? "text-lime-300" : "text-amber-300"}>
+          R + W = {spec.r + spec.w} {overlap ? ">" : "≤"} N = {spec.n}: {overlap ? "every read meets the latest write" : "a read can miss the latest write"}.
+        </span>
+      </p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <NumField label="nodes N" value={spec.n} min={1} max={9} onChange={(v) => onEdit((q) => {
+          q.n = clamp(Math.round(v), 1, 9);
+          q.r = Math.min(q.r, q.n);
+          q.w = Math.min(q.w, q.n);
+          q.outages = (q.outages ?? []).filter((o) => o.node < q.n);
+        })} />
+        <NumField label="read quorum R" value={spec.r} min={1} max={spec.n} onChange={(v) => onEdit((q) => (q.r = clamp(Math.round(v), 1, q.n)))} />
+        <NumField label="write quorum W" value={spec.w} min={1} max={spec.n} onChange={(v) => onEdit((q) => (q.w = clamp(Math.round(v), 1, q.n)))} />
+        <NumField label="read share" value={spec.readShare} step={0.05} max={1} onChange={(v) => onEdit((q) => (q.readShare = clamp(v, 0, 1)))} />
+        <NumField label="network d (ms)" value={+(spec.networkDelay * 1000).toFixed(3)} step={5} onChange={(v) => onEdit((q) => (q.networkDelay = Math.max(0, v) / 1000))} />
+        <NumField label="zipf s" value={spec.zipf} step={0.1} max={3} onChange={(v) => onEdit((q) => (q.zipf = clamp(v, 0, 3)))} />
+        <NumField label="node 1 down at s (-1 off)" value={outage(0)?.at ?? -1} min={-1} onChange={(v) => setOutage(0, "at", v)} />
+        <NumField label="node 1 back at s (-1 never)" value={outage(0)?.recoverAt ?? -1} min={-1} onChange={(v) => setOutage(0, "recoverAt", v)} />
+      </div>
+    </div>
+  );
+}
+
 /** Simulator playground (ARCH §4): pick a preset, edit it, and watch the fluid tick model react. */
 export default function SimPage() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -296,8 +342,22 @@ export default function SimPage() {
     const ids = Object.keys(s.nodes);
     const rho: ChartLine[] = ids.map((id, i) => ({ label: id, color: NODE_COLORS[i % NODE_COLORS.length], values: s.nodes[id].rho }));
     const instances: ChartLine[] = Object.entries(s.instanceRho).flatMap(([id, perInstance]) =>
-      perInstance.map((values, k) => ({ label: s.sharding[id] ? `${id} shard ${k + 1}` : `${id} #${k + 1}`, color: NODE_COLORS[k % NODE_COLORS.length], values })),
+      perInstance.map((values, k) => ({
+        label: s.sharding[id] ? `${id} shard ${k + 1}` : s.quorum[id] ? `${id} node ${k + 1}` : `${id} #${k + 1}`,
+        color: NODE_COLORS[k % NODE_COLORS.length],
+        values,
+      })),
     );
+    const quorumStore = Object.keys(s.quorum).length > 0;
+    const opLatency: ChartLine[] = Object.entries(s.quorum).flatMap(([id, q]) => [
+      { label: `${id} read`, color: "#7dd3fc", values: q.readMs },
+      { label: `${id} write`, color: "#fbbf24", values: q.writeMs },
+    ]);
+    const failedOps: ChartLine[] = Object.entries(s.quorum).flatMap(([id, q]) => [
+      { label: `${id} reads`, color: "#7dd3fc", values: q.failedReads },
+      { label: `${id} writes`, color: "#f87171", values: q.failedWrites },
+    ]);
+    const quorumStale: ChartLine[] = Object.entries(s.quorum).map(([id, q], i) => ({ label: id, color: NODE_COLORS[(i + 3) % NODE_COLORS.length], values: q.staleShare }));
     const sharded = Object.keys(s.sharding).length > 0;
     const hotShare: ChartLine[] = Object.entries(s.sharding).flatMap(([id, h]) => [
       { label: `${id} fair (1/N)`, color: "#e6edff", values: h.fairShare, dashed: true },
@@ -314,7 +374,7 @@ export default function SimPage() {
       { label: `${id} mean`, color: "#fbbf24", values: r.lagMs },
     ]);
     const stale: ChartLine[] = Object.entries(s.replication).map(([id, r], i) => ({ label: id, color: NODE_COLORS[(i + 3) % NODE_COLORS.length], values: r.staleShare }));
-    return { s, rho, instances, sharded, hotShare, copying, scaling, lag, stale };
+    return { s, rho, instances, sharded, quorumStore, opLatency, failedOps, quorumStale, hotShare, copying, scaling, lag, stale };
   }, [result]);
 
   const sum = result?.run.summary;
@@ -356,7 +416,13 @@ export default function SimPage() {
               <Stat label="Instance-seconds" value={`${Math.round(sum.instanceSeconds)}`} />
             ) : sum.hottestInstance ? (
               <Stat
-                label={sum.sharding ? `Hottest shard: ${sum.hottestInstance.id} ${sum.hottestInstance.index + 1}` : `Hottest instance: ${sum.hottestInstance.id} #${sum.hottestInstance.index + 1}`} value={`ρ ${sum.hottestInstance.rho.toFixed(2)}`} warn={sum.hottestInstance.rho >= 1} />
+                label={
+                  sum.sharding
+                    ? `Hottest shard: ${sum.hottestInstance.id} ${sum.hottestInstance.index + 1}`
+                    : sum.quorum
+                      ? `Busiest node: ${sum.hottestInstance.id} ${sum.hottestInstance.index + 1}`
+                      : `Hottest instance: ${sum.hottestInstance.id} #${sum.hottestInstance.index + 1}`
+                } value={`ρ ${sum.hottestInstance.rho.toFixed(2)}`} warn={sum.hottestInstance.rho >= 1} />
             ) : (
               <Stat label="Worker run" value={`${result.ms.toFixed(1)} ms`} />
             )}
@@ -366,6 +432,14 @@ export default function SimPage() {
                 <Stat label="Peak replica lag" value={sum.replication.peakLagMs >= 1000 ? `${(sum.replication.peakLagMs / 1000).toFixed(1)} s` : `${sum.replication.peakLagMs.toFixed(0)} ms`} warn={sum.replication.peakLagMs >= 1000} />
                 <Stat label="Writes lost (expected)" value={sum.replication.lostWrites.toFixed(1)} warn={sum.replication.lostWrites > 0} />
                 <Stat label="No writable primary" value={`${sum.replication.writeOutageSeconds} s`} warn={sum.replication.writeOutageSeconds > 0} />
+              </>
+            )}
+            {sum.quorum && (
+              <>
+                <Stat label="Stale reads" value={`${(sum.quorum.staleShare * 100).toFixed(1)} %`} warn={sum.quorum.staleShare > 0.01} />
+                <Stat label="Mean read / write" value={`${sum.quorum.meanReadMs.toFixed(0)} / ${sum.quorum.meanWriteMs.toFixed(0)} ms`} />
+                <Stat label="No read quorum" value={`${sum.quorum.readOutageSeconds} s`} warn={sum.quorum.readOutageSeconds > 0} />
+                <Stat label="No write quorum" value={`${sum.quorum.writeOutageSeconds} s`} warn={sum.quorum.writeOutageSeconds > 0} />
               </>
             )}
             {sum.sharding && (
@@ -395,8 +469,8 @@ export default function SimPage() {
             {charts.instances.length > 0 && (
               <PixelChart
                 testId="chart-instances"
-                title={charts.sharded ? "Utilisation per shard" : "Utilisation per instance"}
-                unit={charts.sharded ? "(arrivals + copy work) / shard capacity" : "arrivals / instance capacity"}
+                title={charts.sharded ? "Utilisation per shard" : charts.quorumStore ? "Utilisation per node" : "Utilisation per instance"}
+                unit={charts.sharded ? "(arrivals + copy work) / shard capacity" : charts.quorumStore ? "(writes + R/L of reads) / node capacity" : "arrivals / instance capacity"}
                 lines={charts.instances}
                 reference={{ value: 1, label: "ρ = 1" }}
               />
@@ -404,6 +478,9 @@ export default function SimPage() {
             {charts.scaling.length > 0 && (
               <PixelChart testId="chart-scaling" title="Fleet size" unit="instances; serving counts warm-up as a fraction" lines={charts.scaling} />
             )}
+            {charts.opLatency.length > 0 && <PixelChart testId="chart-quorum-latency" title="Read and write latency" unit="ms, waiting for R of R and W of L replies" lines={charts.opLatency} />}
+            {charts.failedOps.length > 0 && <PixelChart testId="chart-quorum-failed" title="Failed operations" unit="per second, no quorum or dropped replies" lines={charts.failedOps} />}
+            {charts.quorumStale.length > 0 && <PixelChart testId="chart-quorum-stale" title="Stale reads" unit="share of successful reads" lines={charts.quorumStale} />}
             {charts.hotShare.length > 0 && <PixelChart testId="chart-hot-share" title="Hottest shard's share" unit="share of all requests" lines={charts.hotShare} max={0.5} />}
             {charts.copying.length > 0 && <PixelChart testId="chart-copying" title="Keys left to copy" unit="keys, during a rebalance" lines={charts.copying} />}
             {charts.lag.length > 0 && <PixelChart testId="chart-lag" title="Replication lag" unit="ms, commit to visible on a replica" lines={charts.lag} />}
@@ -437,7 +514,7 @@ export default function SimPage() {
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                   {!c.balancer && (
-                    <NumField label={c.autoscale ? "servers per instance" : c.replication ? "servers per node" : "servers c"} value={c.servers} min={c.replication ? 2 : 1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(c.replication ? 2 : 1, Math.round(v))))} />
+                    <NumField label={c.autoscale ? "servers per instance" : c.replication || c.quorum ? "servers per node" : "servers c"} value={c.servers} min={c.replication ? 2 : 1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(c.replication ? 2 : 1, Math.round(v))))} />
                   )}
                   {!c.balancer && (
                     <NumField label="μ per server (req/s)" value={c.serviceRate} min={1} onChange={(v) => edit((s) => (s.topology.components[i].serviceRate = Math.max(1, v)))} />
@@ -447,6 +524,7 @@ export default function SimPage() {
                 </div>
                 {c.autoscale && <AutoscaleFields spec={c.autoscale} onEdit={(f) => edit((s) => f(s.topology.components[i].autoscale as AutoscaleSpec))} />}
                 {c.sharding && <ShardingFields spec={c.sharding} capacity={c.servers * c.serviceRate} onEdit={(f) => edit((s) => f(s.topology.components[i].sharding as ShardingSpec))} />}
+                {c.quorum && <QuorumFields spec={c.quorum} onEdit={(f) => edit((s) => f(s.topology.components[i].quorum as QuorumStoreSpec))} />}
                 {c.replication && <ReplicationFields spec={c.replication} onEdit={(f) => edit((s) => f(s.topology.components[i].replication as ReplicaSetSpec))} />}
                 {c.balancer && <PoolFields pool={c.balancer} onEdit={(f) => edit((s) => f(s.topology.components[i].balancer as PoolSpec))} />}
               </fieldset>

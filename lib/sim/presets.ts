@@ -271,6 +271,40 @@ export const PRESETS: readonly Scenario[] = [
     seconds: 160,
   },
   {
+    id: "quorum",
+    name: "Leaderless quorums and node crashes",
+    lesson: "Three nodes hold every key; 1000 req/s, four in five are reads, keys Zipf 1.1, about 20 ms to reach a replica. With R = W = 2 (R + W > N) no read is ever stale, but each read asks two nodes and waits for the slower: reads average about 38 ms and writes 28 ms. Node 1 is down from 60 s to 140 s and node 2 from 100 s to 115 s: with one node left neither quorum can form, so for 15 s everything fails (91.7 % success over the run). Set R = W = 1: nothing fails and reads take about 24 ms, but about 6 % of reads return an old value, most of them on the hot keys. R = 1, W = 3 keeps reads fast and fresh, yet writes fail for all 80 s that node 1 is down; R = 3, W = 1 fails reads instead. A larger R also costs capacity: every read is served R times.",
+    topology: {
+      entry: "app",
+      components: [
+        { id: "app", servers: 16, serviceRate: 200, queueLimit: 8000, timeout: 5 },
+        {
+          id: "db",
+          servers: 4,
+          serviceRate: 300,
+          queueLimit: 2000,
+          timeout: 1,
+          quorum: {
+            n: 3,
+            r: 2,
+            w: 2,
+            readShare: 0.8,
+            networkDelay: 0.02,
+            keys: 10_000,
+            zipf: 1.1,
+            outages: [
+              { node: 0, at: 60, recoverAt: 140 },
+              { node: 1, at: 100, recoverAt: 115 },
+            ],
+          },
+        },
+      ],
+      edges: [{ from: "app", to: "db", weight: 1, latency: 0.001, retries: 0 }],
+    },
+    traffic: [{ from: 0, rate: 1000 }],
+    seconds: 180,
+  },
+  {
     id: "retry-storm",
     name: "Retry storm after a spike",
     lesson: "A spike to 1.5× the capacity of orders becomes about 4× once three retries pile on, yet goodput stays capped at capacity, and the retry load lingers after traffic falls. Set retries to 0 to compare. (This fluid model wastes no work on abandoned calls, so it recovers; real systems can stay down.)",
