@@ -40,6 +40,29 @@ export interface ScenarioSeries {
    * goes in `instanceRho` (one line per shard slot).
    */
   sharding: Record<string, { hottestShare: number[]; fairShare: number[]; live: number[]; remaining: number[] }>;
+  /**
+   * Per leaderless store (D3c2): live nodes, the stale share of successful reads, mean read and write
+   * latency (ms, the k-of-n wait) and failed reads and writes per second. Per-node utilisation goes
+   * in `instanceRho`.
+   */
+  quorum: Record<string, { live: number[]; staleShare: number[]; readMs: number[]; writeMs: number[]; failedReads: number[]; failedWrites: number[] }>;
+}
+
+/** Totals over every leaderless store, or null without one. */
+export interface QuorumSummary {
+  /** Expected stale reads, and their share of successful reads. */
+  staleReads: number;
+  staleShare: number;
+  readsServed: number;
+  failedReads: number;
+  failedWrites: number;
+  /** Seconds with fewer than R (W) live nodes: every read (write) fails. */
+  readOutageSeconds: number;
+  writeOutageSeconds: number;
+  /** Request-weighted mean read and write latency (ms), and the worst write p95 seen. */
+  meanReadMs: number;
+  meanWriteMs: number;
+  peakWriteP95Ms: number;
 }
 
 /** Totals over every sharded component, or null without one. */
@@ -80,6 +103,7 @@ export interface ScenarioSummary {
   instanceSeconds: number | null;
   replication: ReplicationSummary | null;
   sharding: ShardingSummary | null;
+  quorum: QuorumSummary | null;
   /** Ticks in which more than HEALTHY_ERROR_SHARE of the offered load failed. */
   unhealthyTicks: number;
   /** Last unhealthy tick, or null when every tick was healthy. */
@@ -106,6 +130,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
     instanceRho: Object.fromEntries([
       ...scenario.topology.components.filter((c) => c.balancer).map((c) => [c.id, (c.balancer?.instances ?? []).map(() => [] as number[])]),
       ...scenario.topology.components.filter((c) => c.sharding).map((c) => [c.id, Array.from({ length: c.sharding ? shardSlots(c.sharding) : 0 }, () => [] as number[])]),
+      ...scenario.topology.components.filter((c) => c.quorum).map((c) => [c.id, Array.from({ length: c.quorum?.n ?? 0 }, () => [] as number[])]),
     ]),
     scaling: Object.fromEntries(
       scenario.topology.components.filter((c) => c.autoscale).map((c) => [c.id, { instances: [], effective: [], needed: [] }]),
@@ -118,7 +143,19 @@ export function runScenario(scenario: Scenario): ScenarioRun {
     sharding: Object.fromEntries(
       scenario.topology.components.filter((c) => c.sharding).map((c) => [c.id, { hottestShare: [], fairShare: [], live: [], remaining: [] }]),
     ),
+    quorum: Object.fromEntries(
+      scenario.topology.components
+        .filter((c) => c.quorum)
+        .map((c) => [c.id, { live: [], staleShare: [], readMs: [], writeMs: [], failedReads: [], failedWrites: [] }]),
+    ),
   };
+  const quorumStores = scenario.topology.components.filter((c) => c.quorum);
+  const quorum: QuorumSummary | null =
+    quorumStores.length > 0
+      ? { staleReads: 0, staleShare: 0, readsServed: 0, failedReads: 0, failedWrites: 0, readOutageSeconds: 0, writeOutageSeconds: 0, meanReadMs: 0, meanWriteMs: 0, peakWriteP95Ms: 0 }
+      : null;
+  let readWeight = 0;
+  let writeWeight = 0;
   const sharded = scenario.topology.components.filter((c) => c.sharding);
   const sharding: ShardingSummary | null = sharded.length > 0 ? { peakImbalance: 0, rebalanceSeconds: 0, keysMoved: 0 } : null;
   const replicated = scenario.topology.components.filter((c) => c.replication);
@@ -190,6 +227,29 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       if (st.rebalancing) sharding.rebalanceSeconds += 1;
       sharding.keysMoved += st.movedThisTick;
     }
+    for (const c of quorumStores) {
+      const q = tick.nodes[c.id].quorum;
+      const out = series.quorum[c.id];
+      if (!q || !quorum || !c.quorum) continue;
+      out.live.push(q.live);
+      out.staleShare.push(q.staleShare);
+      out.readMs.push(q.readLatency * 1000);
+      out.writeMs.push(q.writeLatency * 1000);
+      out.failedReads.push(q.failedReads);
+      out.failedWrites.push(q.failedWrites);
+      quorum.staleReads += q.staleReads;
+      quorum.readsServed += q.readsServed;
+      quorum.failedReads += q.failedReads;
+      quorum.failedWrites += q.failedWrites;
+      if (q.live < c.quorum.r) quorum.readOutageSeconds += 1;
+      if (q.live < c.quorum.w) quorum.writeOutageSeconds += 1;
+      quorum.meanReadMs += q.readsServed * q.readLatency * 1000;
+      readWeight += q.readsServed;
+      const acked = q.writes - q.failedWrites;
+      quorum.meanWriteMs += acked * q.writeLatency * 1000;
+      writeWeight += acked;
+      if (q.writes > 0) quorum.peakWriteP95Ms = Math.max(quorum.peakWriteP95Ms, q.writeP95 * 1000);
+    }
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
     series.offered.push(tick.offered);
@@ -219,6 +279,12 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       instanceSeconds,
       replication: replication && { ...replication, staleShare: replication.replicaReads > 0 ? replication.staleReads / replication.replicaReads : 0 },
       sharding,
+      quorum: quorum && {
+        ...quorum,
+        staleShare: quorum.readsServed > 0 ? quorum.staleReads / quorum.readsServed : 0,
+        meanReadMs: readWeight > 0 ? quorum.meanReadMs / readWeight : 0,
+        meanWriteMs: writeWeight > 0 ? quorum.meanWriteMs / writeWeight : 0,
+      },
       unhealthyTicks,
       lastUnhealthy,
     },

@@ -5,6 +5,7 @@ import { Autoscaler, type ScalingTick } from "./autoscale";
 import { balancerShares, estimateBalancer, type InstanceSpec } from "./balancer";
 import { CacheModel } from "./cache";
 import { mmc, waitQuantile } from "./queueing";
+import { QuorumStore, readSuccessAt, steadyStaleShare, waitFor, writeSuccessAt, type QuorumTick } from "./quorumStore";
 import { lagAt, ReplicaSet, staleShareAt, type ReplicaTick } from "./replicaSet";
 import { ShardSet, type ShardTick } from "./shardSet";
 import { poolOf, topologicalOrder, type ComponentSpec, type EdgeSpec, type Topology } from "./topology";
@@ -40,7 +41,7 @@ export interface NodeTick {
    * instance's p95, an upper bound on the pool's (a mixture's quantile never exceeds the largest).
    */
   p95Latency: number;
-  /** Per instance, for components with a balancer; per shard slot for a sharded store. */
+  /** Per instance, for components with a balancer; per shard slot for a sharded store; per node for a quorum store. */
   instances?: InstanceTick[];
   /** Fleet size during this tick, only for autoscaled components. */
   scaling?: ScalingTick;
@@ -48,6 +49,8 @@ export interface NodeTick {
   replication?: ReplicaTick;
   /** Shard shares, the hottest shard and any rebalance in progress, only for sharded stores (D3b). */
   sharding?: ShardTick;
+  /** Live nodes, quorum success, stale reads and k-of-n latency, only for leaderless stores (D3c2). */
+  quorum?: QuorumTick;
   /** Probability that a request reaching this component fails, here or further down. */
   failure: number;
 }
@@ -89,6 +92,7 @@ export class Simulation {
   private readonly scalers = new Map<string, Autoscaler>();
   private readonly replicaSets = new Map<string, ReplicaSet>();
   private readonly shardSets = new Map<string, ShardSet>();
+  private readonly quorumStores = new Map<string, QuorumStore>();
   private time = 0;
 
   constructor(
@@ -103,6 +107,7 @@ export class Simulation {
       this.lastFailure.set(c.id, 0);
       if (c.autoscale) this.scalers.set(c.id, new Autoscaler(c.autoscale));
       if (c.replication) this.replicaSets.set(c.id, new ReplicaSet(c.replication));
+      if (c.quorum) this.quorumStores.set(c.id, new QuorumStore(c.quorum));
       if (c.sharding) {
         const set = new ShardSet(c.sharding);
         this.shardSets.set(c.id, set);
@@ -191,6 +196,8 @@ export class Simulation {
     if (replicaSet) return this.serveReplicated(c, replicaSet, arrive);
     const shardSet = this.shardSets.get(c.id);
     if (shardSet) return this.serveSharded(c, shardSet, arrive);
+    const quorum = this.quorumStores.get(c.id);
+    if (quorum) return this.serveQuorum(c, quorum, arrive);
     const scaler = this.scalers.get(c.id);
     // An autoscaled fleet is one ideally balanced queue whose capacity is the warm-instance
     // equivalent this tick (warming instances count fractionally), spread over every serving server.
@@ -398,6 +405,99 @@ export class Simulation {
         instances,
         sharding,
         failure: ownFailure,
+      },
+      served,
+    };
+  }
+
+  /**
+   * A leaderless store (D3c2, see lib/sim/quorumStore.ts). Every live node is offered every write
+   * plus its R / L share of reads and serves them from its own queue; the nodes' response time sets
+   * the replica delay, which drives both the k-of-n latency and how long a write takes to reach the
+   * replicas outside its ack set. Writes fail below W live nodes and reads below R; a node that
+   * drops requests fails the operations that needed its reply.
+   */
+  private serveQuorum(c: ComponentSpec, store: QuorumStore, arrive: number): { node: NodeTick; served: number } {
+    const spec = store.spec;
+    const backlogs = this.backlog.get(c.id) as number[];
+    let lostQueued = 0;
+    for (const i of store.begin(this.time)) {
+      lostQueued += backlogs[i];
+      backlogs[i] = 0;
+    }
+    const live = store.live;
+    const reads = arrive * spec.readShare;
+    const writes = arrive - reads;
+    const readable = live >= spec.r;
+    const writable = live >= spec.w;
+    // A coordinator rejects at once what cannot reach its quorum, so those requests load no node.
+    const perNode = live > 0 ? (writable ? writes : 0) + (readable ? (reads * spec.r) / live : 0) : 0;
+    const nominal: InstanceSpec = { servers: c.servers, serviceRate: c.serviceRate };
+    const instances: InstanceTick[] = [];
+    let nodeArrivals = 0;
+    let nodeDropped = 0;
+    let backlog = 0;
+    let response = 0;
+    for (let i = 0; i < spec.n; i++) {
+      if (!store.isLive(i)) {
+        instances.push({ arrivals: 0, served: 0, dropped: 0, backlog: 0, rho: 0, meanLatency: 0 });
+        continue;
+      }
+      const out = serveInstance(c, nominal, perNode, backlogs, i);
+      instances.push(out.tick);
+      nodeArrivals += perNode;
+      nodeDropped += out.tick.dropped;
+      backlog += out.tick.backlog;
+      response += out.tick.meanLatency / live;
+    }
+    if (live === 0) response = 1 / c.serviceRate;
+    const drop = nodeArrivals > 0 ? Math.min(1, nodeDropped / nodeArrivals) : 0;
+    const replicaDelay = response + spec.networkDelay;
+    const readSuccess = readSuccessAt(live, spec.r, drop);
+    const writeSuccess = writeSuccessAt(live, spec.w, drop);
+    const readWait = waitFor(spec.r, spec.r, replicaDelay);
+    const writeWait = waitFor(live, spec.w, replicaDelay);
+    const readsServed = reads * readSuccess;
+    const acked = writes * writeSuccess;
+    const staleShare = readable ? steadyStaleShare(store.popularity, live, spec.r, spec.w, acked, 1 / replicaDelay) : 0;
+    const failedReads = reads - readsServed;
+    const failedWrites = writes - acked;
+    const quorum: QuorumTick = {
+      live,
+      reads,
+      writes,
+      perNode,
+      replicaDelay,
+      readSuccess,
+      writeSuccess,
+      failedReads,
+      failedWrites,
+      readsServed,
+      staleShare,
+      staleReads: readsServed * staleShare,
+      readLatency: readable ? readWait.mean : 0,
+      writeLatency: writable ? writeWait.mean : 0,
+      readP95: readable ? readWait.p95 : 0,
+      writeP95: writable ? writeWait.p95 : 0,
+      overlap: spec.r + spec.w > live,
+      lostQueued,
+    };
+    const served = readsServed + acked;
+    const dropped = failedReads + failedWrites;
+    const meanLatency = arrive > 0 ? (reads * quorum.readLatency + writes * quorum.writeLatency) / arrive : replicaDelay;
+    const p95 = Math.max(reads > 0 ? quorum.readP95 : 0, writes > 0 ? quorum.writeP95 : 0);
+    return {
+      node: {
+        arrivals: arrive,
+        served,
+        dropped,
+        backlog,
+        rho: perNode / (c.servers * c.serviceRate),
+        meanLatency,
+        p95Latency: p95,
+        instances,
+        quorum,
+        failure: arrive > 0 ? Math.min(1, dropped / arrive) : 0,
       },
       served,
     };

@@ -3,6 +3,7 @@ import { BALANCER_ALGORITHMS, validatePool, type BalancerAlgorithm, type Instanc
 import { validateAutoscale, type AutoscaleSpec } from "./autoscale";
 import type { CacheSpec } from "./cache";
 import { validateReplicaSet, type ReplicaSetSpec } from "./replicaSet";
+import { validateQuorumStore, type QuorumStoreSpec } from "./quorumStore";
 import { validateMigrationBudget, validateShardSet, type ShardingSpec } from "./shardSet";
 
 /**
@@ -48,11 +49,19 @@ export interface ComponentSpec {
    * rebalance window. `queueLimit` and `timeout` apply to each shard. Not combined with the others.
    */
   sharding?: ShardingSpec;
+  /**
+   * Optional leaderless store (D3c2): the component is `quorum.n` nodes, each of `servers` x
+   * `serviceRate` with its own queue and every key on every node. Writes go to all live nodes and
+   * wait for W acks; reads ask R nodes. Nodes can crash and recover. `queueLimit` and `timeout`
+   * apply to each node. Not combined with the others.
+   */
+  quorum?: QuorumStoreSpec;
 }
 
 /** The instances a component runs on: its balancer pool, or one instance of c servers at μ. */
 export function poolOf(c: ComponentSpec): InstanceSpec[] {
   if (c.balancer) return c.balancer.instances;
+  if (c.quorum) return Array.from({ length: c.quorum.n }, () => ({ servers: c.servers, serviceRate: c.serviceRate }));
   if (c.sharding) return Array.from({ length: c.sharding.shards }, () => ({ servers: c.servers, serviceRate: c.serviceRate }));
   if (c.replication) return Array.from({ length: 1 + c.replication.replicas }, () => ({ servers: c.servers, serviceRate: c.serviceRate }));
   const n = c.autoscale ? (c.autoscale.initial ?? c.autoscale.min) : 1;
@@ -62,7 +71,7 @@ export function poolOf(c: ComponentSpec): InstanceSpec[] {
 /**
  * Total requests per second a component can complete (at its initial size when autoscaled; for a
  * replica set, primary plus replicas before the apply thread takes its share; for a sharded store,
- * the initial shards).
+ * the initial shards; for a leaderless store, all N nodes, though every write costs work on each).
  */
 export function componentCapacity(c: ComponentSpec): number {
   return poolOf(c).reduce((sum, i) => sum + i.servers * i.serviceRate, 0);
@@ -145,6 +154,11 @@ export function topologicalOrder(topology: Topology): string[] {
     if (c.sharding) {
       if (c.balancer || c.autoscale || c.replication) throw new RangeError(`${c.id}: sharding cannot be combined with a balancer, autoscaling or replication`);
       const errors = [...validateShardSet(c.sharding), ...validateMigrationBudget(c.sharding, c.servers * c.serviceRate)];
+      if (errors.length > 0) throw new RangeError(`${c.id}: ${errors.join("; ")}`);
+    }
+    if (c.quorum) {
+      if (c.balancer || c.autoscale || c.replication || c.sharding) throw new RangeError(`${c.id}: a quorum store cannot be combined with a balancer, autoscaling, replication or sharding`);
+      const errors = validateQuorumStore(c.quorum);
       if (errors.length > 0) throw new RangeError(`${c.id}: ${errors.join("; ")}`);
     }
   }
