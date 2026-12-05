@@ -5,6 +5,7 @@ import { Autoscaler, type ScalingTick } from "./autoscale";
 import { balancerShares, estimateBalancer, type InstanceSpec } from "./balancer";
 import { CacheModel } from "./cache";
 import { mmc, waitQuantile } from "./queueing";
+import { QueueBroker, type QueueTick } from "./queueBroker";
 import { QuorumStore, readSuccessAt, steadyStaleShare, waitFor, writeSuccessAt, type QuorumTick } from "./quorumStore";
 import { lagAt, ReplicaSet, staleShareAt, type ReplicaTick } from "./replicaSet";
 import { ShardSet, type ShardTick } from "./shardSet";
@@ -51,6 +52,8 @@ export interface NodeTick {
   sharding?: ShardTick;
   /** Live nodes, quorum success, stale reads and k-of-n latency, only for leaderless stores (D3c2). */
   quorum?: QuorumTick;
+  /** Publishes, deliveries, retries, the DLQ and message age, only for message queues (D3d2). */
+  queue?: QueueTick;
   /** Probability that a request reaching this component fails, here or further down. */
   failure: number;
 }
@@ -93,6 +96,7 @@ export class Simulation {
   private readonly replicaSets = new Map<string, ReplicaSet>();
   private readonly shardSets = new Map<string, ShardSet>();
   private readonly quorumStores = new Map<string, QuorumStore>();
+  private readonly brokers = new Map<string, QueueBroker>();
   private time = 0;
 
   constructor(
@@ -108,6 +112,7 @@ export class Simulation {
       if (c.autoscale) this.scalers.set(c.id, new Autoscaler(c.autoscale));
       if (c.replication) this.replicaSets.set(c.id, new ReplicaSet(c.replication));
       if (c.quorum) this.quorumStores.set(c.id, new QuorumStore(c.quorum));
+      if (c.queue) this.brokers.set(c.id, new QueueBroker(c.queue));
       if (c.sharding) {
         const set = new ShardSet(c.sharding);
         this.shardSets.set(c.id, set);
@@ -157,7 +162,10 @@ export class Simulation {
       const node = nodes[id];
       let s = 1 - node.failure;
       let l = response.get(id) ?? 0;
-      for (const e of this.outgoing.get(id) ?? []) {
+      // A queue answers its producer once the message is stored: its consumers' calls neither fail
+      // nor slow the publish (their failures come back as consumer retries next tick instead).
+      const decoupled = this.brokers.has(id);
+      for (const e of decoupled ? [] : (this.outgoing.get(id) ?? [])) {
         const child = success.get(e.to) ?? 1;
         const callSuccess = 1 - Math.pow(1 - child, e.retries + 1);
         const w = weight.get(e) ?? e.weight;
@@ -198,6 +206,8 @@ export class Simulation {
     if (shardSet) return this.serveSharded(c, shardSet, arrive);
     const quorum = this.quorumStores.get(c.id);
     if (quorum) return this.serveQuorum(c, quorum, arrive);
+    const broker = this.brokers.get(c.id);
+    if (broker) return this.serveQueue(c, broker, arrive);
     const scaler = this.scalers.get(c.id);
     // An autoscaled fleet is one ideally balanced queue whose capacity is the warm-instance
     // equivalent this tick (warming instances count fractionally), spread over every serving server.
@@ -500,6 +510,35 @@ export class Simulation {
         failure: arrive > 0 ? Math.min(1, dropped / arrive) : 0,
       },
       served,
+    };
+  }
+
+  /**
+   * A message queue (D3d2, see lib/sim/queueBroker.ts). The producer's request is the publish; the
+   * consumers' attempts are what flows on to the callees, and the callees' last-tick failure (after
+   * edge retries) is added to the consumers' per-attempt failure.
+   */
+  private serveQueue(c: ComponentSpec, broker: QueueBroker, arrive: number): { node: NodeTick; served: number } {
+    let downstreamSuccess = 1;
+    for (const e of this.outgoing.get(c.id) ?? []) {
+      const childFailure = this.lastFailure.get(e.to) ?? 0;
+      downstreamSuccess *= 1 - e.weight + e.weight * (1 - Math.pow(childFailure, e.retries + 1));
+    }
+    const q = broker.tick(this.time, arrive, c.servers, c.serviceRate, c.queueLimit, 1 - downstreamSuccess);
+    const latency = broker.spec.publishLatency;
+    return {
+      node: {
+        arrivals: arrive,
+        served: q.accepted,
+        dropped: q.rejected,
+        backlog: q.ready + q.delayed,
+        rho: q.rho,
+        meanLatency: latency,
+        p95Latency: latency,
+        queue: q,
+        failure: arrive > 0 ? q.rejected / arrive : 0,
+      },
+      served: q.delivered,
     };
   }
 

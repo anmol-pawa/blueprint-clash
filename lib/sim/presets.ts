@@ -305,6 +305,41 @@ export const PRESETS: readonly Scenario[] = [
     seconds: 180,
   },
   {
+    id: "queue-burst",
+    name: "Queue: burst, retries, DLQ and a consumer pause",
+    lesson: "Producers publish 120 msg/s, then 400 msg/s from 30 s to 60 s. Ten consumers finish 200 attempts a second and each attempt writes to a database that handles 240 a second. The queue absorbs the burst: about 6,200 messages wait, the oldest for 31 s, the database never passes 83 % utilisation and every publish succeeds. Call the database directly instead and it is offered 400 a second and fails about 10 % of requests. Half a percent of messages are poison: each is tried 5 times (1, 2, 4, 8 s apart) and then dead-lettered, 213 over the run. The consumers are paused from 180 s to 210 s (a bad deploy): 3,600 messages pile up and are cleared by about 259 s. Double the consumers and the queue drains faster but the database is offered 400 a second; its failures come back as about 15,600 retries and more dead letters, still with no producer errors. A queue moves the bottleneck, it does not remove it. Cap the queue at 2,000 messages and about 5,800 publishes are rejected: the limit turns delay back into errors.",
+    topology: {
+      entry: "api",
+      components: [
+        { id: "api", servers: 16, serviceRate: 200, queueLimit: 8000, timeout: 5 },
+        {
+          id: "queue",
+          servers: 10,
+          serviceRate: 20,
+          queueLimit: 30_000,
+          timeout: 1,
+          queue: {
+            failure: { poisonShare: 0.005, transientFailure: 0.02 },
+            retry: { maxAttempts: 5, backoffBase: 1, backoffFactor: 2, backoffCap: 30 },
+            publishLatency: 0.005,
+            pauses: [{ at: 180, until: 210 }],
+          },
+        },
+        { id: "db", servers: 4, serviceRate: 60, queueLimit: 400, timeout: 1 },
+      ],
+      edges: [
+        { from: "api", to: "queue", weight: 1, latency: 0.001, retries: 0 },
+        { from: "queue", to: "db", weight: 1, latency: 0.001, retries: 0 },
+      ],
+    },
+    traffic: [
+      { from: 0, rate: 120 },
+      { from: 30, rate: 400 },
+      { from: 60, rate: 120 },
+    ],
+    seconds: 300,
+  },
+  {
     id: "retry-storm",
     name: "Retry storm after a spike",
     lesson: "A spike to 1.5× the capacity of orders becomes about 4× once three retries pile on, yet goodput stays capped at capacity, and the retry load lingers after traffic falls. Set retries to 0 to compare. (This fluid model wastes no work on abandoned calls, so it recovers; real systems can stay down.)",
@@ -329,7 +364,10 @@ export function presetById(id: string): Scenario | undefined {
   return PRESETS.find((p) => p.id === id);
 }
 
-/** Deep copy so the playground can edit a preset without mutating the shared constant. */
+/**
+ * Deep copy so the playground can edit a preset without mutating the shared constant. Structured
+ * clone, not JSON, so `maxAttempts: Infinity` (a queue with no DLQ) survives the copy.
+ */
 export function cloneScenario(s: Scenario): Scenario {
-  return JSON.parse(JSON.stringify(s)) as Scenario;
+  return structuredClone(s);
 }

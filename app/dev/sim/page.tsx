@@ -11,6 +11,7 @@ import type { ScenarioRun } from "@/lib/sim/run";
 import type { ReplicaSetSpec } from "@/lib/sim/replicaSet";
 import { SHARD_STRATEGIES, type ShardingSpec } from "@/lib/sim/shardSet";
 import type { QuorumStoreSpec } from "@/lib/sim/quorumStore";
+import type { QueueSpec } from "@/lib/sim/queueBroker";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
 
@@ -303,6 +304,43 @@ function QuorumFields({ spec, onEdit }: { spec: QuorumStoreSpec; onEdit: (f: (q:
   );
 }
 
+/** Message queue (ARCH §4, D3d2). The servers above are consumers; μ is deliveries per consumer. */
+function QueueFields({ spec, onEdit }: { spec: QueueSpec; onEdit: (f: (q: QueueSpec) => void) => void }) {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const pause = spec.pauses?.[0];
+  const setPause = (field: "at" | "until", v: number) =>
+    onEdit((q) => {
+      const cur = q.pauses?.[0] ?? { at: -1, until: -1 };
+      const next = { ...cur, [field]: Math.round(v) };
+      if (next.at < 0) q.pauses = [];
+      else q.pauses = [{ at: next.at, until: Math.max(next.at + 1, next.until) }];
+    });
+  const dlq = spec.retry.maxAttempts !== Infinity;
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="queue-fields">
+      <p className="mb-2 text-xs opacity-75">
+        The servers above are consumers. A publish succeeds once stored; failed attempts wait out a backoff and rejoin the tail.{" "}
+        <span className={dlq ? "text-lime-300" : "text-amber-300"}>
+          {dlq ? `After ${spec.retry.maxAttempts} attempts a message goes to the DLQ.` : "No DLQ: poison messages are retried forever."}
+        </span>
+      </p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <NumField label="poison share" value={spec.failure.poisonShare} step={0.005} max={1} onChange={(v) => onEdit((q) => (q.failure.poisonShare = clamp(v, 0, 1)))} />
+        <NumField label="transient failure" value={spec.failure.transientFailure} step={0.01} max={0.95} onChange={(v) => onEdit((q) => (q.failure.transientFailure = clamp(v, 0, 0.95)))} />
+        <NumField label="max attempts (0 = no DLQ)" value={dlq ? spec.retry.maxAttempts : 0} max={64} onChange={(v) => onEdit((q) => (q.retry.maxAttempts = Math.round(v) <= 0 ? Infinity : clamp(Math.round(v), 1, 64)))} />
+        <NumField label="first backoff (s)" value={spec.retry.backoffBase} step={0.5} onChange={(v) => onEdit((q) => {
+          q.retry.backoffBase = Math.max(0, v);
+          q.retry.backoffCap = Math.max(q.retry.backoffCap, q.retry.backoffBase);
+        })} />
+        <NumField label="backoff factor" value={spec.retry.backoffFactor} step={0.5} min={1} onChange={(v) => onEdit((q) => (q.retry.backoffFactor = Math.max(1, v)))} />
+        <NumField label="backoff cap (s)" value={spec.retry.backoffCap} step={5} onChange={(v) => onEdit((q) => (q.retry.backoffCap = Math.max(q.retry.backoffBase, v)))} />
+        <NumField label="pause at s (-1 off)" value={pause?.at ?? -1} min={-1} onChange={(v) => setPause("at", v)} />
+        <NumField label="resume at s" value={pause?.until ?? -1} min={-1} onChange={(v) => setPause("until", v)} />
+      </div>
+    </div>
+  );
+}
+
 /** Simulator playground (ARCH §4): pick a preset, edit it, and watch the fluid tick model react. */
 export default function SimPage() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -374,7 +412,17 @@ export default function SimPage() {
       { label: `${id} mean`, color: "#fbbf24", values: r.lagMs },
     ]);
     const stale: ChartLine[] = Object.entries(s.replication).map(([id, r], i) => ({ label: id, color: NODE_COLORS[(i + 3) % NODE_COLORS.length], values: r.staleShare }));
-    return { s, rho, instances, sharded, quorumStore, opLatency, failedOps, quorumStale, hotShare, copying, scaling, lag, stale };
+    const queueDepth: ChartLine[] = Object.entries(s.queue).flatMap(([id, q]) => [
+      { label: `${id} ready`, color: "#7dd3fc", values: q.ready },
+      { label: `${id} in backoff`, color: "#fbbf24", values: q.delayed },
+    ]);
+    const queueAge: ChartLine[] = Object.entries(s.queue).map(([id, q], i) => ({ label: `${id} oldest`, color: NODE_COLORS[(i + 3) % NODE_COLORS.length], values: q.oldestAge }));
+    const queueFlow: ChartLine[] = Object.entries(s.queue).flatMap(([id, q]) => [
+      { label: `${id} succeeded`, color: "#a3e635", values: q.succeeded },
+      { label: `${id} retried`, color: "#fbbf24", values: q.retried },
+      { label: `${id} to DLQ`, color: "#f87171", values: q.deadLettered },
+    ]);
+    return { s, queueDepth, queueAge, queueFlow, rho, instances, sharded, quorumStore, opLatency, failedOps, quorumStale, hotShare, copying, scaling, lag, stale };
   }, [result]);
 
   const sum = result?.run.summary;
@@ -442,6 +490,14 @@ export default function SimPage() {
                 <Stat label="No write quorum" value={`${sum.quorum.writeOutageSeconds} s`} warn={sum.quorum.writeOutageSeconds > 0} />
               </>
             )}
+            {sum.queue && (
+              <>
+                <Stat label="Peak queue / oldest" value={`${Math.round(sum.queue.peakReady)} / ${sum.queue.peakAge} s`} warn={sum.queue.peakAge > 10} />
+                <Stat label="Publishes rejected" value={`${Math.round(sum.queue.rejected)}`} warn={sum.queue.rejected > 0} />
+                <Stat label="Retries / to DLQ" value={`${Math.round(sum.queue.retried)} / ${Math.round(sum.queue.deadLettered)}`} warn={sum.queue.deadLettered > 0} />
+                <Stat label="Mean publish → done" value={sum.queue.meanEndToEndMs >= 1000 ? `${(sum.queue.meanEndToEndMs / 1000).toFixed(1)} s` : `${sum.queue.meanEndToEndMs.toFixed(0)} ms`} />
+              </>
+            )}
             {sum.sharding && (
               <>
                 <Stat label="Peak imbalance (hottest × N)" value={`${sum.sharding.peakImbalance.toFixed(2)}×`} warn={sum.sharding.peakImbalance > 1.25} />
@@ -481,6 +537,9 @@ export default function SimPage() {
             {charts.opLatency.length > 0 && <PixelChart testId="chart-quorum-latency" title="Read and write latency" unit="ms, waiting for R of R and W of L replies" lines={charts.opLatency} />}
             {charts.failedOps.length > 0 && <PixelChart testId="chart-quorum-failed" title="Failed operations" unit="per second, no quorum or dropped replies" lines={charts.failedOps} />}
             {charts.quorumStale.length > 0 && <PixelChart testId="chart-quorum-stale" title="Stale reads" unit="share of successful reads" lines={charts.quorumStale} />}
+            {charts.queueDepth.length > 0 && <PixelChart testId="chart-queue-depth" title="Messages waiting" unit="ready in the queue, and waiting out a retry backoff" lines={charts.queueDepth} />}
+            {charts.queueAge.length > 0 && <PixelChart testId="chart-queue-age" title="Oldest ready message" unit="seconds waited (consumer lag)" lines={charts.queueAge} />}
+            {charts.queueFlow.length > 0 && <PixelChart testId="chart-queue-flow" title="Consumer outcomes" unit="messages per second" lines={charts.queueFlow} />}
             {charts.hotShare.length > 0 && <PixelChart testId="chart-hot-share" title="Hottest shard's share" unit="share of all requests" lines={charts.hotShare} max={0.5} />}
             {charts.copying.length > 0 && <PixelChart testId="chart-copying" title="Keys left to copy" unit="keys, during a rebalance" lines={charts.copying} />}
             {charts.lag.length > 0 && <PixelChart testId="chart-lag" title="Replication lag" unit="ms, commit to visible on a replica" lines={charts.lag} />}
@@ -514,16 +573,17 @@ export default function SimPage() {
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                   {!c.balancer && (
-                    <NumField label={c.autoscale ? "servers per instance" : c.replication || c.quorum ? "servers per node" : "servers c"} value={c.servers} min={c.replication ? 2 : 1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(c.replication ? 2 : 1, Math.round(v))))} />
+                    <NumField label={c.autoscale ? "servers per instance" : c.replication || c.quorum ? "servers per node" : c.queue ? "consumers" : "servers c"} value={c.servers} min={c.replication ? 2 : 1} max={500} onChange={(v) => edit((s) => (s.topology.components[i].servers = Math.max(c.replication ? 2 : 1, Math.round(v))))} />
                   )}
                   {!c.balancer && (
-                    <NumField label="μ per server (req/s)" value={c.serviceRate} min={1} onChange={(v) => edit((s) => (s.topology.components[i].serviceRate = Math.max(1, v)))} />
+                    <NumField label={c.queue ? "μ per consumer (msg/s)" : "μ per server (req/s)"} value={c.serviceRate} min={1} onChange={(v) => edit((s) => (s.topology.components[i].serviceRate = Math.max(1, v)))} />
                   )}
                   <NumField label="queue limit" value={c.queueLimit} step={50} onChange={(v) => edit((s) => (s.topology.components[i].queueLimit = Math.max(0, v)))} />
-                  <NumField label="timeout (s)" value={c.timeout} step={0.5} min={0.1} onChange={(v) => edit((s) => (s.topology.components[i].timeout = Math.max(0.1, v)))} />
+                  {!c.queue && <NumField label="timeout (s)" value={c.timeout} step={0.5} min={0.1} onChange={(v) => edit((s) => (s.topology.components[i].timeout = Math.max(0.1, v)))} />}
                 </div>
                 {c.autoscale && <AutoscaleFields spec={c.autoscale} onEdit={(f) => edit((s) => f(s.topology.components[i].autoscale as AutoscaleSpec))} />}
                 {c.sharding && <ShardingFields spec={c.sharding} capacity={c.servers * c.serviceRate} onEdit={(f) => edit((s) => f(s.topology.components[i].sharding as ShardingSpec))} />}
+                {c.queue && <QueueFields spec={c.queue} onEdit={(f) => edit((s) => f(s.topology.components[i].queue as QueueSpec))} />}
                 {c.quorum && <QuorumFields spec={c.quorum} onEdit={(f) => edit((s) => f(s.topology.components[i].quorum as QuorumStoreSpec))} />}
                 {c.replication && <ReplicationFields spec={c.replication} onEdit={(f) => edit((s) => f(s.topology.components[i].replication as ReplicaSetSpec))} />}
                 {c.balancer && <PoolFields pool={c.balancer} onEdit={(f) => edit((s) => f(s.topology.components[i].balancer as PoolSpec))} />}

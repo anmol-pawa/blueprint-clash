@@ -46,6 +46,32 @@ export interface ScenarioSeries {
    * in `instanceRho`.
    */
   quorum: Record<string, { live: number[]; staleShare: number[]; readMs: number[]; writeMs: number[]; failedReads: number[]; failedWrites: number[] }>;
+  /**
+   * Per message queue (D3d2): ready and delayed (waiting out a retry delay) messages, the oldest
+   * ready message's age (s), consumer attempts, successes, retries scheduled and messages
+   * dead-lettered per second, and mean publish-to-done time of successes (ms).
+   */
+  queue: Record<string, { ready: number[]; delayed: number[]; oldestAge: number[]; delivered: number[]; succeeded: number[]; retried: number[]; deadLettered: number[]; endToEndMs: number[] }>;
+}
+
+/** Totals over every message queue, or null without one. */
+export interface QueueSummary {
+  published: number;
+  /** Publishes refused because the queue was full (the only errors a queue gives producers). */
+  rejected: number;
+  succeeded: number;
+  /** Attempts the consumers made, retries among them, and messages dead-lettered. */
+  delivered: number;
+  retried: number;
+  deadLettered: number;
+  /** Largest ready backlog and oldest-message age seen. */
+  peakReady: number;
+  peakAge: number;
+  /** Seconds with the consumers paused. */
+  pausedSeconds: number;
+  /** Success-weighted mean publish-to-done time (ms), and the worst tick's mean. */
+  meanEndToEndMs: number;
+  peakEndToEndMs: number;
 }
 
 /** Totals over every leaderless store, or null without one. */
@@ -104,6 +130,7 @@ export interface ScenarioSummary {
   replication: ReplicationSummary | null;
   sharding: ShardingSummary | null;
   quorum: QuorumSummary | null;
+  queue: QueueSummary | null;
   /** Ticks in which more than HEALTHY_ERROR_SHARE of the offered load failed. */
   unhealthyTicks: number;
   /** Last unhealthy tick, or null when every tick was healthy. */
@@ -148,7 +175,17 @@ export function runScenario(scenario: Scenario): ScenarioRun {
         .filter((c) => c.quorum)
         .map((c) => [c.id, { live: [], staleShare: [], readMs: [], writeMs: [], failedReads: [], failedWrites: [] }]),
     ),
+    queue: Object.fromEntries(
+      scenario.topology.components
+        .filter((c) => c.queue)
+        .map((c) => [c.id, { ready: [], delayed: [], oldestAge: [], delivered: [], succeeded: [], retried: [], deadLettered: [], endToEndMs: [] }]),
+    ),
   };
+  const queues = scenario.topology.components.filter((c) => c.queue);
+  const queue: QueueSummary | null =
+    queues.length > 0
+      ? { published: 0, rejected: 0, succeeded: 0, delivered: 0, retried: 0, deadLettered: 0, peakReady: 0, peakAge: 0, pausedSeconds: 0, meanEndToEndMs: 0, peakEndToEndMs: 0 }
+      : null;
   const quorumStores = scenario.topology.components.filter((c) => c.quorum);
   const quorum: QuorumSummary | null =
     quorumStores.length > 0
@@ -250,6 +287,31 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       writeWeight += acked;
       if (q.writes > 0) quorum.peakWriteP95Ms = Math.max(quorum.peakWriteP95Ms, q.writeP95 * 1000);
     }
+    for (const c of queues) {
+      const q = tick.nodes[c.id].queue;
+      const out = series.queue[c.id];
+      if (!q || !queue) continue;
+      const retried = q.failedAttempts - q.deadLettered;
+      out.ready.push(q.ready);
+      out.delayed.push(q.delayed);
+      out.oldestAge.push(q.oldestAge);
+      out.delivered.push(q.delivered);
+      out.succeeded.push(q.succeeded);
+      out.retried.push(retried);
+      out.deadLettered.push(q.deadLettered);
+      out.endToEndMs.push(q.endToEnd * 1000);
+      queue.published += q.published;
+      queue.rejected += q.rejected;
+      queue.succeeded += q.succeeded;
+      queue.delivered += q.delivered;
+      queue.retried += retried;
+      queue.deadLettered += q.deadLettered;
+      queue.peakReady = Math.max(queue.peakReady, q.ready);
+      queue.peakAge = Math.max(queue.peakAge, q.oldestAge);
+      if (q.paused) queue.pausedSeconds += 1;
+      queue.meanEndToEndMs += q.succeeded * q.endToEnd * 1000;
+      queue.peakEndToEndMs = Math.max(queue.peakEndToEndMs, q.endToEnd * 1000);
+    }
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
     series.offered.push(tick.offered);
@@ -285,6 +347,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
         meanReadMs: readWeight > 0 ? quorum.meanReadMs / readWeight : 0,
         meanWriteMs: writeWeight > 0 ? quorum.meanWriteMs / writeWeight : 0,
       },
+      queue: queue && { ...queue, meanEndToEndMs: queue.succeeded > 0 ? queue.meanEndToEndMs / queue.succeeded : 0 },
       unhealthyTicks,
       lastUnhealthy,
     },

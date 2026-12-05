@@ -4,6 +4,7 @@ import { validateAutoscale, type AutoscaleSpec } from "./autoscale";
 import type { CacheSpec } from "./cache";
 import { validateReplicaSet, type ReplicaSetSpec } from "./replicaSet";
 import { validateQuorumStore, type QuorumStoreSpec } from "./quorumStore";
+import { validateQueue, type QueueSpec } from "./queueBroker";
 import { validateMigrationBudget, validateShardSet, type ShardingSpec } from "./shardSet";
 
 /**
@@ -56,6 +57,14 @@ export interface ComponentSpec {
    * apply to each node. Not combined with the others.
    */
   quorum?: QuorumStoreSpec;
+  /**
+   * Optional message queue (D3d2): the component is a broker whose `servers` are consumers, each
+   * finishing `serviceRate` deliveries a second, with retries, backoff, a DLQ and paused consumers.
+   * A publish succeeds once stored, so downstream failures become consumer retries instead of
+   * producer errors. `queueLimit` caps the messages held; `timeout` does not apply. Not combined
+   * with the others.
+   */
+  queue?: QueueSpec;
 }
 
 /** The instances a component runs on: its balancer pool, or one instance of c servers at μ. */
@@ -159,6 +168,11 @@ export function topologicalOrder(topology: Topology): string[] {
     if (c.quorum) {
       if (c.balancer || c.autoscale || c.replication || c.sharding) throw new RangeError(`${c.id}: a quorum store cannot be combined with a balancer, autoscaling, replication or sharding`);
       const errors = validateQuorumStore(c.quorum);
+      if (errors.length > 0) throw new RangeError(`${c.id}: ${errors.join("; ")}`);
+    }
+    if (c.queue) {
+      if (c.balancer || c.autoscale || c.replication || c.sharding || c.quorum) throw new RangeError(`${c.id}: a queue cannot be combined with a balancer, autoscaling, replication, sharding or a quorum store`);
+      const errors = validateQueue(c.queue);
       if (errors.length > 0) throw new RangeError(`${c.id}: ${errors.join("; ")}`);
     }
   }
