@@ -8,6 +8,7 @@ import { mmc, waitQuantile } from "./queueing";
 import { QueueBroker, type QueueTick } from "./queueBroker";
 import { QuorumStore, readSuccessAt, steadyStaleShare, waitFor, writeSuccessAt, type QuorumTick } from "./quorumStore";
 import { lagAt, ReplicaSet, staleShareAt, type ReplicaTick } from "./replicaSet";
+import { RateLimitGate, type RateLimitTick } from "./rateLimitGate";
 import { ShardSet, type ShardTick } from "./shardSet";
 import { poolOf, topologicalOrder, type ComponentSpec, type EdgeSpec, type Topology } from "./topology";
 
@@ -54,6 +55,12 @@ export interface NodeTick {
   quorum?: QuorumTick;
   /** Publishes, deliveries, retries, the DLQ and message age, only for message queues (D3d2). */
   queue?: QueueTick;
+  /**
+   * The rate limiter in front of the component (D3e3a). When set, `arrivals` counts everything that
+   * reached the limiter, `dropped` includes its rejections and `rho` is the admitted load's
+   * utilisation.
+   */
+  rateLimit?: RateLimitTick;
   /** Probability that a request reaching this component fails, here or further down. */
   failure: number;
 }
@@ -97,6 +104,7 @@ export class Simulation {
   private readonly shardSets = new Map<string, ShardSet>();
   private readonly quorumStores = new Map<string, QuorumStore>();
   private readonly brokers = new Map<string, QueueBroker>();
+  private readonly limiters = new Map<string, RateLimitGate>();
   private time = 0;
 
   constructor(
@@ -113,6 +121,7 @@ export class Simulation {
       if (c.replication) this.replicaSets.set(c.id, new ReplicaSet(c.replication));
       if (c.quorum) this.quorumStores.set(c.id, new QuorumStore(c.quorum));
       if (c.queue) this.brokers.set(c.id, new QueueBroker(c.queue));
+      if (c.rateLimit) this.limiters.set(c.id, new RateLimitGate(c.rateLimit));
       if (c.sharding) {
         const set = new ShardSet(c.sharding);
         this.shardSets.set(c.id, set);
@@ -138,7 +147,9 @@ export class Simulation {
     for (const id of this.order) {
       const c = this.spec.get(id) as ComponentSpec;
       const arrive = arrivals.get(id) ?? 0;
-      const { node, served } = this.serve(c, arrive);
+      const gate = this.limiters.get(id)?.tick(this.time, arrive);
+      const { node, served } = this.serve(c, gate ? gate.admitted : arrive);
+      if (gate) applyGate(node, gate);
       response.set(id, node.meanLatency);
       nodes[id] = node;
       for (const e of this.outgoing.get(id) ?? []) {
@@ -547,6 +558,18 @@ export class Simulation {
     for (let i = 0; i < seconds; i++) out.push(this.step());
     return out;
   }
+}
+
+/**
+ * Folds a rate limiter's tick into the component's: rejected requests never reach the queue and fail
+ * at once, so a request reaching the limiter succeeds only if admitted and then served.
+ */
+function applyGate(node: NodeTick, gate: RateLimitTick): void {
+  const passed = gate.offered > 0 ? gate.admitted / gate.offered : 1;
+  node.arrivals = gate.offered;
+  node.dropped += gate.rejected;
+  node.failure = gate.offered > 0 ? 1 - passed * (1 - node.failure) : node.failure;
+  node.rateLimit = gate;
 }
 
 /**

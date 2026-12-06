@@ -358,6 +358,38 @@ export const PRESETS: readonly Scenario[] = [
     ],
     seconds: 90,
   },
+  {
+    id: "rate-limit",
+    name: "Rate limiter in front of a service",
+    lesson: "Clients send 250 req/s, a 500 req/s burst from 30 s to 33 s, then 600 req/s from 60 s to 90 s. Orders finishes 400 a second. The gateway's token bucket refills 360 tokens a second and holds 200: the burst passes in full for its first 1.4 s, then the excess gets an instant 429. Through the surge orders runs at 90 % and admitted requests take about 78 ms. Remove the limiter (bucket off) and orders is offered 600 a second: its queue fills and every request waits about a second, though success rises from 82.5 % to 86.4 %, because the limit sits below capacity on purpose; headroom costs throughput. Deepen the bucket to 2,000 tokens and the surge's first 8 s pass in full, so orders' queue fills anyway: the bucket depth is the burst you push downstream. Let clients retry a 429 twice and the gateway sees about 52 % more requests for 1.3 points more success: retries without backoff mostly multiply load.",
+    topology: {
+      entry: "clients",
+      components: [
+        { id: "clients", servers: 64, serviceRate: 1000, queueLimit: 0, timeout: 1 },
+        {
+          id: "gateway",
+          servers: 16,
+          serviceRate: 200,
+          queueLimit: 8000,
+          timeout: 5,
+          rateLimit: { limiter: { kind: "tokenBucket", capacity: 200, refillRate: 360 } },
+        },
+        { id: "orders", servers: 4, serviceRate: 100, queueLimit: 400, timeout: 1 },
+      ],
+      edges: [
+        { from: "clients", to: "gateway", weight: 1, latency: 0.02, retries: 0 },
+        { from: "gateway", to: "orders", weight: 1, latency: 0.001, retries: 0 },
+      ],
+    },
+    traffic: [
+      { from: 0, rate: 250 },
+      { from: 30, rate: 500 },
+      { from: 33, rate: 250 },
+      { from: 60, rate: 600 },
+      { from: 90, rate: 250 },
+    ],
+    seconds: 120,
+  },
 ];
 
 export function presetById(id: string): Scenario | undefined {

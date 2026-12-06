@@ -12,6 +12,7 @@ import type { ReplicaSetSpec } from "@/lib/sim/replicaSet";
 import { SHARD_STRATEGIES, type ShardingSpec } from "@/lib/sim/shardSet";
 import type { QuorumStoreSpec } from "@/lib/sim/quorumStore";
 import type { QueueSpec } from "@/lib/sim/queueBroker";
+import { MAX_TICK_LIMIT, type RateLimitSpec, type TickLimiter } from "@/lib/sim/rateLimitGate";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
 
@@ -341,6 +342,53 @@ function QueueFields({ spec, onEdit }: { spec: QueueSpec; onEdit: (f: (q: QueueS
   );
 }
 
+type LimiterKind = "off" | TickLimiter["kind"];
+
+/**
+ * Rate limiter in front of a component (ARCH §4, D3e3a). Shown for components whose preset has one,
+ * so it can be switched off to compare; switching back restores a token bucket.
+ */
+function RateLimitFields({ spec, onSet }: { spec: RateLimitSpec | undefined; onSet: (next: RateLimitSpec | undefined) => void }) {
+  const l = spec?.limiter;
+  const clampInt = (v: number) => Math.min(MAX_TICK_LIMIT, Math.max(1, Math.round(v)));
+  const setKind = (kind: LimiterKind) => {
+    if (kind === "off") onSet(undefined);
+    else if (kind === "tokenBucket") onSet({ limiter: { kind, capacity: 200, refillRate: 360 } });
+    else onSet({ limiter: { kind, limit: 360, window: 1 } });
+  };
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="rate-limit-fields">
+      <label className="flex flex-col gap-1 text-xs">
+        <span className="opacity-75">rate limiter (excess gets an instant 429)</span>
+        <select
+          className="min-h-11 rounded border-2 border-[#060d20] bg-[#071027] px-2 text-sm text-sky-100"
+          value={l?.kind ?? "off"}
+          onChange={(e) => setKind(e.target.value as LimiterKind)}
+        >
+          <option value="off">off</option>
+          <option value="tokenBucket">token bucket</option>
+          <option value="fixedWindow">fixed window</option>
+        </select>
+      </label>
+      {l?.kind === "tokenBucket" && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <NumField label="refill (tokens/s)" value={l.refillRate} step={10} min={1} onChange={(v) => onSet({ ...spec, limiter: { ...l, refillRate: Math.min(1e6, Math.max(1, v)) } })} />
+          <NumField label="bucket size (burst)" value={l.capacity} step={50} min={1} max={MAX_TICK_LIMIT} onChange={(v) => onSet({ ...spec, limiter: { ...l, capacity: clampInt(v) } })} />
+        </div>
+      )}
+      {l?.kind === "fixedWindow" && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <NumField label="limit per window" value={l.limit} step={10} min={1} max={MAX_TICK_LIMIT} onChange={(v) => onSet({ ...spec, limiter: { ...l, limit: clampInt(v) } })} />
+          <NumField label="window (s)" value={l.window} min={1} max={60} onChange={(v) => onSet({ ...spec, limiter: { ...l, window: Math.min(60, Math.max(1, Math.round(v))) } })} />
+        </div>
+      )}
+      <p className="mt-2 text-xs opacity-75">
+        Fluid bucket or window carried between seconds, scaled by the exact Poisson admission at each second&apos;s rate, so random clumping still costs a few requests below the limit.
+      </p>
+    </div>
+  );
+}
+
 /** Simulator playground (ARCH §4): pick a preset, edit it, and watch the fluid tick model react. */
 export default function SimPage() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -422,7 +470,13 @@ export default function SimPage() {
       { label: `${id} retried`, color: "#fbbf24", values: q.retried },
       { label: `${id} to DLQ`, color: "#f87171", values: q.deadLettered },
     ]);
-    return { s, queueDepth, queueAge, queueFlow, rho, instances, sharded, quorumStore, opLatency, failedOps, quorumStale, hotShare, copying, scaling, lag, stale };
+    const limiterFlow: ChartLine[] = Object.entries(s.rateLimit).flatMap(([id, g]) => [
+      { label: `${id} reaching`, color: "#e6edff", values: g.offered, dashed: true },
+      { label: `${id} admitted`, color: "#a3e635", values: g.admitted },
+      { label: `${id} 429s`, color: "#f87171", values: g.rejected },
+    ]);
+    const limiterLeft: ChartLine[] = Object.entries(s.rateLimit).map(([id, g], i) => ({ label: id, color: NODE_COLORS[(i + 1) % NODE_COLORS.length], values: g.remaining }));
+    return { s, limiterFlow, limiterLeft, queueDepth, queueAge, queueFlow, rho, instances, sharded, quorumStore, opLatency, failedOps, quorumStale, hotShare, copying, scaling, lag, stale };
   }, [result]);
 
   const sum = result?.run.summary;
@@ -490,6 +544,13 @@ export default function SimPage() {
                 <Stat label="No write quorum" value={`${sum.quorum.writeOutageSeconds} s`} warn={sum.quorum.writeOutageSeconds > 0} />
               </>
             )}
+            {sum.rateLimit && (
+              <>
+                <Stat label="Rejected (429)" value={`${Math.round(sum.rateLimit.rejected)}`} warn={sum.rateLimit.rejected > 0} />
+                <Stat label="Limiting" value={`${sum.rateLimit.limitingSeconds} s`} warn={sum.rateLimit.limitingSeconds > 0} />
+                <Stat label="Peak admitted" value={`${Math.round(sum.rateLimit.peakAdmitted)}/s`} />
+              </>
+            )}
             {sum.queue && (
               <>
                 <Stat label="Peak queue / oldest" value={`${Math.round(sum.queue.peakReady)} / ${sum.queue.peakAge} s`} warn={sum.queue.peakAge > 10} />
@@ -537,6 +598,8 @@ export default function SimPage() {
             {charts.opLatency.length > 0 && <PixelChart testId="chart-quorum-latency" title="Read and write latency" unit="ms, waiting for R of R and W of L replies" lines={charts.opLatency} />}
             {charts.failedOps.length > 0 && <PixelChart testId="chart-quorum-failed" title="Failed operations" unit="per second, no quorum or dropped replies" lines={charts.failedOps} />}
             {charts.quorumStale.length > 0 && <PixelChart testId="chart-quorum-stale" title="Stale reads" unit="share of successful reads" lines={charts.quorumStale} />}
+            {charts.limiterFlow.length > 0 && <PixelChart testId="chart-rate-limit" title="Rate limiter" unit="req/s reaching it, admitted, and rejected with a 429" lines={charts.limiterFlow} />}
+            {charts.limiterLeft.length > 0 && <PixelChart testId="chart-rate-limit-left" title="Tokens left" unit="in the bucket, or quota left in the window" lines={charts.limiterLeft} />}
             {charts.queueDepth.length > 0 && <PixelChart testId="chart-queue-depth" title="Messages waiting" unit="ready in the queue, and waiting out a retry backoff" lines={charts.queueDepth} />}
             {charts.queueAge.length > 0 && <PixelChart testId="chart-queue-age" title="Oldest ready message" unit="seconds waited (consumer lag)" lines={charts.queueAge} />}
             {charts.queueFlow.length > 0 && <PixelChart testId="chart-queue-flow" title="Consumer outcomes" unit="messages per second" lines={charts.queueFlow} />}
@@ -583,6 +646,9 @@ export default function SimPage() {
                 </div>
                 {c.autoscale && <AutoscaleFields spec={c.autoscale} onEdit={(f) => edit((s) => f(s.topology.components[i].autoscale as AutoscaleSpec))} />}
                 {c.sharding && <ShardingFields spec={c.sharding} capacity={c.servers * c.serviceRate} onEdit={(f) => edit((s) => f(s.topology.components[i].sharding as ShardingSpec))} />}
+                {(c.rateLimit || PRESETS.find((p) => p.id === presetId)?.topology.components[i]?.rateLimit) && (
+                  <RateLimitFields spec={c.rateLimit} onSet={(next) => edit((s) => (s.topology.components[i].rateLimit = next))} />
+                )}
                 {c.queue && <QueueFields spec={c.queue} onEdit={(f) => edit((s) => f(s.topology.components[i].queue as QueueSpec))} />}
                 {c.quorum && <QuorumFields spec={c.quorum} onEdit={(f) => edit((s) => f(s.topology.components[i].quorum as QuorumStoreSpec))} />}
                 {c.replication && <ReplicationFields spec={c.replication} onEdit={(f) => edit((s) => f(s.topology.components[i].replication as ReplicaSetSpec))} />}

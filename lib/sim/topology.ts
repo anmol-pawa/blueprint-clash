@@ -6,6 +6,7 @@ import { validateReplicaSet, type ReplicaSetSpec } from "./replicaSet";
 import { validateQuorumStore, type QuorumStoreSpec } from "./quorumStore";
 import { validateQueue, type QueueSpec } from "./queueBroker";
 import { validateMigrationBudget, validateShardSet, type ShardingSpec } from "./shardSet";
+import { validateRateLimit, type RateLimitSpec } from "./rateLimitGate";
 
 /**
  * A pool of instances behind a load balancer (D2b2). Each instance keeps its own backlog, so one
@@ -65,6 +66,12 @@ export interface ComponentSpec {
    * with the others.
    */
   queue?: QueueSpec;
+  /**
+   * Optional rate limiter in front of the component (D3e3a): a token bucket or fixed window that
+   * rejects excess arrivals at once (HTTP 429) before they reach the queue. Rejections count as
+   * this component's failures, so callers' retries resend them. Combines with any of the above.
+   */
+  rateLimit?: RateLimitSpec;
 }
 
 /** The instances a component runs on: its balancer pool, or one instance of c servers at μ. */
@@ -174,6 +181,10 @@ export function topologicalOrder(topology: Topology): string[] {
       if (c.balancer || c.autoscale || c.replication || c.sharding || c.quorum) throw new RangeError(`${c.id}: a queue cannot be combined with a balancer, autoscaling, replication, sharding or a quorum store`);
       const errors = validateQueue(c.queue);
       if (errors.length > 0) throw new RangeError(`${c.id}: ${errors.join("; ")}`);
+    }
+    if (c.rateLimit) {
+      const errors = validateRateLimit(c.rateLimit);
+      if (errors.length > 0) throw new RangeError(`${c.id}: rate limit: ${errors.join("; ")}`);
     }
   }
   if (!ids.has(topology.entry)) throw new Error(`unknown entry ${topology.entry}`);
