@@ -223,7 +223,7 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
     - [x] D3d2. Queue + DLQ in the tick model (`ComponentSpec.queue`) plus a `/dev/sim` preset and charts; desktop + iPhone 14 screenshots.
   - [ ] D3e. CDN (edge hit ratio by region, origin shield) and rate limiter (token bucket, sliding window: admitted rate and burst) with validation; tick model and presets.
     - [x] D3e1. Pure CDN model `lib/sim/cdn.ts` (edge hit ratio by region for TTL-bound and LRU-bound edges, origin shield with age passing, origin load, regional hot sets) and the seeded simulator `lib/sim/cdnSim.ts`; closed-form vs simulation tests.
-    - [ ] D3e2. Pure rate-limiter model `lib/sim/rateLimit.ts` (token bucket: admitted rate and burst, rejection probability under Poisson; fixed vs sliding window: boundary double-burst and the sliding-log/counter approximation error) and a seeded simulator; closed-form vs simulation tests.
+    - [x] D3e2. Pure rate-limiter model `lib/sim/rateLimit.ts` (token bucket: admitted rate and burst, rejection probability under Poisson; fixed vs sliding window: boundary double-burst and the sliding-log/counter approximation error) and a seeded simulator; closed-form vs simulation tests.
     - [ ] D3e3. CDN and rate limiter in the tick model (`ComponentSpec.cdn`, `ComponentSpec.rateLimit`) plus `/dev/sim` presets and charts; desktop + iPhone 14 screenshots.
   - [ ] D3f. Circuit breaker (closed/open/half-open) and retries with backoff and budgets: amplification vs the independent-failure closed form; tick model and presets.
 - [ ] D4. **Chaos scheduler and bottleneck analyser.**
