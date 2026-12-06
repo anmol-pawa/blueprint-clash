@@ -225,6 +225,8 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
     - [x] D3e1. Pure CDN model `lib/sim/cdn.ts` (edge hit ratio by region for TTL-bound and LRU-bound edges, origin shield with age passing, origin load, regional hot sets) and the seeded simulator `lib/sim/cdnSim.ts`; closed-form vs simulation tests.
     - [x] D3e2. Pure rate-limiter model `lib/sim/rateLimit.ts` (token bucket: admitted rate and burst, rejection probability under Poisson; fixed vs sliding window: boundary double-burst and the sliding-log/counter approximation error) and a seeded simulator; closed-form vs simulation tests.
     - [ ] D3e3. CDN and rate limiter in the tick model (`ComponentSpec.cdn`, `ComponentSpec.rateLimit`) plus `/dev/sim` presets and charts; desktop + iPhone 14 screenshots.
+      - [x] D3e3a. Rate limiter in the tick model (`ComponentSpec.rateLimit`: token bucket and fixed window, fluid state scaled by the exact Poisson efficiency), the `rate-limit` preset with limiter fields and charts; desktop + iPhone 14 screenshots.
+      - [ ] D3e3b. CDN in the tick model (`ComponentSpec.cdn`: regions, TTL or LRU edges, optional shield, purge) plus a `/dev/sim` preset and charts; desktop + iPhone 14 screenshots.
   - [ ] D3f. Circuit breaker (closed/open/half-open) and retries with backoff and budgets: amplification vs the independent-failure closed form; tick model and presets.
 - [ ] D4. **Chaos scheduler and bottleneck analyser.**
 - [ ] D5. **Siege UI:** the pixel city grid canvas, component palette, wiring, config panels, live cost, wave playback with request particles and component strain/faint animations, the report screen, 3 iterations and stars.

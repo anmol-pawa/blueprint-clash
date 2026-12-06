@@ -52,6 +52,23 @@ export interface ScenarioSeries {
    * dead-lettered per second, and mean publish-to-done time of successes (ms).
    */
   queue: Record<string, { ready: number[]; delayed: number[]; oldestAge: number[]; delivered: number[]; succeeded: number[]; retried: number[]; deadLettered: number[]; endToEndMs: number[] }>;
+  /**
+   * Per rate-limited component (D3e3a): requests per second reaching the limiter, admitted and
+   * rejected (429), and tokens (or window quota) left at the end of the tick.
+   */
+  rateLimit: Record<string, { offered: number[]; admitted: number[]; rejected: number[]; remaining: number[] }>;
+}
+
+/** Totals over every rate limiter, or null without one. */
+export interface RateLimitSummary {
+  offered: number;
+  admitted: number;
+  /** Rejected at once (429s); retries of them are counted again in `offered`. */
+  rejected: number;
+  /** Seconds in which the limiter rejected more than HEALTHY_ERROR_SHARE of what reached it. */
+  limitingSeconds: number;
+  /** Largest admitted rate in one tick (what the protected component had to absorb). */
+  peakAdmitted: number;
 }
 
 /** Totals over every message queue, or null without one. */
@@ -131,6 +148,7 @@ export interface ScenarioSummary {
   sharding: ShardingSummary | null;
   quorum: QuorumSummary | null;
   queue: QueueSummary | null;
+  rateLimit: RateLimitSummary | null;
   /** Ticks in which more than HEALTHY_ERROR_SHARE of the offered load failed. */
   unhealthyTicks: number;
   /** Last unhealthy tick, or null when every tick was healthy. */
@@ -180,7 +198,12 @@ export function runScenario(scenario: Scenario): ScenarioRun {
         .filter((c) => c.queue)
         .map((c) => [c.id, { ready: [], delayed: [], oldestAge: [], delivered: [], succeeded: [], retried: [], deadLettered: [], endToEndMs: [] }]),
     ),
+    rateLimit: Object.fromEntries(
+      scenario.topology.components.filter((c) => c.rateLimit).map((c) => [c.id, { offered: [], admitted: [], rejected: [], remaining: [] }]),
+    ),
   };
+  const limited = scenario.topology.components.filter((c) => c.rateLimit);
+  const rateLimit: RateLimitSummary | null = limited.length > 0 ? { offered: 0, admitted: 0, rejected: 0, limitingSeconds: 0, peakAdmitted: 0 } : null;
   const queues = scenario.topology.components.filter((c) => c.queue);
   const queue: QueueSummary | null =
     queues.length > 0
@@ -312,6 +335,20 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       queue.meanEndToEndMs += q.succeeded * q.endToEnd * 1000;
       queue.peakEndToEndMs = Math.max(queue.peakEndToEndMs, q.endToEnd * 1000);
     }
+    for (const c of limited) {
+      const g = tick.nodes[c.id].rateLimit;
+      const out = series.rateLimit[c.id];
+      if (!g || !rateLimit) continue;
+      out.offered.push(g.offered);
+      out.admitted.push(g.admitted);
+      out.rejected.push(g.rejected);
+      out.remaining.push(g.remaining);
+      rateLimit.offered += g.offered;
+      rateLimit.admitted += g.admitted;
+      rateLimit.rejected += g.rejected;
+      if (g.rejected > HEALTHY_ERROR_SHARE * g.offered) rateLimit.limitingSeconds += 1;
+      rateLimit.peakAdmitted = Math.max(rateLimit.peakAdmitted, g.admitted);
+    }
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
     series.offered.push(tick.offered);
@@ -348,6 +385,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
         meanWriteMs: writeWeight > 0 ? quorum.meanWriteMs / writeWeight : 0,
       },
       queue: queue && { ...queue, meanEndToEndMs: queue.succeeded > 0 ? queue.meanEndToEndMs / queue.succeeded : 0 },
+      rateLimit,
       unhealthyTicks,
       lastUnhealthy,
     },
