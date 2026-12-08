@@ -390,6 +390,49 @@ export const PRESETS: readonly Scenario[] = [
     ],
     seconds: 120,
   },
+  {
+    id: "cdn",
+    name: "CDN with an origin shield",
+    lesson: "Clients send 4,000 req/s from four regions (NA 45 %, EU 30 %, APAC 20 %, SA 5 %) for 10,000 objects, and copies live 60 s. NA's edge hits 92 % of requests, quiet SA's only 59 %. The shield catches 71 % of edge misses, so the origin (400 req/s) sees about 154 req/s, ρ 0.39, and requests average 32 ms. Turn the shield off: edges hit a little more (88.5 % vs 86.8 %, because copies no longer expire together), but every region refetches on its own, so the origin gets 460 req/s at ρ 1.15 and is overloaded all run (about 97 % success, 97 ms). At 90 s every tier is purged: in that second the origin is asked for about 2,400 objects, six times its capacity, and about 12 % of requests fail over the next 10 s (31 % with no shield) while the edges refill to 65 % hits within 5 s. Raise the TTL to 300 s and the origin's steady load falls to ρ 0.08, but the purge herd is just as big: a purge costs the same whatever the TTL.",
+    topology: {
+      entry: "clients",
+      components: [
+        { id: "clients", servers: 64, serviceRate: 1000, queueLimit: 0, timeout: 1 },
+        {
+          id: "edge",
+          servers: 64,
+          serviceRate: 500,
+          queueLimit: 1000,
+          timeout: 1,
+          cdn: {
+            regions: [
+              { name: "NA", share: 0.45 },
+              { name: "EU", share: 0.3 },
+              { name: "APAC", share: 0.2 },
+              { name: "SA", share: 0.05 },
+            ],
+            keys: 10000,
+            zipf: 0.8,
+            locality: 0.4,
+            policy: "ttl",
+            ttl: 60,
+            edgeCapacity: 2000,
+            shield: true,
+            shieldCapacity: 5000,
+            shieldLatency: 0.015,
+            purgeAt: [90],
+          },
+        },
+        { id: "origin", servers: 8, serviceRate: 50, queueLimit: 200, timeout: 1 },
+      ],
+      edges: [
+        { from: "clients", to: "edge", weight: 1, latency: 0.01, retries: 0 },
+        { from: "edge", to: "origin", weight: 1, latency: 0.06, retries: 0 },
+      ],
+    },
+    traffic: [{ from: 0, rate: 4000 }],
+    seconds: 180,
+  },
 ];
 
 export function presetById(id: string): Scenario | undefined {

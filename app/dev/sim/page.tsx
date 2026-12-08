@@ -13,6 +13,7 @@ import { SHARD_STRATEGIES, type ShardingSpec } from "@/lib/sim/shardSet";
 import type { QuorumStoreSpec } from "@/lib/sim/quorumStore";
 import type { QueueSpec } from "@/lib/sim/queueBroker";
 import { MAX_TICK_LIMIT, type RateLimitSpec, type TickLimiter } from "@/lib/sim/rateLimitGate";
+import type { CdnSpec } from "@/lib/sim/cdnTier";
 
 const NODE_COLORS = ["#7dd3fc", "#fbbf24", "#a3e635", "#f472b6", "#c4b5fd", "#fb923c"];
 
@@ -389,6 +390,39 @@ function RateLimitFields({ spec, onSet }: { spec: RateLimitSpec | undefined; onS
   );
 }
 
+/**
+ * CDN tiers (ARCH §4, D3e3b): TTL, the origin shield and when everything is purged. The purge time
+ * is a single field (empty = none) to keep the panel small; the model takes a list.
+ */
+function CdnFields({ spec, onEdit }: { spec: CdnSpec; onEdit: (f: (c: CdnSpec) => void) => void }) {
+  return (
+    <div className="mt-2 border-t-2 border-[#060d20] pt-2" data-testid="cdn-fields">
+      <p className="text-xs opacity-75">CDN: {spec.regions.map((r) => `${r.name} ${Math.round(r.share * 100)} %`).join(", ")}; {spec.keys.toLocaleString("en-US")} objects</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {spec.policy === "ttl" ? (
+          <NumField label="TTL (s, max-age)" value={spec.ttl} step={10} min={1} onChange={(v) => onEdit((c) => (c.ttl = Math.max(1, v)))} />
+        ) : (
+          <NumField label="objects per edge" value={spec.edgeCapacity} step={100} onChange={(v) => onEdit((c) => (c.edgeCapacity = Math.max(0, Math.round(v))))} />
+        )}
+        <NumField label="locality (0-1)" value={spec.locality} step={0.1} max={1} onChange={(v) => onEdit((c) => (c.locality = Math.min(1, Math.max(0, v))))} />
+        <NumField
+          label="purge at (s, 0 = none)"
+          value={spec.purgeAt[0] ?? 0}
+          step={10}
+          onChange={(v) => onEdit((c) => (c.purgeAt = v > 0 ? [Math.round(v)] : []))}
+        />
+        <label className="flex min-h-11 items-center gap-2 text-xs">
+          <input type="checkbox" className="h-5 w-5" checked={spec.shield} onChange={(e) => onEdit((c) => (c.shield = e.target.checked))} />
+          <span>origin shield</span>
+        </label>
+      </div>
+      <p className="mt-2 text-xs opacity-75">
+        Edge hit ratios from the exact TTL renewal model at each second&apos;s regional rates; after a purge an edge holds an object once its region has asked for it, so the origin pays one fetch per object (per region with no shield).
+      </p>
+    </div>
+  );
+}
+
 /** Simulator playground (ARCH §4): pick a preset, edit it, and watch the fluid tick model react. */
 export default function SimPage() {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
@@ -476,7 +510,12 @@ export default function SimPage() {
       { label: `${id} 429s`, color: "#f87171", values: g.rejected },
     ]);
     const limiterLeft: ChartLine[] = Object.entries(s.rateLimit).map(([id, g], i) => ({ label: id, color: NODE_COLORS[(i + 1) % NODE_COLORS.length], values: g.remaining }));
-    return { s, limiterFlow, limiterLeft, queueDepth, queueAge, queueFlow, rho, instances, sharded, quorumStore, opLatency, failedOps, quorumStale, hotShare, copying, scaling, lag, stale };
+    const cdnHit: ChartLine[] = Object.entries(s.cdn).flatMap(([id, k]) => [
+      ...k.regionHit.map((values, j) => ({ label: `${k.regions[j]} edge`, color: NODE_COLORS[j % NODE_COLORS.length], values })),
+      { label: "shield (of edge misses)", color: "#e6edff", values: k.shieldHit, dashed: true },
+    ]);
+    const cdnOrigin: ChartLine[] = Object.entries(s.cdn).map(([id, k], i) => ({ label: `${id} to origin`, color: NODE_COLORS[(i + 5) % NODE_COLORS.length], values: k.originRate }));
+    return { s, cdnHit, cdnOrigin, limiterFlow, limiterLeft, queueDepth, queueAge, queueFlow, rho, instances, sharded, quorumStore, opLatency, failedOps, quorumStale, hotShare, copying, scaling, lag, stale };
   }, [result]);
 
   const sum = result?.run.summary;
@@ -544,6 +583,13 @@ export default function SimPage() {
                 <Stat label="No write quorum" value={`${sum.quorum.writeOutageSeconds} s`} warn={sum.quorum.writeOutageSeconds > 0} />
               </>
             )}
+            {sum.cdn && (
+              <>
+                <Stat label="Kept off origin" value={`${(sum.cdn.offload * 100).toFixed(1)} %`} />
+                <Stat label="Peak to origin" value={`${Math.round(sum.cdn.peakOriginRate)}/s`} />
+                <Stat label="Refilling" value={`${sum.cdn.warmingSeconds} s`} warn={sum.cdn.warmingSeconds > 0} />
+              </>
+            )}
             {sum.rateLimit && (
               <>
                 <Stat label="Rejected (429)" value={`${Math.round(sum.rateLimit.rejected)}`} warn={sum.rateLimit.rejected > 0} />
@@ -598,6 +644,8 @@ export default function SimPage() {
             {charts.opLatency.length > 0 && <PixelChart testId="chart-quorum-latency" title="Read and write latency" unit="ms, waiting for R of R and W of L replies" lines={charts.opLatency} />}
             {charts.failedOps.length > 0 && <PixelChart testId="chart-quorum-failed" title="Failed operations" unit="per second, no quorum or dropped replies" lines={charts.failedOps} />}
             {charts.quorumStale.length > 0 && <PixelChart testId="chart-quorum-stale" title="Stale reads" unit="share of successful reads" lines={charts.quorumStale} />}
+            {charts.cdnHit.length > 0 && <PixelChart testId="chart-cdn-hit" title="CDN hit ratios" unit="edge hits by region, and the shield's share of edge misses" lines={charts.cdnHit} max={1} />}
+            {charts.cdnOrigin.length > 0 && <PixelChart testId="chart-cdn-origin" title="Origin fetches" unit="req/s that missed every tier" lines={charts.cdnOrigin} />}
             {charts.limiterFlow.length > 0 && <PixelChart testId="chart-rate-limit" title="Rate limiter" unit="req/s reaching it, admitted, and rejected with a 429" lines={charts.limiterFlow} />}
             {charts.limiterLeft.length > 0 && <PixelChart testId="chart-rate-limit-left" title="Tokens left" unit="in the bucket, or quota left in the window" lines={charts.limiterLeft} />}
             {charts.queueDepth.length > 0 && <PixelChart testId="chart-queue-depth" title="Messages waiting" unit="ready in the queue, and waiting out a retry backoff" lines={charts.queueDepth} />}
@@ -649,6 +697,7 @@ export default function SimPage() {
                 {(c.rateLimit || PRESETS.find((p) => p.id === presetId)?.topology.components[i]?.rateLimit) && (
                   <RateLimitFields spec={c.rateLimit} onSet={(next) => edit((s) => (s.topology.components[i].rateLimit = next))} />
                 )}
+                {c.cdn && <CdnFields spec={c.cdn} onEdit={(f) => edit((s) => f(s.topology.components[i].cdn as CdnSpec))} />}
                 {c.queue && <QueueFields spec={c.queue} onEdit={(f) => edit((s) => f(s.topology.components[i].queue as QueueSpec))} />}
                 {c.quorum && <QuorumFields spec={c.quorum} onEdit={(f) => edit((s) => f(s.topology.components[i].quorum as QuorumStoreSpec))} />}
                 {c.replication && <ReplicationFields spec={c.replication} onEdit={(f) => edit((s) => f(s.topology.components[i].replication as ReplicaSetSpec))} />}
