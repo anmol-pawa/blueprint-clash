@@ -100,7 +100,7 @@ function windowHitMean(pop: Popularity, a: number, b: number): number {
 }
 
 /** Mean of windowHitRatio(p, min(R, t)) over R in [from, to]. */
-function cappedWindowMean(pop: Popularity, t: number, from: number, to: number): number {
+export function cappedWindowMean(pop: Popularity, t: number, from: number, to: number): number {
   const a = Math.max(0, from);
   const b = Math.max(a, to);
   if (b <= t) return windowHitMean(pop, a, b);

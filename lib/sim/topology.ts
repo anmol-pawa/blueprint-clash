@@ -7,6 +7,7 @@ import { validateQuorumStore, type QuorumStoreSpec } from "./quorumStore";
 import { validateQueue, type QueueSpec } from "./queueBroker";
 import { validateMigrationBudget, validateShardSet, type ShardingSpec } from "./shardSet";
 import { validateRateLimit, type RateLimitSpec } from "./rateLimitGate";
+import { validateCdn, type CdnSpec } from "./cdnTier";
 
 /**
  * A pool of instances behind a load balancer (D2b2). Each instance keeps its own backlog, so one
@@ -72,6 +73,13 @@ export interface ComponentSpec {
    * this component's failures, so callers' retries resend them. Combines with any of the above.
    */
   rateLimit?: RateLimitSpec;
+  /**
+   * Optional CDN (D3e3b): the component is the edge fleet, one edge cache per region plus an optional
+   * origin shield. Its outgoing edges are origin fetches, sent only for the share of requests that
+   * miss every tier; edge misses pay the edge-to-shield round trip. Combines with a balancer,
+   * autoscaling or a rate limiter, not with the stores or a queue.
+   */
+  cdn?: CdnSpec;
 }
 
 /** The instances a component runs on: its balancer pool, or one instance of c servers at μ. */
@@ -146,6 +154,11 @@ export function topologicalOrder(topology: Topology): string[] {
     if (!(c.serviceRate > 0)) throw new RangeError(`${c.id}: serviceRate must be positive`);
     if (!(c.queueLimit >= 0)) throw new RangeError(`${c.id}: queueLimit must be non-negative`);
     if (!(c.timeout > 0)) throw new RangeError(`${c.id}: timeout must be positive`);
+    if (c.cdn) {
+      if (c.replication || c.sharding || c.quorum || c.queue) throw new RangeError(`${c.id}: a CDN cannot be combined with replication, sharding, a quorum store or a queue`);
+      const errors = validateCdn(c.cdn);
+      if (errors.length > 0) throw new RangeError(`${c.id}: cdn: ${errors.join("; ")}`);
+    }
     if (c.balancer) {
       if (!BALANCER_ALGORITHMS.includes(c.balancer.algorithm)) throw new RangeError(`${c.id}: unknown balancer algorithm`);
       try {

@@ -4,6 +4,7 @@
 import { Autoscaler, type ScalingTick } from "./autoscale";
 import { balancerShares, estimateBalancer, type InstanceSpec } from "./balancer";
 import { CacheModel } from "./cache";
+import { CdnTier, type CdnTick } from "./cdnTier";
 import { mmc, waitQuantile } from "./queueing";
 import { QueueBroker, type QueueTick } from "./queueBroker";
 import { QuorumStore, readSuccessAt, steadyStaleShare, waitFor, writeSuccessAt, type QuorumTick } from "./quorumStore";
@@ -61,6 +62,11 @@ export interface NodeTick {
    * utilisation.
    */
   rateLimit?: RateLimitTick;
+  /**
+   * Edge hit ratios by region, the shield and the origin share, only for CDNs (D3e3b). `meanLatency`
+   * includes the edge-to-shield round trip of edge misses; the origin fetch is on the outgoing edges.
+   */
+  cdn?: CdnTick;
   /** Probability that a request reaching this component fails, here or further down. */
   failure: number;
 }
@@ -105,6 +111,7 @@ export class Simulation {
   private readonly quorumStores = new Map<string, QuorumStore>();
   private readonly brokers = new Map<string, QueueBroker>();
   private readonly limiters = new Map<string, RateLimitGate>();
+  private readonly cdns = new Map<string, CdnTier>();
   private time = 0;
 
   constructor(
@@ -122,6 +129,7 @@ export class Simulation {
       if (c.quorum) this.quorumStores.set(c.id, new QuorumStore(c.quorum));
       if (c.queue) this.brokers.set(c.id, new QueueBroker(c.queue));
       if (c.rateLimit) this.limiters.set(c.id, new RateLimitGate(c.rateLimit));
+      if (c.cdn) this.cdns.set(c.id, new CdnTier(c.cdn));
       if (c.sharding) {
         const set = new ShardSet(c.sharding);
         this.shardSets.set(c.id, set);
@@ -150,11 +158,23 @@ export class Simulation {
       const gate = this.limiters.get(id)?.tick(this.time, arrive);
       const { node, served } = this.serve(c, gate ? gate.admitted : arrive);
       if (gate) applyGate(node, gate);
+      const cdn = this.cdns.get(id);
+      if (cdn) {
+        node.cdn = cdn.tick(this.time, served);
+        // Edge misses go to the shield and back before anything else happens.
+        if (cdn.spec.shield) {
+          const missRoundTrip = (1 - node.cdn.edgeHitRatio) * 2 * cdn.spec.shieldLatency;
+          node.meanLatency += missRoundTrip;
+          // Once more than 5 % of requests miss the edge, the 95th percentile request is a miss.
+          node.p95Latency += node.cdn.edgeHitRatio < 0.95 ? 2 * cdn.spec.shieldLatency : 0;
+        }
+      }
       response.set(id, node.meanLatency);
       nodes[id] = node;
       for (const e of this.outgoing.get(id) ?? []) {
         const cache = this.caches.get(e);
         let w = e.weight;
+        if (node.cdn) w *= node.cdn.originShare;
         if (cache) {
           const hit = cache.tick(this.time, served * e.weight);
           cacheHit[edgeKey(e)] = hit;

@@ -57,6 +57,22 @@ export interface ScenarioSeries {
    * rejected (429), and tokens (or window quota) left at the end of the tick.
    */
   rateLimit: Record<string, { offered: number[]; admitted: number[]; rejected: number[]; remaining: number[] }>;
+  /**
+   * Per CDN (D3e3b): region names, requests the edges served, the overall and per-region edge hit ratio, the
+   * shield's hit ratio on edge misses (0 without a shield) and requests per second sent to the origin.
+   */
+  cdn: Record<string, { regions: string[]; requests: number[]; edgeHit: number[]; regionHit: number[][]; shieldHit: number[]; originRate: number[] }>;
+}
+
+/** Totals over every CDN, or null without one. */
+export interface CdnSummary {
+  requests: number;
+  originFetches: number;
+  /** 1 − originFetches / requests: the share the CDN kept off the origin. */
+  offload: number;
+  peakOriginRate: number;
+  /** Seconds in which some CDN was refilling after a purge or a cold start. */
+  warmingSeconds: number;
 }
 
 /** Totals over every rate limiter, or null without one. */
@@ -149,6 +165,7 @@ export interface ScenarioSummary {
   quorum: QuorumSummary | null;
   queue: QueueSummary | null;
   rateLimit: RateLimitSummary | null;
+  cdn: CdnSummary | null;
   /** Ticks in which more than HEALTHY_ERROR_SHARE of the offered load failed. */
   unhealthyTicks: number;
   /** Last unhealthy tick, or null when every tick was healthy. */
@@ -201,7 +218,14 @@ export function runScenario(scenario: Scenario): ScenarioRun {
     rateLimit: Object.fromEntries(
       scenario.topology.components.filter((c) => c.rateLimit).map((c) => [c.id, { offered: [], admitted: [], rejected: [], remaining: [] }]),
     ),
+    cdn: Object.fromEntries(
+      scenario.topology.components
+        .filter((c) => c.cdn)
+        .map((c) => [c.id, { regions: (c.cdn?.regions ?? []).map((r) => r.name), requests: [], edgeHit: [], regionHit: (c.cdn?.regions ?? []).map(() => [] as number[]), shieldHit: [], originRate: [] }]),
+    ),
   };
+  const cdns = scenario.topology.components.filter((c) => c.cdn);
+  const cdn: CdnSummary | null = cdns.length > 0 ? { requests: 0, originFetches: 0, offload: 0, peakOriginRate: 0, warmingSeconds: 0 } : null;
   const limited = scenario.topology.components.filter((c) => c.rateLimit);
   const rateLimit: RateLimitSummary | null = limited.length > 0 ? { offered: 0, admitted: 0, rejected: 0, limitingSeconds: 0, peakAdmitted: 0 } : null;
   const queues = scenario.topology.components.filter((c) => c.queue);
@@ -349,6 +373,22 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       if (g.rejected > HEALTHY_ERROR_SHARE * g.offered) rateLimit.limitingSeconds += 1;
       rateLimit.peakAdmitted = Math.max(rateLimit.peakAdmitted, g.admitted);
     }
+    let warming = false;
+    for (const c of cdns) {
+      const k = tick.nodes[c.id].cdn;
+      const out = series.cdn[c.id];
+      if (!k || !cdn) continue;
+      out.requests.push(k.requests);
+      out.edgeHit.push(k.edgeHitRatio);
+      k.regions.forEach((r, j) => out.regionHit[j].push(r.edgeHitRatio));
+      out.shieldHit.push(k.shieldHitRatio ?? 0);
+      out.originRate.push(k.originRate);
+      cdn.requests += k.requests;
+      cdn.originFetches += k.originRate;
+      cdn.peakOriginRate = Math.max(cdn.peakOriginRate, k.originRate);
+      warming ||= k.warming;
+    }
+    if (cdn && warming) cdn.warmingSeconds += 1;
     const latencyMs = tick.meanLatency * 1000;
     series.t.push(tick.t);
     series.offered.push(tick.offered);
@@ -386,6 +426,7 @@ export function runScenario(scenario: Scenario): ScenarioRun {
       },
       queue: queue && { ...queue, meanEndToEndMs: queue.succeeded > 0 ? queue.meanEndToEndMs / queue.succeeded : 0 },
       rateLimit,
+      cdn: cdn && { ...cdn, offload: cdn.requests > 0 ? 1 - cdn.originFetches / cdn.requests : 0 },
       unhealthyTicks,
       lastUnhealthy,
     },
