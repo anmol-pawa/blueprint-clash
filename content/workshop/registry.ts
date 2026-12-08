@@ -125,6 +125,10 @@ import { followups as sheetFollowups } from "./spreadsheet/followups";
 import { meta as sheetMeta } from "./spreadsheet/meta";
 import { rubric as sheetRubric } from "./spreadsheet/rubric";
 import { clarify as qaClarify } from "./qa-site/clarify";
+import { clarify as scoreClarify } from "./scoreboard/clarify";
+import { followups as scoreFollowups } from "./scoreboard/followups";
+import { meta as scoreMeta } from "./scoreboard/meta";
+import { rubric as scoreRubric } from "./scoreboard/rubric";
 import { followups as qaFollowups } from "./qa-site/followups";
 import { meta as qaMeta } from "./qa-site/meta";
 import { rubric as qaRubric } from "./qa-site/rubric";
@@ -154,6 +158,7 @@ export const WORKSHOP_REGISTRY: Record<string, PackageModules> = {
   brokerage: { meta: brokerageMeta, clarify: brokerageClarify, rubric: brokerageRubric, followups: brokerageFollowups },
   "meeting-rooms": { meta: roomsMeta, clarify: roomsClarify, rubric: roomsRubric, followups: roomsFollowups },
   "qa-site": { meta: qaMeta, clarify: qaClarify, rubric: qaRubric, followups: qaFollowups },
+  scoreboard: { meta: scoreMeta, clarify: scoreClarify, rubric: scoreRubric, followups: scoreFollowups },
   "order-book": { meta: orderBookMeta, clarify: orderBookClarify, rubric: orderBookRubric, followups: orderBookFollowups },
   chess: { meta: chessMeta, clarify: chessClarify, rubric: chessRubric, followups: chessFollowups },
   "task-scheduler": { meta: schedMeta, clarify: schedClarify, rubric: schedRubric, followups: schedFollowups },

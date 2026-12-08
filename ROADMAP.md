@@ -193,7 +193,8 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] C12ac. Stock brokerage portfolio (FIFO tax lots with a cost that gives up in proportion, quotes, one trade desk that checks before it writes, thin facade; two storms: commissions with a written rounding rule, splits and dividends as one corporate-actions class).
   - [x] C12ad. Meeting room scheduler (half-open spans in a per-room ordered calendar with a neighbour check, request validation, id index; two storms: best-fit room choice as a Strategy, all-or-nothing repeating bookings with stable occurrence indexes).
   - [x] C12ae. Stack Overflow-lite (facts-first reputation derived from votes and acceptances through a Ledger and a ReputationPolicy Strategy, floor on the total; two storms: a per-user daily cap on upvote points, authors deleting posts with a cascade).
-  - [ ] C12af onward: next problem in CUR L8 order (item 33, Cricket/football scoreboard; see CUR L8 items 33 to 36, one per box as reached).
+  - [x] C12af. Cricket scoreboard (Observer with weak listeners and a fixed event order, pure delivery rules, a fold that returns its events; two storms: bowlers with rotation rules and figures, an umpire's undo rebuilt by silent replay of the scorer's log).
+  - [ ] C12ag onward: next problem in CUR L8 order (item 34, Circuit breaker library; see CUR L8 items 34 to 36, one per box as reached).
 - [ ] C13. **Refactor Arena** (L9): the mode, plus 12 legacy modules (split across runs).
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
 
