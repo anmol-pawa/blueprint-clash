@@ -195,7 +195,8 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] C12ae. Stack Overflow-lite (facts-first reputation derived from votes and acceptances through a Ledger and a ReputationPolicy Strategy, floor on the total; two storms: a per-user daily cap on upvote points, authors deleting posts with a cascade).
   - [x] C12af. Cricket scoreboard (Observer with weak listeners and a fixed event order, pure delivery rules, a fold that returns its events; two storms: bowlers with rotation rules and figures, an umpire's undo rebuilt by silent replay of the scorer's log).
   - [x] C12ag. Circuit breaker library (State pattern with phases that ask for transitions, clock-derived half-open, tickets voided on every transition so late and repeated reports count for nothing; two storms: a failure-rate window as a TripPolicy, doubling open periods with a cap as an OpenDuration).
-  - [ ] C12ah onward: next problem in CUR L8 order (item 35, Connection pool; then item 36, Workflow engine; one per box as reached).
+  - [x] C12ah. Connection pool (RAII leases holding the pool weakly so they may outlive it, idle stack lent most recent first with liveness fall-through, one RetirePolicy for idle time and lifetime at lend, give-back and maintenance; two storms: a fair waiting queue with timeouts and re-entrant callbacks, a warm floor that bends only the idle rule).
+  - [ ] C12ai onward: next problem in CUR L8 order (item 36, Workflow engine: DAG of steps, retries; one per box as reached).
 - [ ] C13. **Refactor Arena** (L9): the mode, plus 12 legacy modules (split across runs).
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
 
