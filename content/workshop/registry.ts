@@ -60,6 +60,10 @@ import { clarify as parkingClarify } from "./parking-lot/clarify";
 import { followups as parkingFollowups } from "./parking-lot/followups";
 import { meta as parkingMeta } from "./parking-lot/meta";
 import { rubric as parkingRubric } from "./parking-lot/rubric";
+import { clarify as cbClarify } from "./circuit-breaker/clarify";
+import { followups as cbFollowups } from "./circuit-breaker/followups";
+import { meta as cbMeta } from "./circuit-breaker/meta";
+import { rubric as cbRubric } from "./circuit-breaker/rubric";
 import { clarify as rlClarify } from "./rate-limiter/clarify";
 import { followups as rlFollowups } from "./rate-limiter/followups";
 import { meta as rlMeta } from "./rate-limiter/meta";
@@ -158,6 +162,7 @@ export const WORKSHOP_REGISTRY: Record<string, PackageModules> = {
   brokerage: { meta: brokerageMeta, clarify: brokerageClarify, rubric: brokerageRubric, followups: brokerageFollowups },
   "meeting-rooms": { meta: roomsMeta, clarify: roomsClarify, rubric: roomsRubric, followups: roomsFollowups },
   "qa-site": { meta: qaMeta, clarify: qaClarify, rubric: qaRubric, followups: qaFollowups },
+  "circuit-breaker": { meta: cbMeta, clarify: cbClarify, rubric: cbRubric, followups: cbFollowups },
   scoreboard: { meta: scoreMeta, clarify: scoreClarify, rubric: scoreRubric, followups: scoreFollowups },
   "order-book": { meta: orderBookMeta, clarify: orderBookClarify, rubric: orderBookRubric, followups: orderBookFollowups },
   chess: { meta: chessMeta, clarify: chessClarify, rubric: chessRubric, followups: chessFollowups },
