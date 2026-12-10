@@ -164,6 +164,8 @@ Threads in the browser are restricted, so concurrency is taught with a **determi
 ### 5.5 Refactor Arena
 You get legacy C++ (a smelly but working module) with a green test suite. Refactor towards a stated goal (introduce Strategy, extract an interface, remove the god class) while the tests stay green. It's scored by Senior Review findings removed, tests still passing, and a smaller diff. This trains the "improve existing code" skill that AI-era interviews increasingly test.
 
+Stars: none if the green suite goes red (behaviour changed: a rewrite, not a refactor) or the hidden goal tests fail; one for both green; two when every targeted Senior Review finding is gone and no new blocker or major finding appeared; three when the diff (lines added + removed) is also within par, 1.5 times the reference diff. Hidden goal tests plug in a class the legacy code never saw, so the stated structure is checked by behaviour, not by naming.
+
 ### 5.6 The Siege (HLD core): architecture under fire
 A strategy/tower-defence-style simulation on a city-grid canvas.
 

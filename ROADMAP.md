@@ -198,6 +198,12 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] C12ah. Connection pool (RAII leases holding the pool weakly so they may outlive it, idle stack lent most recent first with liveness fall-through, one RetirePolicy for idle time and lifetime at lend, give-back and maintenance; two storms: a fair waiting queue with timeouts and re-entrant callbacks, a warm floor that bends only the idle rule).
   - [x] C12ai. Workflow engine (immutable DAG validated with Kahn's algorithm so diamonds are not cycles, pull-based run with parents-left counters, due-time then definition-order hand-out, attempt numbers as fencing tokens, failures that skip only their downstream; two storms: clock-derived attempt timeouts settled at their own deadline, a saga that stops going forward and undoes in reverse order of success).
 - [ ] C13. **Refactor Arena** (L9): the mode, plus 12 legacy modules (split across runs).
+  - [x] C13a. Pure `lib/refactor/` (package model, Node loader, structural validator, line-diff size, star scorer: behaviour green, goal tests met, targeted Senior Review findings removed, diff within par) with tests; `content:verify` for refactor packages; the first legacy module (`payment-switch`: a type-switch payment processor to Strategy).
+  - [ ] C13b. `/refactor` and `/refactor/[id]` pages: legacy code in the editor, run the green suite and the goal tests in the browser judge, live diff size and Senior Review delta, stars saved; desktop + iPhone 14 screenshots.
+  - [ ] C13c. Legacy modules 2-3: the `OrderProcessor` god class (extract collaborators), copy-paste report generators (Template Method).
+  - [ ] C13d. Legacy modules 4-5: the singleton-riddled config (inject dependencies), the notification inheritance explosion (Decorator/Bridge).
+  - [ ] C13e. Legacy modules 6-8 (raw-new ownership to RAII, dynamic_cast chain to Visitor, boolean-flag methods to Command/State).
+  - [ ] C13f. Legacy modules 9-12 (long-function extraction, primitive obsession to value types, feature envy, a callback tangle to Observer).
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
 
 ## Phase D: HLD engine
