@@ -22,6 +22,15 @@ describe("refactor registry", () => {
   it("lists every module on disk", async () => {
     expect(Object.keys(REFACTOR_REGISTRY).sort()).toEqual(await listRefactors());
   });
+
+  it("builds a playable bundle for every module (legacy files editable, suites present, par above zero)", async () => {
+    for (const id of await listRefactors()) {
+      const b = toRefactorBundle(await loadRefactor(id, undefined, REFACTOR_REGISTRY[id]), DRIVER);
+      expect(b.legacy.length, id).toBeGreaterThan(0);
+      expect(testCount(visibleSuite(b)), id).toBeGreaterThanOrEqual(5);
+      expect(b.par, id).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe("refactor bundle", () => {
