@@ -27,6 +27,8 @@ interface Props {
   skeleton?: ProjectFile[];
   /** Called after every Run/Submit with the player's own files (not the hidden ones) and the result. */
   onJudged?: (mode: "run" | "submit", res: BrowserJudgeResult, files: ProjectFile[]) => void;
+  /** Called with the player's own files whenever they change (and once after the draft loads). */
+  onFilesChange?: (files: ProjectFile[]) => void;
 }
 
 type Mode = "run" | "submit";
@@ -40,7 +42,7 @@ const VERDICT_TEXT: Record<BrowserJudgeResult["verdict"], string> = {
   time_limit: "Time limit",
 };
 
-export function WorkspaceEditor({ id, provided, starter, runExtras, submitExtras, judge, store, skeleton, onJudged }: Props) {
+export function WorkspaceEditor({ id, provided, starter, runExtras, submitExtras, judge, store, skeleton, onJudged, onFilesChange }: Props) {
   const draftStore = useMemo(() => store ?? indexedDbDraftStore(), [store]);
   const [ws, setWs] = useState<Workspace>(() => createWorkspace(provided, starter));
   const [loaded, setLoaded] = useState(false);
@@ -51,6 +53,13 @@ export function WorkspaceEditor({ id, provided, starter, runExtras, submitExtras
   const [result, setResult] = useState<{ mode: Mode; res: BrowserJudgeResult } | null>(null);
   const [fatal, setFatal] = useState("");
   const saver = useRef<ReturnType<typeof debouncedSaver> | null>(null);
+  const onFilesChangeRef = useRef(onFilesChange);
+  useEffect(() => {
+    onFilesChangeRef.current = onFilesChange;
+  }, [onFilesChange]);
+  useEffect(() => {
+    if (loaded) onFilesChangeRef.current?.(userFiles(ws).map((f) => ({ path: f.path, content: f.content })));
+  }, [ws, loaded]);
 
   useEffect(() => {
     let live = true;

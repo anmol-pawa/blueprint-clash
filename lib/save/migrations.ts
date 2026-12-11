@@ -7,8 +7,11 @@ export interface Migration {
   up(old: Record<string, unknown>): Record<string, unknown>;
 }
 
-/** Registered migrations. v1 -> v2 adds the Patternling party. */
-export const MIGRATIONS: Migration[] = [{ from: 1, up: (old) => ({ ...old, party: starterParty() }) }];
+/** Registered migrations. v1 -> v2 adds the Patternling party; v2 -> v3 adds Refactor Arena records. */
+export const MIGRATIONS: Migration[] = [
+  { from: 1, up: (old) => ({ ...old, party: starterParty() }) },
+  { from: 2, up: (old) => ({ ...old, refactor: {} }) },
+];
 
 export type MigrateResult = { ok: true; data: Record<string, unknown> } | { ok: false; error: string };
 

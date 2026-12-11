@@ -19,7 +19,7 @@ void use(MethodType type, std::unique_ptr<PaymentMethod> method);
 
 **Rules of the arena**
 
-- The green suite in `tests/` must stay green. A refactor changes structure, never output: not even one cent of rounding.
+- The green suite (`tests_behaviour.cpp` in the editor, read-only) must stay green. A refactor changes structure, never output: not even one cent of rounding.
 - Hidden goal tests plug in a method the processor has never seen and check that it decides fees, routes and refunds, and that the processor owns it.
 - Keep the file name `payments.h` and the existing public API (`Payment`, `Receipt`, `MethodType`, `process`, `refundable`).
 - You are scored on the suite staying green, the goal tests, the `type-tag-switch` findings removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).

@@ -1,7 +1,7 @@
 /** Current save schema. Bump SAVE_VERSION and add a migration in migrations.ts when this shape changes. */
 import { isPartyState, starterParty, type PartyState } from "../patterns/party";
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface SrsCard {
   /** Epoch ms when the card is next due. */
@@ -20,6 +20,14 @@ export interface WorkshopRecord {
   attempts: number;
 }
 
+/** Refactor Arena module progress (v3). */
+export interface RefactorRecord {
+  /** Best stars 0..3 (GDD §5.5). */
+  bestStars: number;
+  /** Submits judged. */
+  attempts: number;
+}
+
 export interface SaveSettings {
   audio: boolean;
   reducedMotion: boolean;
@@ -35,6 +43,8 @@ export interface SaveData {
   /** Lesson / card-set ids completed. */
   lessonsDone: string[];
   workshop: Record<string, WorkshopRecord>;
+  /** Refactor Arena records by module id (v3). */
+  refactor: Record<string, RefactorRecord>;
   srs: Record<string, SrsCard>;
   /** Patternling party, mastery and the Global State debuff counter (v2). */
   party: PartyState;
@@ -50,6 +60,7 @@ export function newSave(now: number): SaveData {
     badges: [],
     lessonsDone: [],
     workshop: {},
+    refactor: {},
     srs: {},
     party: starterParty(),
     settings: { audio: true, reducedMotion: false },
@@ -74,6 +85,12 @@ export function validateSave(v: unknown): string[] {
   else {
     for (const [id, r] of Object.entries(v.workshop)) {
       if (!isObj(r) || !isNum(r.bestPhase) || !isNum(r.bestScore) || !isNum(r.attempts)) errs.push(`workshop.${id} is malformed`);
+    }
+  }
+  if (!isObj(v.refactor)) errs.push("refactor must be an object");
+  else {
+    for (const [id, r] of Object.entries(v.refactor)) {
+      if (!isObj(r) || !isNum(r.bestStars) || !isNum(r.attempts)) errs.push(`refactor.${id} is malformed`);
     }
   }
   if (!isObj(v.srs)) errs.push("srs must be an object");

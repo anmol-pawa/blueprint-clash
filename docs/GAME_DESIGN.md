@@ -166,6 +166,8 @@ You get legacy C++ (a smelly but working module) with a green test suite. Refact
 
 Stars: none if the green suite goes red (behaviour changed: a rewrite, not a refactor) or the hidden goal tests fail; one for both green; two when every targeted Senior Review finding is gone and no new blocker or major finding appeared; three when the diff (lines added + removed) is also within par, 1.5 times the reference diff. Hidden goal tests plug in a class the legacy code never saw, so the stated structure is checked by behaviour, not by naming.
 
+In play: Run checks only the visible green suite; Submit also runs the hidden goal tests and scores the attempt. While editing, a diff meter against par and the Senior Review delta (targeted findings before → now, plus any new serious finding) update as you type, so the player sees the cost of over-refactoring before submitting. A three-rung hint ladder and the editorial with the reference refactor sit below the editor; the editorial is offered after a first Submit. Best stars per module are saved.
+
 ### 5.6 The Siege (HLD core): architecture under fire
 A strategy/tower-defence-style simulation on a city-grid canvas.
 

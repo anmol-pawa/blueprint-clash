@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { migrate, type Migration } from "@/lib/save/migrations";
 import { SAVE_VERSION, newSave, validateSave } from "@/lib/save/schema";
+import { recordRefactor } from "@/lib/save/progress";
 import { loadSave, memorySaveStore, updateSave } from "@/lib/save/store";
 import { canonicalJson, checksum, exportSave, importSave } from "@/lib/save/transfer";
 
@@ -46,7 +47,7 @@ describe("v1 -> v2 migration", () => {
     const m = migrate(v1);
     expect(m.ok).toBe(true);
     const data = (m as { ok: true; data: Record<string, unknown> }).data;
-    expect(data.version).toBe(2);
+    expect(data.version).toBe(SAVE_VERSION);
     expect(validateSave(data)).toEqual([]);
     expect(data.badges).toEqual(["old-town"]);
     expect((data.party as { owned: string[] }).owned).toContain("chamelstrat");
@@ -112,5 +113,28 @@ describe("store", () => {
   it("survives a failing store", async () => {
     const broken = { read: async () => { throw new Error("x"); }, write: async () => {}, clear: async () => {} };
     expect((await loadSave(broken, 1)).warning).toMatch(/storage unavailable/);
+  });
+});
+
+describe("v2 -> v3 migration and Refactor Arena records", () => {
+  it("adds an empty refactor map and keeps the party", () => {
+    const { refactor: _r, ...v2 } = { ...newSave(5), version: 2 };
+    void _r;
+    const m = migrate(v2);
+    expect(m.ok).toBe(true);
+    const data = (m as { ok: true; data: Record<string, unknown> }).data;
+    expect(data.version).toBe(3);
+    expect(data.refactor).toEqual({});
+    expect(validateSave(data)).toEqual([]);
+  });
+  it("rejects a malformed refactor record", () => {
+    expect(validateSave({ ...newSave(1), refactor: { "payment-switch": { bestStars: "3" } } })).toContain("refactor.payment-switch is malformed");
+  });
+  it("keeps the best stars and counts every attempt", () => {
+    const s = newSave(1);
+    recordRefactor(s, "payment-switch", 2);
+    recordRefactor(s, "payment-switch", 0);
+    recordRefactor(s, "payment-switch", 7);
+    expect(s.refactor["payment-switch"]).toEqual({ bestStars: 3, attempts: 3 });
   });
 });
