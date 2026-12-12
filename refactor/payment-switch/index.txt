@@ -1,0 +1,375 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"payment-switch","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"refactor","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","refactor","payment-switch",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"The payment switch: give each method its own class: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js"
+19:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+1a:I[7668,["$2","$18","$19"],"RefactorClient"]
+1b:T5f9,# The payment switch
+
+`PaymentProcessor` has charged cards, wallets, bank transfers and vouchers correctly for years. Its fee, route and refund rules live in two `switch` statements over `MethodType`, so each new payment method has meant editing both, and a partner now wants to plug in their own voucher rules without a release of this file.
+
+**Your goal:** introduce this interface and route both `process` and `refundable` through it.
+
+```cpp
+class PaymentMethod {
+ public:
+  virtual ~PaymentMethod() = default;
+  virtual long long fee(const Payment& p) const = 0;
+  virtual std::string route(const Payment& p) const = 0;
+  virtual long long refundable(const Payment& p, long long requested) const = 0;
+};
+
+// on PaymentProcessor: replaces the behaviour for one type; the processor owns the method
+void use(MethodType type, std::unique_ptr<PaymentMethod> method);
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp` in the editor, read-only) must stay green. A refactor changes structure, never output: not even one cent of rounding.
+- Hidden goal tests plug in a method the processor has never seen and check that it decides fees, routes and refunds, and that the processor owns it.
+- Keep the file name `payments.h` and the existing public API (`Payment`, `Receipt`, `MethodType`, `process`, `refundable`).
+- You are scored on the suite staying green, the goal tests, the `type-tag-switch` findings removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+1c:Td59,# Editorial: the payment switch
+
+## The smell
+Two `switch` statements over the same type tag are one decision written twice. Adding a method means finding every switch (the compiler warns about a missing enum case only if warnings are on and nobody added a `default`), and nobody outside this file can change a method's rules.
+
+## The safe sequence
+1. Run the green suite. It is the contract; you do not edit it.
+2. Declare `PaymentMethod` with the three questions each arm answers. Compile; nothing uses it yet.
+3. Move one arm at a time into a class (`CardMethod` first, as it has the nested branch), keep the arithmetic byte for byte, and run the suite after each move. A dropped branch shows up at the step that dropped it.
+4. Give the processor one owning slot per `MethodType`, install the defaults in the constructor through `use`, and forward `process` and `refundable`. Delete the switches last.
+
+## Design notes and trade-offs
+- **Why keep `MethodType`?** Existing callers and stored payments use it, and the tests pin it. Keeping the enum as the lookup key means this refactor changes no call site. The cost: a genuinely new method still needs a new enumerator. If partners must add methods without a release, the next step is a string or registry key (`std::unordered_map<std::string, std::unique_ptr<PaymentMethod>>`), at the price of a lookup that can fail at run time instead of an enum the compiler checks.
+- **Array vs map:** four dense enumerators index a `std::array` with no hashing and no missing-key branch. A map is the better choice once keys are sparse or open-ended.
+- **Copyability changed.** Legacy was copyable; owning `unique_ptr`s make the processor move-only. No test copies it, and copying shared pricing rules is rarely intended, but say so in the review. If copies are needed, add a virtual `clone()` (Prototype).
+- **Integer arithmetic stays.** `p.cents * 29 / 1000` truncates. A `double` rate with rounding is a behaviour change dressed as a cleanup; money code keeps integer cents and makes rounding an explicit, tested decision.
+- **Shared helpers:** `isDomestic` and `cappedRefund` are free functions rather than a base-class helper, so the interface stays pure and the concrete classes stay `final`.
+
+## Over-applying it
+Strategy pays here because the rules vary per method and must be replaceable from outside. A single `if` on one flag, or a switch that lives in exactly one place and changes once a year, is cheaper to leave alone: a class per branch adds files, indirection and a virtual call to read through. `std::variant` with `std::visit` is the closed-set alternative when every method is known at compile time and nobody outside may add one.
+
+## Interview signal
+SDE II: moves the arms into classes and keeps the tests green. Senior: does it in small verified steps, keeps money arithmetic identical, and states the copyability and enum-key trade-offs. Staff: explains when not to do this, and what the migration path to partner-defined methods (registry keys, versioned pricing rules, feature-flagged rollout) would cost.
+
+## Follow-ups
+- A method needs a currency conversion service. Where does that dependency enter without the processor knowing about it?
+- Fees must be audited: every receipt records which rule version produced it. What changes in the interface?
+- Partners can register methods at run time from configuration. What validation happens at `use`?
+1d:T622,#pragma once
+#include <algorithm>
+#include <string>
+
+enum class MethodType { Card, Wallet, BankTransfer, Voucher };
+
+struct Payment {
+  MethodType type;
+  long long cents;
+  std::string country;
+};
+
+struct Receipt {
+  long long charged;
+  long long fee;
+  std::string route;
+};
+
+// Works, and has for years. Every new payment method so far has meant editing both switches below.
+class PaymentProcessor {
+ public:
+  Receipt process(const Payment& p) const {
+    Receipt r{0, 0, ""};
+    switch (p.type) {
+      case MethodType::Card:
+        r.fee = 30 + p.cents * 29 / 1000;
+        if (p.country != "US") {
+          r.fee += p.cents / 100;
+          r.route = "card-intl";
+        } else {
+          r.route = "card-us";
+        }
+        break;
+      case MethodType::Wallet:
+        r.fee = std::max(10LL, p.cents * 34 / 1000);
+        r.route = "wallet";
+        break;
+      case MethodType::BankTransfer:
+        r.fee = p.country == "US" ? 25 : 50;
+        r.route = p.country == "US" ? "ach" : "wire";
+        break;
+      case MethodType::Voucher:
+        r.fee = 0;
+        r.route = "voucher";
+        break;
+    }
+    r.charged = p.cents + r.fee;
+    return r;
+  }
+
+  long long refundable(const Payment& p, long long requested) const {
+    const long long capped = std::min(requested, p.cents);
+    switch (p.type) {
+      case MethodType::Card:
+      case MethodType::Wallet:
+        return capped;
+      case MethodType::BankTransfer:
+        return std::max(0LL, capped - 25);
+      case MethodType::Voucher:
+        return 0;
+    }
+    return 0;
+  }
+};
+1e:T1018,#pragma once
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <memory>
+#include <string>
+
+enum class MethodType { Card, Wallet, BankTransfer, Voucher };
+
+struct Payment {
+  MethodType type;
+  long long cents;
+  std::string country;
+};
+
+struct Receipt {
+  long long charged;
+  long long fee;
+  std::string route;
+};
+
+// What varies per payment method, and nothing else. The processor never names a concrete method.
+class PaymentMethod {
+ public:
+  virtual ~PaymentMethod() = default;
+  virtual long long fee(const Payment& p) const = 0;
+  virtual std::string route(const Payment& p) const = 0;
+  virtual long long refundable(const Payment& p, long long requested) const = 0;
+};
+
+inline bool isDomestic(const Payment& p) { return p.country == "US"; }
+inline long long cappedRefund(const Payment& p, long long requested) { return std::min(requested, p.cents); }
+
+class CardMethod final : public PaymentMethod {
+ public:
+  long long fee(const Payment& p) const override {
+    const long long base = kFixedCents + p.cents * kPerMille / kMille;
+    return isDomestic(p) ? base : base + p.cents / kCrossBorderDivisor;
+  }
+  std::string route(const Payment& p) const override { return isDomestic(p) ? "card-us" : "card-intl"; }
+  long long refundable(const Payment& p, long long requested) const override { return cappedRefund(p, requested); }
+
+ private:
+  static constexpr long long kFixedCents = 30;
+  static constexpr long long kPerMille = 29;
+  static constexpr long long kMille = 1000;
+  static constexpr long long kCrossBorderDivisor = 100;  // 1 %
+};
+
+class WalletMethod final : public PaymentMethod {
+ public:
+  long long fee(const Payment& p) const override { return std::max(kMinimumCents, p.cents * kPerMille / kMille); }
+  std::string route(const Payment&) const override { return "wallet"; }
+  long long refundable(const Payment& p, long long requested) const override { return cappedRefund(p, requested); }
+
+ private:
+  static constexpr long long kMinimumCents = 10;
+  static constexpr long long kPerMille = 34;
+  static constexpr long long kMille = 1000;
+};
+
+class BankTransferMethod final : public PaymentMethod {
+ public:
+  long long fee(const Payment& p) const override { return isDomestic(p) ? kDomesticCents : kWireCents; }
+  std::string route(const Payment& p) const override { return isDomestic(p) ? "ach" : "wire"; }
+  long long refundable(const Payment& p, long long requested) const override {
+    return std::max(0LL, cappedRefund(p, requested) - kReturnChargeCents);
+  }
+
+ private:
+  static constexpr long long kDomesticCents = 25;
+  static constexpr long long kWireCents = 50;
+  static constexpr long long kReturnChargeCents = 25;
+};
+
+class VoucherMethod final : public PaymentMethod {
+ public:
+  long long fee(const Payment&) const override { return 0; }
+  std::string route(const Payment&) const override { return "voucher"; }
+  long long refundable(const Payment&, long long) const override { return 0; }
+};
+
+class PaymentProcessor {
+ public:
+  PaymentProcessor() {
+    use(MethodType::Card, std::make_unique<CardMethod>());
+    use(MethodType::Wallet, std::make_unique<WalletMethod>());
+    use(MethodType::BankTransfer, std::make_unique<BankTransferMethod>());
+    use(MethodType::Voucher, std::make_unique<VoucherMethod>());
+  }
+
+  // Replaces the behaviour for one method type; the processor owns it. A null method is ignored.
+  void use(MethodType type, std::unique_ptr<PaymentMethod> method) {
+    if (method) methods_[slot(type)] = std::move(method);
+  }
+
+  Receipt process(const Payment& p) const {
+    const PaymentMethod& m = methodFor(p.type);
+    const long long fee = m.fee(p);
+    return Receipt{p.cents + fee, fee, m.route(p)};
+  }
+
+  long long refundable(const Payment& p, long long requested) const { return methodFor(p.type).refundable(p, requested); }
+
+ private:
+  static constexpr std::size_t kMethodCount = 4;
+  static std::size_t slot(MethodType type) { return static_cast<std::size_t>(type); }
+  const PaymentMethod& methodFor(MethodType type) const { return *methods_[slot(type)]; }
+
+  std::array<std::unique_ptr<PaymentMethod>, kMethodCount> methods_;
+};
+1f:T887,#include "bp_test.h"
+#include "payments.h"
+
+TEST(Card, DomesticFeeIsPercentPlusFixed) {
+  const PaymentProcessor pp;
+  const Receipt r = pp.process(Payment{MethodType::Card, 1999, "US"});
+  EXPECT_EQ(r.fee, 87LL);  // 30 + floor(1999 * 29 / 1000) = 30 + 57
+  EXPECT_EQ(r.charged, 2086LL);
+  EXPECT_EQ(r.route, std::string("card-us"));
+}
+
+TEST(Card, CrossBorderAddsOnePercent) {
+  const PaymentProcessor pp;
+  const Receipt r = pp.process(Payment{MethodType::Card, 10000, "DE"});
+  EXPECT_EQ(r.fee, 420LL);  // 30 + 290 + 100
+  EXPECT_EQ(r.route, std::string("card-intl"));
+}
+
+TEST(Wallet, FeeHasAFloor) {
+  const PaymentProcessor pp;
+  EXPECT_EQ(pp.process(Payment{MethodType::Wallet, 100, "US"}).fee, 10LL);
+  EXPECT_EQ(pp.process(Payment{MethodType::Wallet, 5000, "FR"}).fee, 170LL);
+  EXPECT_EQ(pp.process(Payment{MethodType::Wallet, 5000, "FR"}).route, std::string("wallet"));
+}
+
+TEST(BankTransfer, RouteAndFeeDependOnCountry) {
+  const PaymentProcessor pp;
+  const Receipt us = pp.process(Payment{MethodType::BankTransfer, 50000, "US"});
+  const Receipt jp = pp.process(Payment{MethodType::BankTransfer, 50000, "JP"});
+  EXPECT_EQ(us.fee, 25LL);
+  EXPECT_EQ(us.route, std::string("ach"));
+  EXPECT_EQ(jp.fee, 50LL);
+  EXPECT_EQ(jp.route, std::string("wire"));
+  EXPECT_EQ(jp.charged, 50050LL);
+}
+
+TEST(Voucher, IsFreeAndNeverRefunded) {
+  const PaymentProcessor pp;
+  const Payment v{MethodType::Voucher, 2500, "US"};
+  EXPECT_EQ(pp.process(v).fee, 0LL);
+  EXPECT_EQ(pp.process(v).charged, 2500LL);
+  EXPECT_EQ(pp.process(v).route, std::string("voucher"));
+  EXPECT_EQ(pp.refundable(v, 2500), 0LL);
+}
+
+TEST(Refund, CappedAtTheAmountPaid) {
+  const PaymentProcessor pp;
+  EXPECT_EQ(pp.refundable(Payment{MethodType::Card, 1000, "US"}, 400), 400LL);
+  EXPECT_EQ(pp.refundable(Payment{MethodType::Card, 1000, "US"}, 5000), 1000LL);
+  EXPECT_EQ(pp.refundable(Payment{MethodType::Wallet, 700, "GB"}, 900), 700LL);
+}
+
+TEST(Refund, TransferKeepsAReturnChargeButNeverGoesNegative) {
+  const PaymentProcessor pp;
+  EXPECT_EQ(pp.refundable(Payment{MethodType::BankTransfer, 1000, "US"}, 1000), 975LL);
+  EXPECT_EQ(pp.refundable(Payment{MethodType::BankTransfer, 1000, "US"}, 10), 0LL);
+}
+20:T878,#include <memory>
+#include <type_traits>
+#include "bp_test.h"
+#include "payments.h"
+
+namespace {
+int liveMethods = 0;
+
+// A partner's own voucher rules: the processor has never seen this class.
+struct PartnerVoucher : PaymentMethod {
+  PartnerVoucher() { ++liveMethods; }
+  ~PartnerVoucher() override { --liveMethods; }
+  long long fee(const Payment& p) const override { return p.cents / 50; }
+  std::string route(const Payment&) const override { return "partner"; }
+  long long refundable(const Payment& p, long long requested) const override { return std::min(requested, p.cents) / 2; }
+};
+}  // namespace
+
+TEST(Goal, PaymentMethodIsAnAbstractInterface) {
+  static_assert(std::is_abstract<PaymentMethod>::value, "PaymentMethod must be abstract");
+  static_assert(std::has_virtual_destructor<PaymentMethod>::value, "PaymentMethod needs a virtual destructor");
+  EXPECT_TRUE(true);
+}
+
+TEST(Goal, InjectedMethodDecidesFeeAndRoute) {
+  PaymentProcessor pp;
+  pp.use(MethodType::Voucher, std::make_unique<PartnerVoucher>());
+  const Receipt r = pp.process(Payment{MethodType::Voucher, 5000, "US"});
+  EXPECT_EQ(r.fee, 100LL);
+  EXPECT_EQ(r.charged, 5100LL);
+  EXPECT_EQ(r.route, std::string("partner"));
+}
+
+TEST(Goal, InjectedMethodDecidesRefunds) {
+  PaymentProcessor pp;
+  pp.use(MethodType::Voucher, std::make_unique<PartnerVoucher>());
+  EXPECT_EQ(pp.refundable(Payment{MethodType::Voucher, 5000, "US"}, 3000), 1500LL);
+}
+
+TEST(Goal, OtherMethodsAreUntouched) {
+  PaymentProcessor pp;
+  pp.use(MethodType::Voucher, std::make_unique<PartnerVoucher>());
+  EXPECT_EQ(pp.process(Payment{MethodType::Card, 1999, "US"}).fee, 87LL);
+  EXPECT_EQ(pp.refundable(Payment{MethodType::BankTransfer, 1000, "US"}, 1000), 975LL);
+}
+
+TEST(Goal, ProcessorOwnsItsMethods) {
+  {
+    PaymentProcessor pp;
+    pp.use(MethodType::Voucher, std::make_unique<PartnerVoucher>());
+    EXPECT_EQ(liveMethods, 1);
+    pp.use(MethodType::Voucher, std::make_unique<PartnerVoucher>());
+    EXPECT_EQ(liveMethods, 1);  // the replaced method is destroyed, not leaked
+    pp.use(MethodType::Wallet, std::make_unique<PartnerVoucher>());
+    EXPECT_EQ(liveMethods, 2);
+  }
+  EXPECT_EQ(liveMethods, 0);
+}
+c:["$","$L1a",null,{"bundle":{"id":"payment-switch","title":"The payment switch: give each method its own class","goal":"Introduce a `PaymentMethod` interface (Strategy) so a method's fee, route and refund rules can be replaced through `PaymentProcessor::use` without editing the processor. Keep every existing test green.","concepts":["replace conditional with polymorphism","Strategy","open/closed principle","unique_ptr ownership","refactoring under a green suite"],"targets":["type-tag-switch"],"hints":["Both switches ask the same question (which method is this?) and then answer three smaller ones: what is the fee, where does it route, how much comes back. Those three answers are the interface.","Declare `PaymentMethod` with a virtual destructor and three pure virtual functions, move each `case` arm into its own class, and keep one `std::unique_ptr<PaymentMethod>` per `MethodType` in the processor. The constructor installs the four defaults through `use`.","`process` becomes `const PaymentMethod& m = methodFor(p.type); const long long fee = m.fee(p); return Receipt{p.cents + fee, fee, m.route(p)};` and `refundable` forwards to `methodFor(p.type).refundable(p, requested)`. Move the integer arithmetic unchanged: `p.cents * 29 / 1000`, not a double rate."],"prompt":"$1b","editorial":"$1c","legacy":[{"path":"payments.h","content":"$1d"}],"reference":[{"path":"payments.h","content":"$1e"}],"tests":[{"path":"behaviour.cpp","content":"$1f"}],"goalTests":[{"path":"goal.cpp","content":"$20"}],"par":171,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]

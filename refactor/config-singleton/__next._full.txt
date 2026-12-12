@@ -1,0 +1,496 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"config-singleton","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"refactor","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","refactor","config-singleton",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"Singleton-riddled config: inject what you use: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js"
+19:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+1a:I[7668,["$2","$18","$19"],"RefactorClient"]
+1b:T7ac,# Singleton-riddled config
+
+The login service started small: a `Config` everyone could reach with `Config::instance()`, and an `AuditLog` the same way. It was convenient until the test suite needed different settings per test, then until the team tried to host two tenants in one process. Every service reads the globals from inside its methods, so nothing in a constructor tells you what a class depends on, and nothing lets a test hand it a fake. Senior Review flags both `instance()` functions.
+
+**Your goal:** inject what each class uses. The hidden goal tests build the services directly:
+
+```cpp
+class Config {                       // a value now: no instance()
+ public:
+  explicit Config(std::map<std::string, int> values);
+  int get(const std::string& key, int fallback) const;
+};
+
+class AuditSink {                    // where audit lines go
+ public:
+  virtual ~AuditSink() = default;
+  virtual void record(const std::string& line) = 0;
+};
+
+struct LoginPolicy { int maxFailures = 3; long long lockoutSeconds = 60; };
+LoginPolicy loginPolicyFrom(const Config& config);   // old keys, old defaults
+
+LoginGuard(LoginPolicy policy, AuditSink& audit);
+SessionStore(long long ttlSeconds, AuditSink& audit);
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green: the lockout rules, the defaults (3 failures, 60 s lockout, 900 s sessions), numbered tokens and one audit trail in order.
+- Keep the file name `auth.h` and the `App` class with `App(settings)`, `guard()`, `sessions()` and `audit()`.
+- Hidden goal tests pass a spy `AuditSink` and a hand-made `LoginPolicy` straight to the services, check that `Config` has no `instance()`, and build two `App`s side by side that must not share settings or audit lines.
+- You are scored on the suite staying green, the goal tests, the `singleton-instance` findings removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+1c:T145c,# Editorial: singleton-riddled config
+
+## The smell
+`Config::instance()` is a global variable with a constructor. Calling it from inside `LoginGuard::attempt` hides a dependency: the constructor says the guard needs nothing, the method quietly reads process-wide state. Three costs follow.
+- **Tests leak into each other.** The legacy `App` constructor has to wipe the globals so one test's settings do not survive into the next. Forget once, or run tests in parallel, and results depend on order.
+- **No substitution.** A test cannot hand `LoginGuard` a fake log or a policy without going through the global, so every test of the guard is also a test of `Config` and `AuditLog`.
+- **One per process, forever.** Two tenants with different lockout rules in one server cannot exist, because there is exactly one `Config`.
+
+A Meyers singleton (a function-local static) is thread-safe to initialise since C++11, which is why it is the textbook form. That guarantee covers construction only; `load()` racing with `get()` is still a data race. Thread-safety was never the main complaint.
+
+## Inject what you use, not what you could reach
+The refactor is constructor injection with a **composition root**: one place (`App`) builds the objects and wires them; everything else receives its collaborators.
+- `LoginGuard` needs two numbers, not a map of every setting, so it takes a `LoginPolicy`. Passing the whole `Config` would remove the global but keep the guard coupled to string keys it should not know about (interface segregation applied to data).
+- Audit output goes through an `AuditSink` interface, so tests pass a spy and production can pass a file or a queue later.
+- `App` reads the keys once, in its initialiser list. `loginPolicyFrom` is a free function so the key names and defaults live in one testable place.
+
+## The safe sequence
+1. Add `AuditSink` and `MemoryAudit`. Nothing uses them yet; compile.
+2. Give `LoginGuard` the `(LoginPolicy, AuditSink&)` constructor and replace its global calls with members. `App` must now construct it: add a `MemoryAudit` member above the guard, and build the policy from the still-global config. Run the suite.
+3. Same for `SessionStore`, moving the `session_ttl_seconds` read into `App`. Run the suite. (Skipping the move is the `dropped_setting` slip: the default is silently used.)
+4. Make `Config` a value owned by `App`, then delete both `instance()` functions. The compiler lists every caller you missed, which is the point of doing this last.
+
+## Design notes and trade-offs
+- **References vs smart pointers.** The services hold `AuditSink&`: they use the sink, they do not own it, and `App` guarantees it outlives them by declaring it first (members are built in declaration order and destroyed in reverse). That is why `App`'s copy operations are deleted: a copied `App` would hold services pointing into the original. If a sink could be shared by objects with unrelated lifetimes, `std::shared_ptr<AuditSink>` is the honest alternative; `unique_ptr` fits when the service should own its sink outright.
+- **Constructor parameters vs a context object.** Bundling everything into one `Services&` passed everywhere is a service locator: dependencies are hidden again, just one level down. Prefer a few explicit parameters; if a constructor grows past four or five, that is a sign the class does too much.
+- **Read once vs read live.** Legacy re-read the config on every attempt; the refactor reads it at start-up. That is a real behaviour change if settings could be reloaded at run time. Here nothing reloads, so it is safe; with hot reload, inject a `std::function<LoginPolicy()>` or an observer instead of a snapshot, and say so in review.
+- **When a global is fine.** Truly process-wide, stateless or write-only facilities (a logger configured once at start-up, a metrics registry) are often left global in production code. The bar is: does any test or second instance ever need a different one? Here the answer was yes twice.
+
+## Over-applying it
+Injecting `std::string` formatting helpers or a `Clock` into every class "for testability" when nothing varies them adds parameters without adding options. DI containers and framework-style wiring are rarely worth it in a C++ codebase of this size; a hand-written composition root is easier to read and fails at compile time.
+
+## Interview signal
+SDE II: replaces the `instance()` calls with constructor parameters and keeps the tests green. Senior: injects narrow dependencies (a policy, not the whole config), names `App` as the composition root, gets the member order and lifetime right, and notices that read-once changes reload semantics. Staff: talks about migrating a large codebase off a singleton incrementally (an injected parameter that defaults to the global, then removing callers team by team) and about multi-tenant hosting as the business reason.
+
+## Follow-ups
+- Settings can now change while the server runs. How does `LoginGuard` learn about a new lockout time without restarting?
+- Two hundred classes call `Config::instance()`. Plan a migration that never breaks `main`.
+- How would you test that the audit trail is written in order when sessions and logins happen on different threads?
+1d:Tcef,#pragma once
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+// Settings loaded once at start-up. "Everyone needs config, so make it global" -- and now everyone has it.
+class Config {
+ public:
+  static Config& instance() {
+    static Config config;
+    return config;
+  }
+  void load(std::map<std::string, int> values) { values_ = std::move(values); }
+  int get(const std::string& key, int fallback) const {
+    const auto it = values_.find(key);
+    return it == values_.end() ? fallback : it->second;
+  }
+
+ private:
+  Config() = default;
+  std::map<std::string, int> values_;
+};
+
+// One audit trail for the whole process.
+class AuditLog {
+ public:
+  static AuditLog& instance() {
+    static AuditLog log;
+    return log;
+  }
+  void record(const std::string& line) { lines_.push_back(line); }
+  void clear() { lines_.clear(); }
+  const std::vector<std::string>& lines() const { return lines_; }
+
+ private:
+  AuditLog() = default;
+  std::vector<std::string> lines_;
+};
+
+// Locks a user out for a while after too many wrong passwords.
+class LoginGuard {
+ public:
+  bool attempt(const std::string& user, bool passwordOk, long long now) {
+    const int maxFailures = Config::instance().get("max_failures", 3);
+    const long long lockoutSeconds = Config::instance().get("lockout_seconds", 60);
+    Account& account = accounts_[user];
+    if (account.lockedUntil > now) {
+      AuditLog::instance().record("locked " + user);
+      return false;
+    }
+    if (passwordOk) {
+      account.failures = 0;
+      AuditLog::instance().record("ok " + user);
+      return true;
+    }
+    ++account.failures;
+    if (account.failures >= maxFailures) {
+      account.failures = 0;
+      account.lockedUntil = now + lockoutSeconds;
+      AuditLog::instance().record("lockout " + user);
+    } else {
+      AuditLog::instance().record("fail " + user);
+    }
+    return false;
+  }
+  bool isLocked(const std::string& user, long long now) const {
+    const auto it = accounts_.find(user);
+    return it != accounts_.end() && it->second.lockedUntil > now;
+  }
+
+ private:
+  struct Account {
+    int failures = 0;
+    long long lockedUntil = 0;
+  };
+  std::map<std::string, Account> accounts_;
+};
+
+// Hands out session tokens that expire after a configured time.
+class SessionStore {
+ public:
+  std::string open(const std::string& user, long long now) {
+    const std::string token = user + "#" + std::to_string(++issued_);
+    expiresAt_[token] = now + Config::instance().get("session_ttl_seconds", 900);
+    AuditLog::instance().record("session " + token);
+    return token;
+  }
+  bool valid(const std::string& token, long long now) const {
+    const auto it = expiresAt_.find(token);
+    return it != expiresAt_.end() && now < it->second;
+  }
+
+ private:
+  int issued_ = 0;
+  std::map<std::string, long long> expiresAt_;
+};
+
+// The start-up code: loads the globals, then builds the services that read them.
+class App {
+ public:
+  explicit App(std::map<std::string, int> settings) {
+    Config::instance().load(std::move(settings));
+    AuditLog::instance().clear();
+  }
+  LoginGuard& guard() { return guard_; }
+  SessionStore& sessions() { return sessions_; }
+  const std::vector<std::string>& audit() const { return AuditLog::instance().lines(); }
+
+ private:
+  LoginGuard guard_;
+  SessionStore sessions_;
+};
+1e:T108d,#pragma once
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+// Settings loaded once at start-up. A plain value: whoever builds the app owns it and passes it on.
+class Config {
+ public:
+  explicit Config(std::map<std::string, int> values) : values_(std::move(values)) {}
+  int get(const std::string& key, int fallback) const {
+    const auto it = values_.find(key);
+    return it == values_.end() ? fallback : it->second;
+  }
+
+ private:
+  std::map<std::string, int> values_;
+};
+
+// Where audit lines go. Services depend on this interface, never on a particular log.
+class AuditSink {
+ public:
+  virtual ~AuditSink() = default;
+  virtual void record(const std::string& line) = 0;
+};
+
+// The in-memory trail the app has always kept.
+class MemoryAudit final : public AuditSink {
+ public:
+  void record(const std::string& line) override { lines_.push_back(line); }
+  const std::vector<std::string>& lines() const { return lines_; }
+
+ private:
+  std::vector<std::string> lines_;
+};
+
+// The two numbers LoginGuard needs, instead of the whole Config.
+struct LoginPolicy {
+  int maxFailures = 3;
+  long long lockoutSeconds = 60;
+};
+
+inline LoginPolicy loginPolicyFrom(const Config& config) {
+  const LoginPolicy defaults;
+  return LoginPolicy{config.get("max_failures", defaults.maxFailures),
+                     config.get("lockout_seconds", static_cast<int>(defaults.lockoutSeconds))};
+}
+
+constexpr int kDefaultSessionTtlSeconds = 900;
+
+// Locks a user out for a while after too many wrong passwords.
+class LoginGuard {
+ public:
+  // `audit` must outlive the guard.
+  LoginGuard(LoginPolicy policy, AuditSink& audit) : policy_(policy), audit_(audit) {}
+
+  bool attempt(const std::string& user, bool passwordOk, long long now) {
+    Account& account = accounts_[user];
+    if (account.lockedUntil > now) {
+      audit_.record("locked " + user);
+      return false;
+    }
+    if (passwordOk) {
+      account.failures = 0;
+      audit_.record("ok " + user);
+      return true;
+    }
+    ++account.failures;
+    if (account.failures >= policy_.maxFailures) {
+      account.failures = 0;
+      account.lockedUntil = now + policy_.lockoutSeconds;
+      audit_.record("lockout " + user);
+    } else {
+      audit_.record("fail " + user);
+    }
+    return false;
+  }
+  bool isLocked(const std::string& user, long long now) const {
+    const auto it = accounts_.find(user);
+    return it != accounts_.end() && it->second.lockedUntil > now;
+  }
+
+ private:
+  struct Account {
+    int failures = 0;
+    long long lockedUntil = 0;
+  };
+  const LoginPolicy policy_;
+  AuditSink& audit_;
+  std::map<std::string, Account> accounts_;
+};
+
+// Hands out session tokens that expire after `ttlSeconds`.
+class SessionStore {
+ public:
+  // `audit` must outlive the store.
+  SessionStore(long long ttlSeconds, AuditSink& audit) : ttlSeconds_(ttlSeconds), audit_(audit) {}
+
+  std::string open(const std::string& user, long long now) {
+    const std::string token = user + "#" + std::to_string(++issued_);
+    expiresAt_[token] = now + ttlSeconds_;
+    audit_.record("session " + token);
+    return token;
+  }
+  bool valid(const std::string& token, long long now) const {
+    const auto it = expiresAt_.find(token);
+    return it != expiresAt_.end() && now < it->second;
+  }
+
+ private:
+  const long long ttlSeconds_;
+  AuditSink& audit_;
+  int issued_ = 0;
+  std::map<std::string, long long> expiresAt_;
+};
+
+// The composition root: the one place that reads settings and wires the services together.
+// Members are built in declaration order, so the audit trail exists before the services that hold it.
+class App {
+ public:
+  explicit App(std::map<std::string, int> settings)
+      : config_(std::move(settings)),
+        guard_(loginPolicyFrom(config_), audit_),
+        sessions_(config_.get("session_ttl_seconds", kDefaultSessionTtlSeconds), audit_) {}
+  App(const App&) = delete;  // the services hold references into this object
+  App& operator=(const App&) = delete;
+
+  LoginGuard& guard() { return guard_; }
+  SessionStore& sessions() { return sessions_; }
+  const std::vector<std::string>& audit() const { return audit_.lines(); }
+
+ private:
+  const Config config_;
+  MemoryAudit audit_;
+  LoginGuard guard_;
+  SessionStore sessions_;
+};
+1f:Tad4,#include <string>
+#include <vector>
+#include "auth.h"
+#include "bp_test.h"
+
+TEST(Login, LocksAfterMaxFailures) {
+  App app({{"max_failures", 3}, {"lockout_seconds", 60}});
+  EXPECT_FALSE(app.guard().attempt("ana", false, 0));
+  EXPECT_FALSE(app.guard().attempt("ana", false, 1));
+  EXPECT_FALSE(app.guard().isLocked("ana", 1));
+  EXPECT_FALSE(app.guard().attempt("ana", false, 2));
+  EXPECT_TRUE(app.guard().isLocked("ana", 2));
+  EXPECT_FALSE(app.guard().attempt("ana", true, 30));  // right password, still locked
+}
+
+TEST(Login, LockExpiresAfterLockoutSeconds) {
+  App app({{"max_failures", 2}, {"lockout_seconds", 30}});
+  app.guard().attempt("ben", false, 100);
+  app.guard().attempt("ben", false, 100);
+  EXPECT_TRUE(app.guard().isLocked("ben", 129));
+  EXPECT_FALSE(app.guard().isLocked("ben", 130));
+  EXPECT_TRUE(app.guard().attempt("ben", true, 130));
+}
+
+TEST(Login, SuccessResetsTheFailureCount) {
+  App app({{"max_failures", 2}});
+  app.guard().attempt("cy", false, 0);
+  EXPECT_TRUE(app.guard().attempt("cy", true, 1));
+  app.guard().attempt("cy", false, 2);
+  EXPECT_FALSE(app.guard().isLocked("cy", 2));
+}
+
+TEST(Login, DefaultsWhenSettingsAreMissing) {
+  App app({});
+  app.guard().attempt("dee", false, 0);
+  app.guard().attempt("dee", false, 0);
+  EXPECT_FALSE(app.guard().isLocked("dee", 0));
+  app.guard().attempt("dee", false, 0);
+  EXPECT_TRUE(app.guard().isLocked("dee", 59));
+  EXPECT_FALSE(app.guard().isLocked("dee", 60));
+}
+
+TEST(Login, UsersAreCountedSeparately) {
+  App app({{"max_failures", 2}});
+  app.guard().attempt("eve", false, 0);
+  app.guard().attempt("fin", false, 0);
+  EXPECT_FALSE(app.guard().isLocked("eve", 0));
+  EXPECT_FALSE(app.guard().isLocked("fin", 0));
+}
+
+TEST(Sessions, TtlComesFromSettings) {
+  App app({{"session_ttl_seconds", 100}});
+  const std::string token = app.sessions().open("gus", 1000);
+  EXPECT_TRUE(app.sessions().valid(token, 1099));
+  EXPECT_FALSE(app.sessions().valid(token, 1100));
+  EXPECT_FALSE(app.sessions().valid("nobody#9", 1000));
+}
+
+TEST(Sessions, DefaultTtlAndNumberedTokens) {
+  App app({});
+  EXPECT_EQ(app.sessions().open("hal", 0), std::string("hal#1"));
+  const std::string second = app.sessions().open("ivy", 0);
+  EXPECT_EQ(second, std::string("ivy#2"));
+  EXPECT_TRUE(app.sessions().valid(second, 899));
+  EXPECT_FALSE(app.sessions().valid(second, 900));
+}
+
+TEST(Audit, RecordsEveryEventInOrder) {
+  App app({{"max_failures", 2}, {"lockout_seconds", 10}});
+  app.guard().attempt("jo", false, 0);
+  app.guard().attempt("jo", false, 1);
+  app.guard().attempt("jo", true, 5);
+  app.guard().attempt("jo", true, 11);
+  app.sessions().open("jo", 11);
+  const std::vector<std::string> want = {"fail jo", "lockout jo", "locked jo", "ok jo", "session jo#1"};
+  EXPECT_TRUE(app.audit() == want);
+}
+20:T944,#include <string>
+#include <type_traits>
+#include <vector>
+#include "auth.h"
+#include "bp_test.h"
+
+namespace {
+// A test double the legacy code could never accept: every service writes to whatever sink it is given.
+class SpyAudit final : public AuditSink {
+ public:
+  void record(const std::string& line) override { lines.push_back(line); }
+  std::vector<std::string> lines;
+};
+
+template <class T, class = void>
+struct HasInstance : std::false_type {};
+template <class T>
+struct HasInstance<T, std::void_t<decltype(T::instance())>> : std::true_type {};
+}  // namespace
+
+TEST(Goal, NoGlobalInstances) {
+  static_assert(!HasInstance<Config>::value, "Config must not hand out a global instance");
+  static_assert(std::is_abstract<AuditSink>::value, "AuditSink must be an interface");
+  static_assert(std::has_virtual_destructor<AuditSink>::value, "AuditSink needs a virtual destructor");
+  EXPECT_TRUE(true);
+}
+
+TEST(Goal, GuardTakesItsPolicyAndSink) {
+  SpyAudit spy;
+  LoginGuard guard(LoginPolicy{2, 10}, spy);
+  guard.attempt("ana", false, 0);
+  guard.attempt("ana", false, 0);
+  EXPECT_TRUE(guard.isLocked("ana", 9));
+  EXPECT_FALSE(guard.isLocked("ana", 10));
+  const std::vector<std::string> want = {"fail ana", "lockout ana"};
+  EXPECT_TRUE(spy.lines == want);
+}
+
+TEST(Goal, SessionsTakeTheirTtlAndSink) {
+  SpyAudit spy;
+  SessionStore sessions(5, spy);
+  const std::string token = sessions.open("ben", 0);
+  EXPECT_TRUE(sessions.valid(token, 4));
+  EXPECT_FALSE(sessions.valid(token, 5));
+  EXPECT_EQ(spy.lines.size(), static_cast<std::size_t>(1));
+}
+
+TEST(Goal, TwoAppsDoNotShareState) {
+  App strict({{"max_failures", 1}});
+  App relaxed({{"max_failures", 5}});
+  strict.guard().attempt("cy", false, 0);
+  relaxed.guard().attempt("cy", false, 0);
+  EXPECT_TRUE(strict.guard().isLocked("cy", 0));
+  EXPECT_FALSE(relaxed.guard().isLocked("cy", 0));
+  EXPECT_EQ(strict.audit().size(), static_cast<std::size_t>(1));
+  EXPECT_EQ(relaxed.audit().size(), static_cast<std::size_t>(1));
+}
+
+TEST(Goal, PolicyIsReadFromConfig) {
+  const Config config({{"max_failures", 4}, {"lockout_seconds", 7}});
+  const LoginPolicy policy = loginPolicyFrom(config);
+  EXPECT_EQ(policy.maxFailures, 4);
+  EXPECT_EQ(policy.lockoutSeconds, 7LL);
+  const LoginPolicy defaults = loginPolicyFrom(Config({}));
+  EXPECT_EQ(defaults.maxFailures, 3);
+  EXPECT_EQ(defaults.lockoutSeconds, 60LL);
+}
+c:["$","$L1a",null,{"bundle":{"id":"config-singleton","title":"Singleton-riddled config: inject what you use","goal":"Remove the `Config::instance()` and `AuditLog::instance()` globals. `Config` becomes a plain value, audit lines go to an `AuditSink` interface, and `LoginGuard` and `SessionStore` receive exactly what they use (a `LoginPolicy` or a TTL, plus the sink) through their constructors. `App` becomes the composition root that builds and wires them. Keep every existing test green.","concepts":["dependency injection","composition root","Singleton costs","interface segregation","constructor injection","reference members and lifetimes"],"targets":["singleton-instance"],"hints":["Find every line that says `::instance()`. Each one is a dependency the class hides from its constructor. Write down, per class, what it actually reads: `LoginGuard` needs two numbers and somewhere to write; `SessionStore` needs one number and somewhere to write.","Turn `Config` into a value with a public constructor and delete `instance()`. Add an `AuditSink` interface (virtual destructor, `record`) and a `MemoryAudit` that keeps the lines. Give `LoginGuard` a constructor `(LoginPolicy, AuditSink&)` and `SessionStore` a constructor `(long long ttlSeconds, AuditSink&)`.","`App` owns a `Config`, a `MemoryAudit`, a `LoginGuard` and a `SessionStore`, declared in that order so the audit exists before the services that hold a reference to it. Build the policy with a free `loginPolicyFrom(const Config&)` that keeps the old defaults (3 and 60), read `session_ttl_seconds` (default 900) in `App`'s initialiser list, and make `audit()` return the `MemoryAudit` lines. Delete `App`'s copy operations: the services point into it."],"prompt":"$1b","editorial":"$1c","legacy":[{"path":"auth.h","content":"$1d"}],"reference":[{"path":"auth.h","content":"$1e"}],"tests":[{"path":"behaviour.cpp","content":"$1f"}],"goalTests":[{"path":"goal.cpp","content":"$20"}],"par":125,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]

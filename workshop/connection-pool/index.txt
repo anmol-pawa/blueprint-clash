@@ -1,0 +1,1155 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/2q9qzwzujh2my.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"connection-pool","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"workshop","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","workshop","connection-pool",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"Connection pool: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/2q9qzwzujh2my.js"
+19:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+1a:I[65612,["$2","$18","$19"],"WorkshopClient"]
+1b:T452,# Connection pool
+
+Your service talks to a database that allows only a few hundred connections across every instance, and opening one costs a TCP handshake, TLS and authentication: tens of milliseconds. Opening a connection per request is too slow, and keeping one per thread forever runs the database out of connections and leaves dead ones behind after a failover. You are writing the small in-process pool that lends connections out and takes them back.
+
+What you know so far:
+
+- Callers borrow a connection, use it, and give it back. Forgetting to give it back must be hard.
+- There is a limit on how many connections may be open at once.
+- Connections go stale: the server drops idle ones, and the operations team wants old ones recycled.
+- Time arrives through a `Clock` and connections through a `ConnectionFactory` the caller supplies.
+
+Your task: design and implement it behind the `pool::Pool` interface in `api.h`. The hidden tests call only that interface. Ask the interviewer questions first: "which idle connection do I lend, and when do I close one instead?" is where first drafts go wrong.
+1c:T1e60,# Editorial: Connection pool
+
+## Requirements
+Functional: `acquire()` returns a `Lease` (or nullptr); destroying the lease gives the connection back; `markBroken()` asks for it to be closed instead; `maintain()` is the caller's housekeeping tick; `stats()` reports idle and lent counts. At most `maxSize` connections are open, lent and idle together, and nothing opens before it is needed. Hidden until asked: lending order (most recently given back first) and the liveness check with fall-through to the next candidate; the exact idle and lifetime rules (two different clocks, both `>=`) at lend, give-back and maintenance; and ownership (the pool closes its idle connections; a lease may outlive the pool). Non-goals: threads, leak detection, session reset, statement caching, routing (follow-ups).
+
+**Change Storm 1, waiting callers:** `makeWaitingPool` adds `acquireAsync(timeout, onReady)` with a bounded FIFO queue, no queue jumping, timeouts answered with nullptr at every entry point, and callbacks that may drop their lease at once. Revealable by asking whether callers fail or wait when the pool is exhausted.
+
+**Change Storm 2, a warm floor:** `makeWarmPool` keeps `minOpen` connections open: the idle timeout stops at the floor (longest idle closed first), lifetime and liveness do not, and `maintain()` tops up. Revealable by asking what happens after a quiet night.
+
+## Reference design
+- `PooledConnection` owns one `unique_ptr<Connection>` and two times: when it was opened (age) and when it was last given back (idleness). Moving it moves ownership; destroying it closes the connection, so "close" is never a separate call that can be forgotten.
+- `LeaseImpl` is the RAII handle: it owns the `PooledConnection` while lent and its destructor is the only way back. It holds the pool as a `weak_ptr<LeaseReturn>` (a one-method interface the core implements), so a lease that outlives its pool locks nothing, and the connection simply closes with it.
+- `PoolCore` owns the state (an `IdleStack`, the lent count, a `WaiterQueue`) and the rules. Exactly one `shared_ptr` to it exists, inside `PoolHandle`, the public `WaitingPool`; leases get `weak_from_this()`. Destroying the handle destroys the core, which closes idle connections and drops queued requests.
+- `IdleStack` lends from the top and lets maintenance walk from the bottom, so the longest idle are examined first. Open count is always derived as idle + lent, never kept as a third counter.
+- `RetirePolicy` (Strategy) answers "expired?" and "idled out, with this many open?", and the same calls serve lending, give-back and maintenance, so the three paths cannot disagree. `TimeLimits` is the base policy.
+
+**Storm 1 in the reference:** `WaiterQueue` (deque of deadline + callback, capacity, and `answerOverdue(now)`, which removes every overdue request before calling any of them), and one `serveWaiters()` loop: while someone waits and `lendNow()` produces a lease, pop the oldest request and call it. Because the request leaves the queue before its callback runs, a callback that drops its lease re-enters `giveBack()` and serves the next request with a consistent queue. Every entry point answers overdue requests first. The trigger for serving is "a connection could be lent now", so a broken give-back that frees a slot and a `maintain()` after a factory outage both serve the queue with no special cases.
+
+**Storm 2 in the reference:** one new policy, `TimeLimitsWithFloor` (idle rule only when open > floor; lifetime unchanged; `floor()` for top-up) and a `topUp()` step in `maintain()` that pushes new connections onto the idle stack before `serveWaiters()`, which is what gives queued requests the first of them.
+
+## Alternatives
+- **A blocking `acquire(timeout)` with a mutex and condition variable** is the classic interview answer for a threaded pool. It hides the queue inside the condition variable and is usually not FIFO (whoever wakes first wins), which is the fairness bug Storm 1 tests. A callback queue, as here, is what event-loop pools do and is deterministic to test; a threaded pool can still keep an explicit FIFO of per-waiter condition variables or promises.
+- **Returning a raw `Connection*` with `release(conn)`** is simpler to write and makes leaks and double returns the caller's problem. The RAII lease removes both by construction, at the cost of an allocation per borrow; a pool of lease objects or a small move-only value type would remove that cost.
+- **A `shared_ptr<Connection>` with a custom deleter** that returns it to the pool is a common C++ trick and works, but makes the connection look shareable when it must not be, and the deleter still needs a weak reference to the pool to be safe at shutdown.
+- **FIFO idle order** spreads load over every connection; it keeps every connection warm, which stops the idle timeout from ever shrinking the pool. Some pools pick it deliberately to keep all connections validated; say which behaviour you want.
+- **Validating on borrow vs in the background:** a liveness check on every borrow costs a round trip; many production pools skip it for connections used within the last few hundred milliseconds, or validate idle connections from the housekeeping task instead.
+
+## Trade-offs
+A stack of idle connections lets a pool shrink after a peak and lends the connection most likely to be alive, at the cost of uneven wear (old connections at the bottom only die of age). Lazy checks at lend time plus a housekeeping tick keep the hot path O(1) amortised and need no timer thread; the price is that stale connections deep in the stack hold database slots until the next `maintain()`. Weak back-references make shutdown order safe for a pointer check per give-back. A bounded wait queue turns overload into fast, explicit failures instead of a growing backlog; too small and callers fail during ordinary bursts, too large and they time out after waiting anyway. A floor removes cold starts and keeps that many connections open on every instance whether needed or not.
+
+## What breaks at 10x
+At 10x the instances, the database's connection limit is the real constraint: 300 instances × a pool of 20 is 6,000 connections, far more than most databases serve well. Shrink per-instance pools (a pool sized near cores × 2 per database host is a common starting point, then measured), or put a server-side pooler such as PgBouncer between them. At 10x the request rate, the pool is a single lock on the hot path; shard it (per core or per thread with stealing) or keep the critical section to the stack push and pop. At 10x the connection churn (short lifetimes, failovers), opening connections becomes the bottleneck: open outside the lock, cap concurrent opens, and jitter lifetimes so a whole fleet does not reconnect in the same second. A long-running query at 10x load holds its connection and starves the queue: give leases a leak or overrun threshold.
+
+## Level signals
+- **SDE2:** correct borrow and return with a size limit; an RAII handle or at least a guaranteed return path; closes broken connections; an injected clock and factory.
+- **Senior:** asks about lending order, the two clocks (idle vs age) and boundaries before coding; one retirement rule used at lend, return and maintenance; derives the open count from idle + lent; a lease that outlives the pool is safe (weak back-reference); FIFO waiting with no queue jumping and timeouts applied before hand-off; names the lock scope and keeps the factory call outside it.
+- **Staff:** sizes pools across a fleet against the database's limit, discusses server-side pooling, warm floors vs cold starts, reconnect storms after failover and lifetime jitter, LIFO vs FIFO under overload, and how pool exhaustion interacts with timeouts, retries and circuit breakers.
+1d:Tc3e,#pragma once
+// Public API for the Connection pool problem. The hidden tests only use what is declared here.
+// You implement pool::makePool() (in any of your .cpp files); everything behind it is your design.
+#include <memory>
+
+namespace pool {
+
+// A source of time in whole ticks (think milliseconds). It never goes backwards.
+class Clock {
+ public:
+  virtual ~Clock() = default;
+  virtual long long now() const = 0;
+};
+
+// One open database connection. Destroying it closes it.
+class Connection {
+ public:
+  virtual ~Connection() = default;
+  virtual int id() const = 0;
+  // A cheap liveness check (think "SELECT 1"). False means the server has dropped the connection.
+  virtual bool isAlive() const = 0;
+};
+
+// Opens connections. Returns nullptr when the database refuses (it is down, or out of connections).
+class ConnectionFactory {
+ public:
+  virtual ~ConnectionFactory() = default;
+  virtual std::unique_ptr<Connection> open() = 0;
+};
+
+// A borrowed connection. Destroying the lease gives the connection back to the pool. A lease may outlive its pool:
+// destroying it then simply closes the connection.
+class Lease {
+ public:
+  virtual ~Lease() = default;
+  virtual Connection& connection() = 0;
+  // The caller saw the connection fail: when the lease is destroyed, close the connection instead of keeping it.
+  virtual void markBroken() = 0;
+};
+
+// maxSize      the most connections open at once, lent and idle together.
+// idleTimeout  a connection that has sat idle this many ticks since it was last given back is closed, not lent.
+// maxLifetime  a connection this many ticks old (since it was opened) is closed, not lent or kept.
+struct Config {
+  int maxSize = 0;
+  long long idleTimeout = 0;
+  long long maxLifetime = 0;
+};
+
+struct Stats {
+  int idle = 0;    // open connections waiting in the pool
+  int leased = 0;  // connections currently lent out
+};
+
+// A pool of database connections.
+//
+// acquire(): idle connections are tried most recently given back first. A candidate is closed and the next one tried
+//   when it is past maxLifetime, has been idle for idleTimeout or more, or fails isAlive(). With no usable idle
+//   connection, a new one is opened if fewer than maxSize are open; otherwise, or if the factory refuses, the answer
+//   is nullptr. Nothing is opened before it is needed.
+// Giving back (destroying the lease): the connection is closed if it was marked broken or is past maxLifetime;
+//   otherwise it becomes idle as of that tick.
+// maintain(): the caller's housekeeping timer. Closes every idle connection that is past maxLifetime or has been
+//   idle for idleTimeout or more. Lent connections are never touched.
+// Destroying the pool closes its idle connections.
+class Pool {
+ public:
+  virtual ~Pool() = default;
+  virtual std::unique_ptr<Lease> acquire() = 0;
+  virtual void maintain() = 0;
+  virtual Stats stats() const = 0;
+};
+
+// Returns nullptr when the clock or factory is null, or maxSize, idleTimeout or maxLifetime is not positive.
+std::unique_ptr<Pool> makePool(std::shared_ptr<Clock> clock, std::shared_ptr<ConnectionFactory> factory, Config config);
+
+}  // namespace pool
+1e:T726,#pragma once
+// Change Storm 1 lets callers wait for a connection instead of failing at once. Everything from api.h still holds.
+#include <functional>
+
+#include "api.h"
+
+namespace pool {
+
+// Called exactly once per queued request: with a lease, or with nullptr when the request timed out.
+using Waiter = std::function<void(std::unique_ptr<Lease>)>;
+
+class WaitingPool : public Pool {
+ public:
+  // If nobody is waiting and a connection can be lent now (same rules as acquire()), calls onReady with it before
+  // returning true. Otherwise queues the request and returns true, or returns false without calling onReady when
+  // maxWaiters requests are already queued, timeoutTicks <= 0 or onReady is empty.
+  //
+  // Queued requests are served first come, first served: whenever a connection could be lent (one is given back,
+  // a broken one frees a slot, maintain() runs), the oldest request gets it. acquire() returns nullptr while anybody
+  // is queued: no jumping the queue. A request still queued at enqueue tick + timeoutTicks is overdue: every call
+  // into the pool (acquire, acquireAsync, maintain, a lease given back) first answers overdue requests with nullptr,
+  // oldest first. onReady may keep the lease or drop it at once; dropping it gives the connection back as usual.
+  virtual bool acquireAsync(long long timeoutTicks, Waiter onReady) = 0;
+  // Requests queued and not yet answered.
+  virtual int waiting() const = 0;
+};
+
+// Returns nullptr when makePool() would, or maxWaiters <= 0. Requests still queued when the pool is destroyed are
+// dropped without a call. makePool() is unchanged.
+std::unique_ptr<WaitingPool> makeWaitingPool(std::shared_ptr<Clock> clock, std::shared_ptr<ConnectionFactory> factory,
+                                             Config config, int maxWaiters);
+
+}  // namespace pool
+1f:T474,#pragma once
+// Change Storm 2 keeps a pool warm. Everything from api.h and api_storm1.h still holds.
+#include "api_storm1.h"
+
+namespace pool {
+
+// Like makeWaitingPool(), with a floor of minOpen open connections (idle and lent together):
+// - The idle timeout never closes a connection when that would leave fewer than minOpen open: acquire() lends such a
+//   connection (if it passes isAlive()) and maintain() keeps it. maintain() closes idled-out connections longest idle
+//   first, so the ones it keeps are the most recently used.
+// - maxLifetime and isAlive() ignore the floor: an old or dead connection is always closed.
+// - maintain() then opens new connections until minOpen are open or the factory refuses; queued requests get them
+//   first. Nothing is opened at construction: the first maintain() warms the pool.
+// Returns nullptr when makeWaitingPool() would, or minOpen < 0 or minOpen > maxSize.
+std::unique_ptr<WaitingPool> makeWarmPool(std::shared_ptr<Clock> clock, std::shared_ptr<ConnectionFactory> factory,
+                                          Config config, int maxWaiters, int minOpen);
+
+}  // namespace pool
+20:T1b36,#include <memory>
+#include <utility>
+#include <vector>
+
+#include "api.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public pool::Clock {
+ public:
+  long long now() const override { return now_; }
+  void advance(long long ticks) { now_ += ticks; }
+
+ private:
+  long long now_ = 1000;
+};
+
+// What the test can see of one connection after the pool has taken it.
+struct ConnState {
+  int id = 0;
+  bool alive = true;
+  bool closed = false;
+};
+
+class FakeConnection : public pool::Connection {
+ public:
+  explicit FakeConnection(std::shared_ptr<ConnState> state) : state_(std::move(state)) {}
+  ~FakeConnection() override { state_->closed = true; }
+  int id() const override { return state_->id; }
+  bool isAlive() const override { return state_->alive; }
+
+ private:
+  std::shared_ptr<ConnState> state_;
+};
+
+class FakeFactory : public pool::ConnectionFactory {
+ public:
+  std::unique_ptr<pool::Connection> open() override {
+    if (down) return nullptr;
+    auto state = std::make_shared<ConnState>();
+    state->id = static_cast<int>(made.size()) + 1;
+    made.push_back(state);
+    return std::make_unique<FakeConnection>(state);
+  }
+  int liveCount() const {
+    int live = 0;
+    for (const auto& s : made) live += s->closed ? 0 : 1;
+    return live;
+  }
+  bool down = false;
+  std::vector<std::shared_ptr<ConnState>> made;
+};
+
+int idOf(const std::unique_ptr<pool::Lease>& lease) { return lease ? lease->connection().id() : 0; }
+}  // namespace
+
+namespace {
+struct Fixture {
+  explicit Fixture(pool::Config config = {2, 100, 1000}) : p(pool::makePool(clock, factory, config)) {}
+  std::shared_ptr<FakeClock> clock = std::make_shared<FakeClock>();
+  std::shared_ptr<FakeFactory> factory = std::make_shared<FakeFactory>();
+  std::unique_ptr<pool::Pool> p;
+};
+}  // namespace
+
+TEST(Factory, RejectsABadConfig) {
+  auto clock = std::make_shared<FakeClock>();
+  auto factory = std::make_shared<FakeFactory>();
+  EXPECT_TRUE(pool::makePool(nullptr, factory, {2, 100, 1000}) == nullptr);
+  EXPECT_TRUE(pool::makePool(clock, nullptr, {2, 100, 1000}) == nullptr);
+  EXPECT_TRUE(pool::makePool(clock, factory, {0, 100, 1000}) == nullptr);
+  EXPECT_TRUE(pool::makePool(clock, factory, {2, 0, 1000}) == nullptr);
+  EXPECT_TRUE(pool::makePool(clock, factory, {2, 100, 0}) == nullptr);
+  EXPECT_TRUE(pool::makePool(clock, factory, {2, 100, 1000}) != nullptr);
+}
+
+TEST(Acquire, OpensLazilyUpToMaxSize) {
+  Fixture f;
+  EXPECT_EQ(f.factory->made.size(), 0u);
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  EXPECT_EQ(idOf(a), 1);
+  EXPECT_EQ(idOf(b), 2);
+  EXPECT_TRUE(f.p->acquire() == nullptr);
+  EXPECT_EQ(f.factory->made.size(), 2u);
+  EXPECT_EQ(f.p->stats().leased, 2);
+  EXPECT_EQ(f.p->stats().idle, 0);
+}
+
+TEST(Lease, DestroyingTheLeaseGivesTheConnectionBack) {
+  Fixture f;
+  auto a = f.p->acquire();
+  a.reset();
+  EXPECT_EQ(f.p->stats().idle, 1);
+  EXPECT_EQ(f.p->stats().leased, 0);
+  auto again = f.p->acquire();
+  EXPECT_EQ(idOf(again), 1);
+  EXPECT_EQ(f.factory->made.size(), 1u);
+  EXPECT_EQ(f.factory->liveCount(), 1);
+}
+
+TEST(Acquire, ReusesTheMostRecentlyReturnedFirst) {
+  Fixture f({3, 100, 1000});
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  auto c = f.p->acquire();
+  a.reset();
+  f.clock->advance(1);
+  c.reset();
+  f.clock->advance(1);
+  b.reset();
+  EXPECT_EQ(idOf(f.p->acquire()), 2);
+  auto first = f.p->acquire();
+  EXPECT_EQ(idOf(first), 2);
+  auto second = f.p->acquire();
+  EXPECT_EQ(idOf(second), 3);
+}
+
+TEST(Lease, ABrokenConnectionIsClosedNotKept) {
+  Fixture f;
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  a->markBroken();
+  a.reset();
+  EXPECT_TRUE(f.factory->made[0]->closed);
+  EXPECT_EQ(f.p->stats().idle, 0);
+  EXPECT_EQ(f.p->stats().leased, 1);
+  auto c = f.p->acquire();  // the broken one's slot is free again
+  EXPECT_EQ(idOf(c), 3);
+}
+
+TEST(Acquire, AFactoryFailureTakesNoSlot) {
+  Fixture f;
+  f.factory->down = true;
+  EXPECT_TRUE(f.p->acquire() == nullptr);
+  EXPECT_TRUE(f.p->acquire() == nullptr);
+  EXPECT_EQ(f.p->stats().leased, 0);
+  f.factory->down = false;
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  EXPECT_TRUE(a != nullptr);
+  EXPECT_TRUE(b != nullptr);
+}
+
+TEST(Acquire, ClosesADeadIdleConnectionAndTriesTheNext) {
+  Fixture f({3, 100, 1000});
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  a.reset();
+  b.reset();  // idle: 1 at the bottom, 2 on top
+  f.factory->made[1]->alive = false;
+  auto c = f.p->acquire();
+  EXPECT_EQ(idOf(c), 1);
+  EXPECT_TRUE(f.factory->made[1]->closed);
+  f.factory->made[0]->alive = false;
+  c.reset();
+  auto d = f.p->acquire();  // the only idle one is dead too: open a fresh one
+  EXPECT_EQ(idOf(d), 3);
+  EXPECT_EQ(f.factory->liveCount(), 1);
+}
+
+TEST(Idle, AConnectionIdleForTheTimeoutIsClosedNotLent) {
+  Fixture f;
+  f.p->acquire();
+  f.clock->advance(99);
+  auto kept = f.p->acquire();
+  EXPECT_EQ(idOf(kept), 1);
+  kept.reset();
+  f.clock->advance(100);
+  auto fresh = f.p->acquire();
+  EXPECT_EQ(idOf(fresh), 2);
+  EXPECT_TRUE(f.factory->made[0]->closed);
+}
+
+TEST(Idle, MeasuredFromTheLastReturn) {
+  Fixture f;
+  auto a = f.p->acquire();
+  f.clock->advance(500);  // lent for a long time
+  a.reset();
+  f.clock->advance(99);
+  EXPECT_EQ(idOf(f.p->acquire()), 1);
+}
+
+TEST(Lifetime, AConnectionPastItsLifetimeIsClosedWhenGivenBack) {
+  Fixture f({2, 100, 300});
+  auto a = f.p->acquire();
+  f.clock->advance(299);
+  a.reset();
+  EXPECT_EQ(f.p->stats().idle, 1);
+  auto b = f.p->acquire();
+  EXPECT_EQ(idOf(b), 1);
+  f.clock->advance(1);
+  b.reset();
+  EXPECT_TRUE(f.factory->made[0]->closed);
+  EXPECT_EQ(f.p->stats().idle, 0);
+}
+
+TEST(Lifetime, AnIdleConnectionPastItsLifetimeIsNotLent) {
+  Fixture f({2, 100, 300});
+  auto a = f.p->acquire();
+  f.clock->advance(250);
+  a.reset();
+  f.clock->advance(50);  // idle for 50 only, but 300 old
+  auto b = f.p->acquire();
+  EXPECT_EQ(idOf(b), 2);
+  EXPECT_TRUE(f.factory->made[0]->closed);
+}
+
+TEST(Maintain, ClosesIdleConnectionsPastEitherLimit) {
+  Fixture f({4, 100, 300});
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  auto c = f.p->acquire();
+  auto d = f.p->acquire();
+  a.reset();  // will idle out
+  f.clock->advance(60);
+  b.reset();  // fresh when maintain() runs
+  f.clock->advance(40);
+  f.p->maintain();
+  EXPECT_TRUE(f.factory->made[0]->closed);
+  EXPECT_FALSE(f.factory->made[1]->closed);
+  EXPECT_EQ(f.p->stats().idle, 1);
+  f.clock->advance(200);  // 300 old now; c is still lent and must not be touched
+  d.reset();
+  f.p->maintain();
+  EXPECT_TRUE(f.factory->made[1]->closed);
+  EXPECT_FALSE(f.factory->made[2]->closed);
+  EXPECT_EQ(f.p->stats().idle, 0);
+  EXPECT_EQ(f.p->stats().leased, 1);
+}
+
+TEST(Ownership, DestroyingThePoolClosesIdleConnections) {
+  Fixture f;
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  a.reset();
+  f.p.reset();
+  EXPECT_TRUE(f.factory->made[0]->closed);
+  EXPECT_FALSE(f.factory->made[1]->closed);
+  b.reset();  // the lease outlives its pool: the connection just closes
+  EXPECT_EQ(f.factory->liveCount(), 0);
+}
+21:T16be,#include <memory>
+#include <utility>
+#include <vector>
+
+#include "api_storm1.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public pool::Clock {
+ public:
+  long long now() const override { return now_; }
+  void advance(long long ticks) { now_ += ticks; }
+
+ private:
+  long long now_ = 1000;
+};
+
+// What the test can see of one connection after the pool has taken it.
+struct ConnState {
+  int id = 0;
+  bool alive = true;
+  bool closed = false;
+};
+
+class FakeConnection : public pool::Connection {
+ public:
+  explicit FakeConnection(std::shared_ptr<ConnState> state) : state_(std::move(state)) {}
+  ~FakeConnection() override { state_->closed = true; }
+  int id() const override { return state_->id; }
+  bool isAlive() const override { return state_->alive; }
+
+ private:
+  std::shared_ptr<ConnState> state_;
+};
+
+class FakeFactory : public pool::ConnectionFactory {
+ public:
+  std::unique_ptr<pool::Connection> open() override {
+    if (down) return nullptr;
+    auto state = std::make_shared<ConnState>();
+    state->id = static_cast<int>(made.size()) + 1;
+    made.push_back(state);
+    return std::make_unique<FakeConnection>(state);
+  }
+  int liveCount() const {
+    int live = 0;
+    for (const auto& s : made) live += s->closed ? 0 : 1;
+    return live;
+  }
+  bool down = false;
+  std::vector<std::shared_ptr<ConnState>> made;
+};
+
+}  // namespace
+
+namespace {
+// Records what each queued request was answered with: a connection id, -1 for nullptr, 0 while unanswered.
+struct Inbox {
+  std::vector<int> answers;
+  std::vector<std::unique_ptr<pool::Lease>> kept;
+
+  pool::Waiter keep(int slot) {
+    return [this, slot](std::unique_ptr<pool::Lease> lease) {
+      answers[slot] = lease ? lease->connection().id() : -1;
+      kept.push_back(std::move(lease));
+    };
+  }
+  pool::Waiter drop(int slot) {
+    return [this, slot](std::unique_ptr<pool::Lease> lease) { answers[slot] = lease ? lease->connection().id() : -1; };
+  }
+};
+
+struct Fixture {
+  explicit Fixture(pool::Config config = {2, 100, 1000}, int maxWaiters = 3)
+      : p(pool::makeWaitingPool(clock, factory, config, maxWaiters)) {
+    inbox.answers.assign(8, 0);
+  }
+  std::shared_ptr<FakeClock> clock = std::make_shared<FakeClock>();
+  std::shared_ptr<FakeFactory> factory = std::make_shared<FakeFactory>();
+  std::unique_ptr<pool::WaitingPool> p;
+  Inbox inbox;
+};
+}  // namespace
+
+TEST(Waiting, RejectsABadConfigOrRequest) {
+  auto clock = std::make_shared<FakeClock>();
+  auto factory = std::make_shared<FakeFactory>();
+  EXPECT_TRUE(pool::makeWaitingPool(clock, factory, {2, 100, 1000}, 0) == nullptr);
+  EXPECT_TRUE(pool::makeWaitingPool(clock, factory, {0, 100, 1000}, 3) == nullptr);
+  Fixture f;
+  EXPECT_FALSE(f.p->acquireAsync(0, f.inbox.keep(0)));
+  EXPECT_FALSE(f.p->acquireAsync(10, pool::Waiter()));
+  EXPECT_EQ(f.inbox.answers[0], 0);
+}
+
+TEST(Waiting, ServedAtOnceWhenAConnectionIsFree) {
+  Fixture f;
+  EXPECT_TRUE(f.p->acquireAsync(10, f.inbox.keep(0)));
+  EXPECT_EQ(f.inbox.answers[0], 1);
+  EXPECT_EQ(f.p->waiting(), 0);
+  EXPECT_EQ(f.p->stats().leased, 1);
+}
+
+TEST(Waiting, AGivenBackConnectionGoesToTheOldestRequest) {
+  Fixture f;
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(0)));
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(1)));
+  EXPECT_EQ(f.p->waiting(), 2);
+  b.reset();
+  EXPECT_EQ(f.inbox.answers[0], 2);
+  EXPECT_EQ(f.inbox.answers[1], 0);
+  a.reset();
+  EXPECT_EQ(f.inbox.answers[1], 1);
+  EXPECT_EQ(f.p->waiting(), 0);
+  EXPECT_EQ(f.p->stats().idle, 0);
+  EXPECT_EQ(f.p->stats().leased, 2);
+}
+
+TEST(Waiting, NoJumpingTheQueue) {
+  Fixture f;
+  f.factory->down = true;
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(0)));  // room, but the database refuses: queued
+  EXPECT_EQ(f.p->waiting(), 1);
+  f.factory->down = false;
+  EXPECT_TRUE(f.p->acquire() == nullptr);
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(1)));  // queued behind the first, not served first
+  EXPECT_EQ(f.inbox.answers[1], 0);
+  f.p->maintain();
+  EXPECT_EQ(f.inbox.answers[0], 1);
+  EXPECT_EQ(f.inbox.answers[1], 2);
+}
+
+TEST(Waiting, TimesOutAtTheDeadline) {
+  Fixture f({1, 100, 1000});
+  auto a = f.p->acquire();
+  EXPECT_TRUE(f.p->acquireAsync(20, f.inbox.keep(0)));
+  f.clock->advance(19);
+  f.p->maintain();
+  EXPECT_EQ(f.inbox.answers[0], 0);
+  EXPECT_EQ(f.p->waiting(), 1);
+  f.clock->advance(1);
+  f.p->maintain();
+  EXPECT_EQ(f.inbox.answers[0], -1);
+  EXPECT_EQ(f.p->waiting(), 0);
+}
+
+TEST(Waiting, OverdueRequestsAreAnsweredBeforeAHandOff) {
+  Fixture f({1, 100, 1000});
+  auto a = f.p->acquire();
+  EXPECT_TRUE(f.p->acquireAsync(10, f.inbox.keep(0)));
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(1)));
+  f.clock->advance(30);
+  a.reset();
+  EXPECT_EQ(f.inbox.answers[0], -1);
+  EXPECT_EQ(f.inbox.answers[1], 1);
+}
+
+TEST(Waiting, RefusesBeyondMaxWaiters) {
+  Fixture f({1, 100, 1000}, 2);
+  auto a = f.p->acquire();
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(0)));
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(1)));
+  EXPECT_FALSE(f.p->acquireAsync(50, f.inbox.keep(2)));
+  EXPECT_EQ(f.p->waiting(), 2);
+  EXPECT_EQ(f.inbox.answers[2], 0);
+}
+
+TEST(Waiting, ABrokenConnectionGivenBackOpensAFreshOneForTheQueue) {
+  Fixture f({1, 100, 1000});
+  auto a = f.p->acquire();
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(0)));
+  a->markBroken();
+  a.reset();
+  EXPECT_TRUE(f.factory->made[0]->closed);
+  EXPECT_EQ(f.inbox.answers[0], 2);
+}
+
+TEST(Waiting, ARequestMayDropItsLeaseAtOnce) {
+  Fixture f({1, 100, 1000});
+  auto a = f.p->acquire();
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.drop(0)));
+  EXPECT_TRUE(f.p->acquireAsync(50, f.inbox.keep(1)));
+  a.reset();
+  EXPECT_EQ(f.inbox.answers[0], 1);
+  EXPECT_EQ(f.inbox.answers[1], 1);
+  EXPECT_EQ(f.p->stats().leased, 1);
+  EXPECT_EQ(f.p->waiting(), 0);
+  EXPECT_EQ(f.factory->made.size(), 1u);
+}
+22:T13a2,#include <memory>
+#include <utility>
+#include <vector>
+
+#include "api_storm2.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public pool::Clock {
+ public:
+  long long now() const override { return now_; }
+  void advance(long long ticks) { now_ += ticks; }
+
+ private:
+  long long now_ = 1000;
+};
+
+// What the test can see of one connection after the pool has taken it.
+struct ConnState {
+  int id = 0;
+  bool alive = true;
+  bool closed = false;
+};
+
+class FakeConnection : public pool::Connection {
+ public:
+  explicit FakeConnection(std::shared_ptr<ConnState> state) : state_(std::move(state)) {}
+  ~FakeConnection() override { state_->closed = true; }
+  int id() const override { return state_->id; }
+  bool isAlive() const override { return state_->alive; }
+
+ private:
+  std::shared_ptr<ConnState> state_;
+};
+
+class FakeFactory : public pool::ConnectionFactory {
+ public:
+  std::unique_ptr<pool::Connection> open() override {
+    if (down) return nullptr;
+    auto state = std::make_shared<ConnState>();
+    state->id = static_cast<int>(made.size()) + 1;
+    made.push_back(state);
+    return std::make_unique<FakeConnection>(state);
+  }
+  int liveCount() const {
+    int live = 0;
+    for (const auto& s : made) live += s->closed ? 0 : 1;
+    return live;
+  }
+  bool down = false;
+  std::vector<std::shared_ptr<ConnState>> made;
+};
+
+int idOf(const std::unique_ptr<pool::Lease>& lease) { return lease ? lease->connection().id() : 0; }
+}  // namespace
+
+namespace {
+struct Fixture {
+  explicit Fixture(int minOpen, pool::Config config = {4, 100, 1000})
+      : p(pool::makeWarmPool(clock, factory, config, 3, minOpen)) {}
+  std::shared_ptr<FakeClock> clock = std::make_shared<FakeClock>();
+  std::shared_ptr<FakeFactory> factory = std::make_shared<FakeFactory>();
+  std::unique_ptr<pool::WaitingPool> p;
+};
+}  // namespace
+
+TEST(Warm, RejectsABadFloor) {
+  auto clock = std::make_shared<FakeClock>();
+  auto factory = std::make_shared<FakeFactory>();
+  EXPECT_TRUE(pool::makeWarmPool(clock, factory, {4, 100, 1000}, 3, -1) == nullptr);
+  EXPECT_TRUE(pool::makeWarmPool(clock, factory, {4, 100, 1000}, 3, 5) == nullptr);
+  EXPECT_TRUE(pool::makeWarmPool(clock, factory, {4, 100, 1000}, 0, 2) == nullptr);
+  EXPECT_TRUE(pool::makeWarmPool(clock, factory, {4, 100, 1000}, 3, 4) != nullptr);
+  EXPECT_TRUE(pool::makeWarmPool(clock, factory, {4, 100, 1000}, 3, 0) != nullptr);
+}
+
+TEST(Warm, MaintainOpensUpToTheFloor) {
+  Fixture f(2);
+  EXPECT_EQ(f.factory->made.size(), 0u);
+  f.p->maintain();
+  EXPECT_EQ(f.p->stats().idle, 2);
+  f.p->maintain();
+  EXPECT_EQ(f.factory->made.size(), 2u);
+}
+
+TEST(Warm, TheFloorCountsLentConnections) {
+  Fixture f(2);
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  auto c = f.p->acquire();
+  f.p->maintain();
+  EXPECT_EQ(f.factory->made.size(), 3u);
+  EXPECT_EQ(f.p->stats().idle, 0);
+}
+
+TEST(Warm, IdleTimeoutStopsAtTheFloorLongestIdleFirst) {
+  Fixture f(2);
+  auto a = f.p->acquire();
+  auto b = f.p->acquire();
+  auto c = f.p->acquire();
+  a.reset();
+  f.clock->advance(10);
+  c.reset();
+  f.clock->advance(10);
+  b.reset();
+  f.clock->advance(200);  // all three idled out
+  f.p->maintain();
+  EXPECT_TRUE(f.factory->made[0]->closed);
+  EXPECT_FALSE(f.factory->made[1]->closed);
+  EXPECT_FALSE(f.factory->made[2]->closed);
+  EXPECT_EQ(f.p->stats().idle, 2);
+}
+
+TEST(Warm, AcquireLendsAnIdledOutConnectionAtTheFloor) {
+  Fixture f(1);
+  f.p->maintain();
+  f.clock->advance(500);
+  auto a = f.p->acquire();
+  EXPECT_EQ(idOf(a), 1);
+  EXPECT_EQ(f.factory->made.size(), 1u);
+}
+
+TEST(Warm, LifetimeAndLivenessIgnoreTheFloor) {
+  Fixture f(2, {4, 100, 300});
+  f.p->maintain();
+  f.clock->advance(300);
+  f.p->maintain();  // both expired: closed, then replaced
+  EXPECT_TRUE(f.factory->made[0]->closed);
+  EXPECT_TRUE(f.factory->made[1]->closed);
+  EXPECT_EQ(f.p->stats().idle, 2);
+  ASSERT_EQ(f.factory->made.size(), 4u);
+  f.factory->made[3]->alive = false;
+  auto a = f.p->acquire();
+  EXPECT_EQ(idOf(a), 3);
+  EXPECT_TRUE(f.factory->made[3]->closed);
+}
+
+TEST(Warm, TopUpServesQueuedRequestsFirst) {
+  Fixture f(2);
+  f.factory->down = true;
+  std::unique_ptr<pool::Lease> got;
+  EXPECT_TRUE(f.p->acquireAsync(50, [&got](std::unique_ptr<pool::Lease> lease) { got = std::move(lease); }));
+  f.factory->down = false;
+  f.p->maintain();
+  EXPECT_TRUE(got != nullptr);
+  EXPECT_EQ(f.p->waiting(), 0);
+  EXPECT_EQ(f.p->stats().leased + f.p->stats().idle, 2);
+}
+
+TEST(Warm, TopUpStopsWhenTheFactoryRefuses) {
+  Fixture f(3);
+  f.factory->down = true;
+  f.p->maintain();
+  EXPECT_EQ(f.p->stats().idle, 0);
+  f.factory->down = false;
+  f.p->maintain();
+  EXPECT_EQ(f.p->stats().idle, 3);
+}
+
+TEST(Warm, ThePlainPoolsKeepNoFloor) {
+  auto clock = std::make_shared<FakeClock>();
+  auto factory = std::make_shared<FakeFactory>();
+  auto plain = pool::makeWaitingPool(clock, factory, {4, 100, 1000}, 3);
+  plain->maintain();
+  EXPECT_EQ(factory->made.size(), 0u);
+  auto a = plain->acquire();
+  a.reset();
+  clock->advance(100);
+  plain->maintain();
+  EXPECT_EQ(plain->stats().idle, 0);
+}
+23:T43e,#pragma once
+#include <deque>
+#include <utility>
+
+#include "pooled_connection.h"
+
+// Idle connections, most recently given back on top. Lending from the top keeps a few connections busy and lets the
+// rest idle out; maintenance walks from the bottom, so the longest idle are looked at first.
+class IdleStack {
+ public:
+  bool empty() const { return slots_.empty(); }
+  int size() const { return static_cast<int>(slots_.size()); }
+  const PooledConnection& newest() const { return slots_.back(); }
+
+  PooledConnection takeNewest() {
+    PooledConnection top = std::move(slots_.back());
+    slots_.pop_back();
+    return top;
+  }
+
+  void push(PooledConnection connection) { slots_.push_back(std::move(connection)); }
+
+  // Closes, longest idle first, every connection the predicate picks. The predicate sees the stack as it shrinks.
+  template <class ShouldClose>
+  void closeWhere(ShouldClose shouldClose) {
+    for (auto it = slots_.begin(); it != slots_.end();) {
+      it = shouldClose(*it) ? slots_.erase(it) : it + 1;
+    }
+  }
+
+ private:
+  std::deque<PooledConnection> slots_;
+};
+24:T47c,#pragma once
+#include <memory>
+#include <utility>
+
+#include "pooled_connection.h"
+
+// What a lease needs from its pool: somewhere to give the connection back.
+class LeaseReturn {
+ public:
+  virtual ~LeaseReturn() = default;
+  virtual void giveBack(PooledConnection connection, bool broken) = 0;
+};
+
+// RAII: the lease owns the connection while it is lent, and its destructor is the only way back. It holds its pool
+// weakly, so a lease that outlives the pool closes the connection instead of touching freed memory.
+class LeaseImpl : public pool::Lease {
+ public:
+  LeaseImpl(std::weak_ptr<LeaseReturn> home, PooledConnection connection)
+      : home_(std::move(home)), connection_(std::move(connection)) {}
+  LeaseImpl(const LeaseImpl&) = delete;
+  LeaseImpl& operator=(const LeaseImpl&) = delete;
+
+  ~LeaseImpl() override {
+    if (auto home = home_.lock()) home->giveBack(std::move(connection_), broken_);
+  }
+
+  pool::Connection& connection() override { return connection_.connection(); }
+  void markBroken() override { broken_ = true; }
+
+ private:
+  std::weak_ptr<LeaseReturn> home_;
+  PooledConnection connection_;
+  bool broken_ = false;
+};
+25:Tc36,#include <memory>
+#include <utility>
+
+#include "pool_core.h"
+
+namespace {
+// The public face of a pool. It holds the only strong reference to the core: destroying the handle destroys the
+// core, which closes the idle connections and drops queued requests; outstanding leases then find nothing to return to.
+class PoolHandle : public pool::WaitingPool {
+ public:
+  explicit PoolHandle(std::shared_ptr<PoolCore> core) : core_(std::move(core)) {}
+
+  std::unique_ptr<pool::Lease> acquire() override { return core_->acquire(); }
+  bool acquireAsync(long long timeoutTicks, pool::Waiter onReady) override {
+    return core_->acquireAsync(timeoutTicks, std::move(onReady));
+  }
+  void maintain() override { core_->maintain(); }
+  pool::Stats stats() const override { return core_->stats(); }
+  int waiting() const override { return core_->waiting(); }
+
+ private:
+  std::shared_ptr<PoolCore> core_;
+};
+
+bool valid(const std::shared_ptr<pool::Clock>& clock, const std::shared_ptr<pool::ConnectionFactory>& factory,
+           const pool::Config& config) {
+  return clock != nullptr && factory != nullptr && config.maxSize > 0 && config.idleTimeout > 0 &&
+         config.maxLifetime > 0;
+}
+
+std::unique_ptr<PoolHandle> build(std::shared_ptr<pool::Clock> clock, std::shared_ptr<pool::ConnectionFactory> factory,
+                                  pool::Config config, std::unique_ptr<RetirePolicy> policy, int maxWaiters) {
+  return std::make_unique<PoolHandle>(
+      std::make_shared<PoolCore>(std::move(clock), std::move(factory), config.maxSize, std::move(policy), maxWaiters));
+}
+}  // namespace
+
+std::unique_ptr<pool::Pool> pool::makePool(std::shared_ptr<Clock> clock, std::shared_ptr<ConnectionFactory> factory,
+                                           Config config) {
+  if (!valid(clock, factory, config)) return nullptr;
+  auto limits = std::make_unique<TimeLimits>(config.idleTimeout, config.maxLifetime);
+  return build(std::move(clock), std::move(factory), config, std::move(limits), 0);
+}
+
+std::unique_ptr<pool::WaitingPool> pool::makeWaitingPool(std::shared_ptr<Clock> clock,
+                                                         std::shared_ptr<ConnectionFactory> factory, Config config,
+                                                         int maxWaiters) {
+  if (!valid(clock, factory, config) || maxWaiters <= 0) return nullptr;
+  auto limits = std::make_unique<TimeLimits>(config.idleTimeout, config.maxLifetime);
+  return build(std::move(clock), std::move(factory), config, std::move(limits), maxWaiters);
+}
+
+std::unique_ptr<pool::WaitingPool> pool::makeWarmPool(std::shared_ptr<Clock> clock,
+                                                      std::shared_ptr<ConnectionFactory> factory, Config config,
+                                                      int maxWaiters, int minOpen) {
+  if (!valid(clock, factory, config) || maxWaiters <= 0 || minOpen < 0 || minOpen > config.maxSize) return nullptr;
+  auto limits = std::make_unique<TimeLimitsWithFloor>(config.idleTimeout, config.maxLifetime, minOpen);
+  return build(std::move(clock), std::move(factory), config, std::move(limits), maxWaiters);
+}
+26:T1004,#pragma once
+#include <memory>
+#include <utility>
+
+#include "idle_stack.h"
+#include "lease_impl.h"
+#include "retire_policy.h"
+#include "waiter_queue.h"
+
+// The pool's state and rules. It is owned by one shared_ptr inside the PoolHandle and lent out only as weak_ptrs, so
+// leases never keep a destroyed pool alive and never reach into one.
+class PoolCore : public LeaseReturn, public std::enable_shared_from_this<PoolCore> {
+ public:
+  PoolCore(std::shared_ptr<pool::Clock> clock, std::shared_ptr<pool::ConnectionFactory> factory, int maxSize,
+           std::unique_ptr<RetirePolicy> policy, int maxWaiters)
+      : clock_(std::move(clock)), factory_(std::move(factory)), maxSize_(maxSize), policy_(std::move(policy)),
+        waiters_(maxWaiters) {}
+
+  std::unique_ptr<pool::Lease> acquire() {
+    const long long now = clock_->now();
+    waiters_.answerOverdue(now);
+    return waiters_.empty() ? lendNow(now) : nullptr;  // no jumping the queue
+  }
+
+  bool acquireAsync(long long timeoutTicks, pool::Waiter onReady) {
+    if (timeoutTicks <= 0 || !onReady) return false;
+    const long long now = clock_->now();
+    waiters_.answerOverdue(now);
+    if (waiters_.empty()) {
+      if (auto lease = lendNow(now)) {
+        onReady(std::move(lease));
+        return true;
+      }
+    }
+    return waiters_.push(now + timeoutTicks, std::move(onReady));
+  }
+
+  void maintain() {
+    const long long now = clock_->now();
+    waiters_.answerOverdue(now);
+    idle_.closeWhere([&](const PooledConnection& candidate) { return retirable(candidate, now); });
+    topUp(now);
+    serveWaiters(now);
+  }
+
+  void giveBack(PooledConnection connection, bool broken) override {
+    const long long now = clock_->now();
+    --leased_;
+    if (!broken && !policy_->expired(connection, now)) {
+      connection.markReturned(now);
+      idle_.push(std::move(connection));
+    }  // otherwise it closes here, and its slot is free
+    waiters_.answerOverdue(now);
+    serveWaiters(now);
+  }
+
+  pool::Stats stats() const { return {idle_.size(), leased_}; }
+  int waiting() const { return waiters_.size(); }
+
+ private:
+  int openCount() const { return idle_.size() + leased_; }
+
+  bool retirable(const PooledConnection& candidate, long long now) const {
+    return policy_->expired(candidate, now) || policy_->idledOut(candidate, now, openCount());
+  }
+
+  std::unique_ptr<pool::Lease> lendNow(long long now) {
+    while (!idle_.empty()) {
+      const PooledConnection& top = idle_.newest();
+      const bool usable = !retirable(top, now) && top.connection().isAlive();
+      PooledConnection candidate = idle_.takeNewest();
+      if (usable) return lend(std::move(candidate));
+    }  // each unusable candidate closes as it goes out of scope
+    if (openCount() >= maxSize_) return nullptr;
+    std::unique_ptr<pool::Connection> opened = factory_->open();
+    if (!opened) return nullptr;
+    return lend(PooledConnection(std::move(opened), now));
+  }
+
+  std::unique_ptr<pool::Lease> lend(PooledConnection connection) {
+    ++leased_;
+    return std::make_unique<LeaseImpl>(weak_from_this(), std::move(connection));
+  }
+
+  // Storm 2: open connections up to the floor; they wait as idle until serveWaiters() hands them out.
+  void topUp(long long now) {
+    while (openCount() < policy_->floor()) {
+      std::unique_ptr<pool::Connection> opened = factory_->open();
+      if (!opened) return;
+      idle_.push(PooledConnection(std::move(opened), now));
+    }
+  }
+
+  // The oldest request gets each connection that can be lent. The request leaves the queue before its callback
+  // runs, so a callback that drops its lease at once simply serves the next request.
+  void serveWaiters(long long now) {
+    while (!waiters_.empty()) {
+      std::unique_ptr<pool::Lease> lease = lendNow(now);
+      if (!lease) return;
+      pool::Waiter oldest = waiters_.popOldest();
+      oldest(std::move(lease));
+    }
+  }
+
+  std::shared_ptr<pool::Clock> clock_;
+  std::shared_ptr<pool::ConnectionFactory> factory_;
+  int maxSize_;
+  std::unique_ptr<RetirePolicy> policy_;
+  WaiterQueue waiters_;
+  IdleStack idle_;
+  int leased_ = 0;
+};
+27:T7cf,#pragma once
+#include "pooled_connection.h"
+
+// When is a connection too old or too idle to keep? The pool asks; this is the seam the warm-pool storm plugs into.
+class RetirePolicy {
+ public:
+  virtual ~RetirePolicy() = default;
+  // Past its lifetime: never lent or kept again, whatever else holds.
+  virtual bool expired(const PooledConnection& candidate, long long now) const = 0;
+  // May this idle connection be closed for idleness, with `openCount` connections open (the candidate included)?
+  virtual bool idledOut(const PooledConnection& candidate, long long now, int openCount) const = 0;
+  // How many connections the pool keeps open on its own (maintain() tops up to this).
+  virtual int floor() const = 0;
+};
+
+class TimeLimits : public RetirePolicy {
+ public:
+  TimeLimits(long long idleTimeout, long long maxLifetime) : idleTimeout_(idleTimeout), maxLifetime_(maxLifetime) {}
+
+  bool expired(const PooledConnection& candidate, long long now) const override {
+    return candidate.age(now) >= maxLifetime_;
+  }
+  bool idledOut(const PooledConnection& candidate, long long now, int /*openCount*/) const override {
+    return candidate.idleFor(now) >= idleTimeout_;
+  }
+  int floor() const override { return 0; }
+
+ private:
+  long long idleTimeout_;
+  long long maxLifetime_;
+};
+
+// Storm 2: the idle timeout stops at a floor of open connections; the lifetime does not.
+class TimeLimitsWithFloor : public RetirePolicy {
+ public:
+  TimeLimitsWithFloor(long long idleTimeout, long long maxLifetime, int minOpen)
+      : limits_(idleTimeout, maxLifetime), minOpen_(minOpen) {}
+
+  bool expired(const PooledConnection& candidate, long long now) const override {
+    return limits_.expired(candidate, now);
+  }
+  bool idledOut(const PooledConnection& candidate, long long now, int openCount) const override {
+    return openCount > minOpen_ && limits_.idledOut(candidate, now, openCount);
+  }
+  int floor() const override { return minOpen_; }
+
+ private:
+  TimeLimits limits_;
+  int minOpen_;
+};
+28:T5e9,#pragma once
+#include <deque>
+#include <utility>
+#include <vector>
+
+#include "api_storm2.h"
+
+// Storm 1: requests waiting for a connection, oldest first, each with the tick at which it gives up.
+class WaiterQueue {
+ public:
+  explicit WaiterQueue(int capacity) : capacity_(capacity) {}
+
+  bool empty() const { return queue_.empty(); }
+  int size() const { return static_cast<int>(queue_.size()); }
+
+  bool push(long long deadline, pool::Waiter onReady) {
+    if (size() >= capacity_) return false;
+    queue_.push_back({deadline, std::move(onReady)});
+    return true;
+  }
+
+  pool::Waiter popOldest() {
+    pool::Waiter oldest = std::move(queue_.front().onReady);
+    queue_.pop_front();
+    return oldest;
+  }
+
+  // Answers every request whose deadline has come with nullptr, oldest first. They all leave the queue before the
+  // first callback runs, so a callback that calls back into the pool sees a queue that is already consistent.
+  void answerOverdue(long long now) {
+    for (pool::Waiter& late : takeOverdue(now)) late(nullptr);
+  }
+
+ private:
+  std::vector<pool::Waiter> takeOverdue(long long now) {
+    std::vector<pool::Waiter> overdue;
+    for (auto it = queue_.begin(); it != queue_.end();) {
+      if (it->deadline > now) {
+        ++it;
+        continue;
+      }
+      overdue.push_back(std::move(it->onReady));
+      it = queue_.erase(it);
+    }
+    return overdue;
+  }
+
+  struct Request {
+    long long deadline;
+    pool::Waiter onReady;
+  };
+  int capacity_;
+  std::deque<Request> queue_;
+};
+c:["$","$L1a",null,{"bundle":{"id":"connection-pool","title":"Connection pool","level":"Senior","parMinutes":50,"patterns":["Object Pool","RAII","Strategy"],"requirements":[{"id":"R-lease","text":"acquire() returns a Lease that owns the connection while it is lent; destroying the lease gives it back. Nothing is opened before it is needed; at most maxSize connections are open, lent and idle together; a factory refusal returns nullptr and takes no slot. makePool() returns nullptr for a null clock or factory or a non-positive maxSize, idleTimeout or maxLifetime.","phase":"base","hidden":false},{"id":"R-order","text":"Idle connections are lent most recently given back first (a stack), so a quiet pool keeps a few connections busy and lets the rest idle out. A candidate that fails isAlive() is closed and the next one tried; with none left, a new connection is opened if there is room.","phase":"base","hidden":true},{"id":"R-stale","text":"A connection idle for idleTimeout ticks or more since it was last given back, or maxLifetime ticks old since it was opened, is closed instead of lent. A connection past maxLifetime when given back, or marked broken, is closed and frees its slot. maintain() closes every idle connection past either limit and never touches lent ones.","phase":"base","hidden":true},{"id":"R-owner","text":"Destroying the pool closes its idle connections. A lease may outlive its pool: destroying it then closes the connection without touching the destroyed pool.","phase":"base","hidden":true},{"id":"R-wait","text":"Storm 1: makeWaitingPool() adds acquireAsync(timeout, onReady): served at once when nobody waits and a connection can be lent, otherwise queued (up to maxWaiters). Queued requests are served first come, first served whenever a connection could be lent, including a fresh one when a broken one frees its slot; acquire() returns nullptr while anyone waits. A request still queued at enqueue + timeout is answered with nullptr at the next call into the pool, before any hand-off. A callback may drop its lease at once.","phase":"storm1","hidden":true},{"id":"R-floor","text":"Storm 2: makeWarmPool() keeps at least minOpen connections open (idle and lent together). The idle timeout stops at the floor, in acquire() and in maintain(), which closes the longest idle first; maxLifetime and isAlive() ignore it. maintain() opens connections up to the floor until the factory refuses, and queued requests get them first. Nothing is opened at construction.","phase":"storm2","hidden":true}],"brief":"$1b","editorial":"$1c","clarify":[{"id":"q-order","text":"When several connections are idle, which one do I lend? And what if it turns out to be dead?","answer":"The one given back most recently (a stack). That keeps a small hot set busy and lets the rest idle out. Check isAlive() before lending; a dead one is closed and you try the next, and with none left you open a new one if there is room.","reveals":["R-order"],"quality":"essential"},{"id":"q-stale","text":"Exactly when is a connection too idle or too old to lend, and what about one that comes back old or broken?","answer":"Idle means ticks since it was last given back, old means ticks since it was opened; idle >= idleTimeout or age >= maxLifetime closes it instead of lending it. A connection given back past its lifetime, or marked broken by the caller, is closed at once and frees its slot. maintain() closes every idle connection past either limit and never touches lent ones.","reveals":["R-stale"],"quality":"essential"},{"id":"q-owner","text":"What happens to lent connections if the pool is destroyed while they are out?","answer":"Destroying the pool closes the idle ones. A lease may outlive the pool (think of shutdown order in a big program): destroying it then just closes its connection, and it must not touch the destroyed pool.","reveals":["R-owner"],"quality":"essential"},{"id":"q-wait","text":"When every connection is lent, does the caller fail at once or wait?","answer":"Fail fast with nullptr for now. The team wants callers to be able to wait with a timeout next; details arrive with the change.","reveals":["R-wait"],"quality":"essential"},{"id":"q-warm","text":"After a quiet night the idle timeout closes everything, and the first requests in the morning pay for new connections. Is that acceptable?","answer":"Not for long: the team will want a floor of connections kept open. Details arrive with the change.","reveals":["R-floor"],"quality":"essential"},{"id":"q-limit","text":"Does maxSize count lent connections, and what if the database refuses a new one?","answer":"maxSize is idle and lent together. A refusal from the factory returns nullptr and must not use up a slot.","reveals":["R-lease"],"quality":"useful"},{"id":"q-thread","text":"Is the pool shared by many threads?","answer":"The tests are single-threaded. Say what you would lock and where a blocking acquire would wait (a mutex and a condition variable, with the factory call outside the lock), but do not build it.","reveals":[],"quality":"useful"},{"id":"q-leak","text":"Should the pool detect leases that are never given back?","answer":"Not required. A leak-detection threshold that logs the borrower's stack is a good follow-up.","reveals":[],"quality":"useful"},{"id":"q-txn","text":"Should the pool reset session state (open transactions, session variables) when a connection comes back?","answer":"Not here: the caller marks a connection broken if it is in a bad state. Mention it as a real concern.","reveals":[],"quality":"useful"},{"id":"q-sql","text":"Should the pool cache prepared statements?","answer":"No, that lives in the driver.","reveals":[],"quality":"noise"},{"id":"q-replica","text":"Should reads go to replicas and writes to the primary?","answer":"No; routing is a layer above. One pool talks to one endpoint.","reveals":[],"quality":"noise"},{"id":"q-metrics","text":"Do we export metrics?","answer":"stats() is enough for now.","reveals":[],"quality":"noise"}],"rubric":[{"id":"res-lease","text":"An RAII lease that owns the connection while it is lent, gives it back in its destructor, and holds the pool weakly so it can outlive it","phase":"base","owners":["LeaseImpl","PooledLease","ConnectionLease","LeaseHandle"]},{"id":"res-core","text":"One owner of the pool's state and rules (lend, give back, maintain), shared with leases only weakly","phase":"base","owners":["PoolCore","PoolState","PoolImpl","ConnectionPoolImpl"]},{"id":"res-conn","text":"Owns one connection with its opening time and last give-back time, so idleness and age are two separate measurements","phase":"base","owners":["PooledConnection","PooledEntry","Slot","IdleConnection"]},{"id":"res-idle","text":"Keeps idle connections in lending order (most recent on top) and lets maintenance walk them longest idle first","phase":"base","owners":["IdleStack","IdleSet","IdleList","IdleConnections"]},{"id":"res-retire","text":"A single rule for 'too old' and 'too idle' used by lending, giving back and maintenance alike (Strategy)","phase":"base","owners":["RetirePolicy","EvictionPolicy","RetirementRule","TimeLimits"]},{"id":"res-waiters","text":"Queues waiting requests in arrival order with deadlines, and hands overdue ones back so they are answered outside the queue's own update","phase":"storm1","owners":["WaiterQueue","WaitQueue","PendingRequests","WaitList"]},{"id":"res-floor","text":"Bends the idle rule at a floor of open connections while leaving lifetime alone, and tells maintenance how far to top up","phase":"storm2","owners":["TimeLimitsWithFloor","FloorPolicy","WarmPolicy","MinOpenPolicy"]}],"followups":[{"level":"SDE2","question":"Why pool connections at all? What does opening one cost?","answer":"A new database connection needs a TCP handshake, usually TLS, authentication and session setup in the server (with PostgreSQL, a new backend process): commonly several milliseconds on a local network and far more across regions, plus memory on the server for each connection. A pool pays that once and reuses the connection for thousands of queries. It also caps how many connections one instance can hold, which protects the database."},{"level":"SDE2","question":"A caller forgets to give a connection back. What happens, and how does your design prevent or detect it?","answer":"Each forgotten connection permanently shrinks the pool; after maxSize leaks every acquire fails. The RAII lease prevents the common case: leaving scope, an early return or an error path all destroy the lease and give it back. It cannot stop a lease stored somewhere forever; for that, record when and by whom each lease was taken and log the borrower when a lease is held longer than a leak threshold."},{"level":"Senior","question":"Make acquire() block with a timeout under many threads. What goes under the lock?","answer":"The idle stack, the open count and the wait queue: pop or push and update counts under one mutex. Never call the factory or isAlive() under the lock: they are network calls. Reserve a slot under the lock, open outside it, and release the reservation if the open fails. For fairness keep an explicit FIFO of waiters, each with its own condition variable or promise, and hand a returned connection directly to the head waiter instead of notifying everyone (which lets a newcomer barge in)."},{"level":"Senior","question":"How big should the pool be?","answer":"Smaller than most people guess. The database can only run about as many queries at once as it has cores and disks to serve them; beyond that, extra connections just queue inside the database and add contention. Start from the database's capacity divided across all instances, measure throughput and latency as you change it, and remember the total is instances × pool size. If the service needs more concurrency than that, it should queue in the pool (where you can time out and shed) rather than inside the database."},{"level":"Senior","question":"The database fails over to a new primary. What does your pool do, and what would you add?","answer":"Existing connections point at the old primary: some fail outright (callers mark them broken), some fail isAlive() on the next borrow and are replaced. maxLifetime guarantees that even connections that still look alive are recycled eventually. To recover faster, on a connection error of the 'server gone' kind, evict every idle connection (a pool-wide flush), and add jitter to lifetimes so the whole fleet does not reconnect at the same second."},{"level":"Senior","question":"A connection comes back with an open transaction or changed session settings. Whose problem is that?","answer":"The pool's, in practice, because the next borrower inherits it. Options: reset on return (rollback, reset session state; costs a round trip each time), track whether the caller changed anything and reset only then, or treat a dirty connection as broken and close it. Many drivers offer a reset call; the pool should call it on give-back and close the connection if it fails."},{"level":"Staff","question":"300 instances, each with a pool of 20, against a database that handles 500 connections well. What do you do?","answer":"6,000 potential connections against a budget of 500. Options: shrink each pool to 1 or 2 (often fine, since one connection serves many short queries per second); put a server-side pooler (PgBouncer, a proxy such as RDS Proxy) in front so thousands of client connections share a few hundred server ones, accepting its limits on session features; or scale reads to replicas. Also look at why the service needs so much concurrency: long transactions or calls to other services while holding a connection are the usual cause."},{"level":"Staff","question":"Under overload, should a waiting queue be FIFO or LIFO?","answer":"FIFO is fair when the system keeps up. Under sustained overload, FIFO serves the requests that have waited longest, which are the ones most likely to have already timed out upstream, so the system does useless work and every request is slow. LIFO (or adaptive LIFO: FIFO normally, LIFO when the queue is long) serves fresh requests fast and lets old ones time out, which keeps some requests within their deadline. Combine either with a bounded queue and deadlines that propagate from the caller."}],"apiHeader":"$1d","phaseApis":{"storm1":"$1e","storm2":"$1f"},"phases":["base","storm1","storm2"],"tests":{"base":[{"path":"pool_base.cpp","content":"$20"}],"storm1":[{"path":"pool_storm1.cpp","content":"$21"}],"storm2":[{"path":"pool_storm2.cpp","content":"$22"}]},"reference":[{"path":"idle_stack.h","content":"$23"},{"path":"lease_impl.h","content":"$24"},{"path":"pool.cpp","content":"$25"},{"path":"pool_core.h","content":"$26"},{"path":"pooled_connection.h","content":"#pragma once\n#include <memory>\n#include <utility>\n\n#include \"api_storm2.h\"\n\n// One connection the pool owns, with the two times every rule is measured from. Moving it moves ownership;\n// destroying it closes the connection.\nclass PooledConnection {\n public:\n  PooledConnection(std::unique_ptr<pool::Connection> connection, long long openedAt)\n      : connection_(std::move(connection)), openedAt_(openedAt), lastReturned_(openedAt) {}\n\n  pool::Connection& connection() { return *connection_; }\n  const pool::Connection& connection() const { return *connection_; }\n  long long age(long long now) const { return now - openedAt_; }\n  long long idleFor(long long now) const { return now - lastReturned_; }\n  void markReturned(long long now) { lastReturned_ = now; }\n\n private:\n  std::unique_ptr<pool::Connection> connection_;\n  long long openedAt_;\n  long long lastReturned_;\n};\n"},{"path":"retire_policy.h","content":"$27"},{"path":"waiter_queue.h","content":"$28"}],"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]

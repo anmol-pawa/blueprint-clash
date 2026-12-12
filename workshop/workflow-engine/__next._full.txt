@@ -1,0 +1,1333 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/2q9qzwzujh2my.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"workflow-engine","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"workshop","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","workshop","workflow-engine",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"Workflow engine: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/2q9qzwzujh2my.js"
+19:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+1a:I[65612,["$2","$18","$19"],"WorkshopClient"]
+1b:T46b,# Workflow engine
+
+Your team runs nightly data jobs as shell scripts that call each other, and when one step fails at 3 a.m. somebody has to work out by hand what already ran and what to rerun. You are writing the small engine at the heart of a replacement: a workflow is a set of named steps with "runs after" dependencies, and workers ask the engine what to run next and tell it how each attempt went.
+
+What you know so far:
+
+- Steps form a dependency graph; a step can start only once the steps it depends on have succeeded. Independent steps may run at the same time on different workers.
+- A step may fail and be retried a few times.
+- The engine does not run anything itself and must not read the system clock: workers pull attempts, and time arrives through a `Clock` the caller supplies.
+
+Your task: design and implement it behind `wf::makeEngine()` and the `wf::Engine` interface in `api.h`. The hidden tests call only that interface. Ask the interviewer questions first: "which definitions are invalid, which step goes first, and what happens to the rest of the run when a step gives up?" is where first drafts go wrong.
+1c:T1f70,# Editorial: Workflow engine
+
+## Requirements
+Functional: a workflow is a list of `StepSpec`s (name, `after`, `maxAttempts`, `retryDelay`). Workers pull attempts with `next()` and report them with `report(task, succeeded)`; several attempts may be out at once. A step starts only after all its distinct parents have succeeded. `stepStatus()` and `status()` describe the run. Hidden until asked: the validation order and its errors (including cycles that are not diamonds); the hand-out order (earliest due time, ties to definition order, with exact due times for roots, joins and retries); what a final failure does (skip the whole downstream, keep independent work going, stay Running until nothing can run); and the report rule (only the attempt currently out counts). Non-goals: running step code, persistence, threads, schedules, file formats (the follow-ups cover the first three).
+
+**Change Storm 1, attempt timeouts:** `makeTimedEngine` fails an attempt that has not reported by `started + attemptTimeout`, at exactly that tick, with the retry due from the deadline, and the queries must see it without any other call. Revealable by asking what happens when a worker crashes.
+
+**Change Storm 2, sagas:** `makeSaga` stops going forward after a final failure and, once nothing forward is out, undoes the succeeded undoable steps in reverse order of success, one at a time, retrying failed undos. Revealable by asking whether a failed run should clean up after itself.
+
+## Reference design
+- `WorkflowGraph` is the validated, immutable shape: steps by index in definition order (so "defined first" is just "smaller index"), deduplicated parents and children, and a parent count per step. It never changes during a run.
+- `DefinitionChecker` checks in the written order: each step, then the names in `after`, then the shape with Kahn's algorithm. Whatever Kahn's leaves over sits on a cycle or downstream of one; since every leftover step has a leftover parent, walking parents `size()` times lands on a step that is on a cycle, which is what `where` must name.
+- `RunCore` owns one run: a `StepRun` per step (status, attempt, due time, deadline, parents left), a `TimedSteps` queue of Ready steps keyed by (due time, index), another of Running attempts keyed by (deadline, index), the order in which steps succeeded, and a count of finished steps (so `status()` is O(1)). Every public call first `settle(now)`s: overdue attempts fail at their own deadline, in deadline order. Success decrements each child's parents-left and makes it Ready at zero; a failure either re-queues the step at `at + retryDelay` or fails it, skips its downstream with a breadth-first walk, and, for a saga, halts.
+- `AttemptTimeout` (Strategy) answers "when does an attempt handed out at t stop counting?": `NoTimeout` (base) or `FixedTimeout` (Storm 1).
+- `AfterFailure` is the one place the two failure policies differ: keep independent work going, or start nothing new.
+- `EngineImpl` and `SagaImpl` are thin facades: read the clock once per call, delegate. `UndoPlan` drives the saga's undo half.
+
+**Storm 1 in the reference:** one new class (`FixedTimeout`) and one factory. Timeouts were already possible because the run keeps Running attempts in a queue keyed by deadline and settles before every call; with `NoTimeout` that queue simply never comes due.
+
+**Storm 2 in the reference:** one new class (`UndoPlan`), one facade (`SagaImpl`) and the `StartNothingNew` branch of `AfterFailure`. The run already records the order of successes, so "reverse order of success" is reading that list backwards, filtered by the undoable set. The undo starts lazily, when the run's status is Failed, which by definition means nothing forward is still out.
+
+## Alternatives
+- **Recursive DFS with colours** instead of Kahn's: equally correct and gives a cycle path directly from the grey stack, but recursion depth equals the longest chain (a 100,000-step generated pipeline can overflow the stack). Kahn's is iterative and also yields an execution order.
+- **Recomputing readiness by scanning** every step on every `next()` (are all my parents done?) is simple and O(n·parents) per call: fine for 20 steps, slow for 10,000. The parents-left counter makes each success O(children).
+- **Pushing work** (the engine calls a `std::function` per step) is shorter for a single process, but couples the engine to the runtime of every step and makes parallelism the engine's problem. Pull keeps the engine a pure state machine.
+- **Timers per attempt** (a thread that fires the timeout) instead of clock-derived deadlines: needs threads or a scheduler, makes tests depend on real time, and races with reports. Settling lazily against an injected clock is deterministic.
+- **Saga as a separate workflow** (the author writes undo steps as another DAG) instead of an undo plan derived from the run: more flexible (undos with their own dependencies) and more work for authors; the reverse-success-order rule is what most saga libraries do by default.
+- **Choreography instead of orchestration:** each service reacts to the previous service's events and emits its own, with no central engine. No single point of failure and looser coupling, but the workflow exists only implicitly across services, which makes it hard to see, change and debug. Orchestration (this engine) is the usual choice once a flow has more than a few steps.
+
+## Trade-offs
+Keeping independent branches going after a failure maximises finished work and requires idempotent steps for the rerun; fail-fast (the saga) wastes less and is the only sane choice when finished work has to be undone. Ordering by due time then definition order is fair and predictable but has no priorities; adding priorities means a different queue key and a starvation story. Lazy settling makes every call O(log n) for each overdue attempt and keeps the engine deterministic, at the cost of `const` queries doing logically-const catch-up behind a pointer. Attempt numbers as fencing tokens protect the engine's state but not external systems: a timed-out attempt can still finish its side effect, so steps must be idempotent. Sagas trade isolation for availability: intermediate states are visible, and compensations are business operations (a refund), not rollbacks.
+
+## What breaks at 10x
+At 10x the steps per workflow, the validation and readiness bookkeeping stay linear, but the downstream walk on failure and the halt scan are O(n); still fine at 10,000 steps. At 10x the workers polling, `next()` contention and empty polls dominate: add a blocking or long-poll hand-out and per-queue task lists. At 10x the runs, one in-memory engine per run is fine but the process holding them is not: shard runs across nodes by run id, persist an event log per run and put retries and timeouts on a durable timer wheel. At 10x the step duration variance, fixed attempt timeouts either kill slow-but-healthy steps or detect crashes late; add heartbeats (a short heartbeat timeout plus a long total timeout). At 10x the saga width, undoing one step at a time is slow: undos of steps that did not depend on each other could run in parallel, walking the success order as a DAG in reverse.
+
+## Level signals
+- **SDE2:** builds the DAG with parent counts; detects cycles correctly (and knows why diamonds are not cycles); retries with a delay; skips the downstream of a failed step.
+- **Senior:** asks about validation order, hand-out order, what a failure does to independent branches and which reports count before coding; uses attempt numbers as fencing tokens; derives timeouts from an injected clock and settles them at their deadline everywhere; separates the immutable graph, the run state and the policies, so both storms are new classes; names idempotency as the steps' job.
+- **Staff:** discusses durability through an event log and replay, sharding runs and durable timers, multi-tenant fairness, orchestration vs choreography, sagas vs 2PC and the semantics of compensations (they can fail, they are not rollbacks, pivot steps go last).
+1d:Tf31,#pragma once
+// Public API for the Workflow engine problem. The hidden tests only use what is declared here.
+// You implement wf::makeEngine() (in any of your .cpp files); everything behind it is your design.
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace wf {
+
+// A source of time in whole ticks. It never goes backwards. The engine reads time only through this interface.
+class Clock {
+ public:
+  virtual ~Clock() = default;
+  virtual long long now() const = 0;
+};
+
+// One step of a workflow.
+//   name        unique and non-empty.
+//   after       steps that must succeed before this one may start (repeats count once).
+//   maxAttempts how many times the step may be tried in total (at least 1).
+//   retryDelay  ticks to wait after a failed attempt before the next one may start (0 or more).
+struct StepSpec {
+  std::string name;
+  std::vector<std::string> after;
+  int maxAttempts = 1;
+  long long retryDelay = 0;
+};
+
+// One attempt handed to a worker: run `step`, then report this Task back. `attempt` counts from 1.
+struct Task {
+  std::string step;
+  int attempt = 0;
+};
+
+enum class StepStatus {
+  Waiting,    // some step it depends on has not succeeded yet
+  Ready,      // may be handed out (now, or once its retry delay has passed)
+  Running,    // an attempt is out with a worker
+  Succeeded,
+  Failed,     // its last allowed attempt failed
+  Skipped,    // it can never run: a step it depends on, directly or not, failed
+};
+
+enum class RunStatus { Running, Succeeded, Failed };
+
+// Drives one run of a workflow (a directed acyclic graph of steps). Workers pull attempts with next() and report
+// them with report(); several attempts may be out at once.
+//
+// next(): among the Ready steps whose due time has come, hands out the one with the earliest due time, ties going to
+//   the step defined first. A step with no dependencies is due at tick 0; a step whose last dependency succeeds is due
+//   at that tick; a failed attempt with attempts left makes its step due again at failure tick + retryDelay.
+//   Returns nullopt when nothing is due.
+// report(): only the attempt currently out for that step counts. Unknown steps, other attempt numbers and steps that
+//   are not Running are ignored and return false. A success may make steps that depend on it Ready. A failure either
+//   schedules the next attempt or, if it was the last one, fails the step and skips everything downstream of it.
+//   Steps that do not depend on the failed step carry on.
+// status(): Succeeded when every step has succeeded; Failed when a step has failed and nothing is left that could
+//   still run; Running otherwise.
+class Engine {
+ public:
+  virtual ~Engine() = default;
+  virtual std::optional<Task> next() = 0;
+  virtual bool report(const Task& task, bool succeeded) = 0;
+  virtual StepStatus stepStatus(const std::string& step) const = 0;  // step must be a step of this workflow
+  virtual RunStatus status() const = 0;
+};
+
+enum class DefinitionError {
+  None,
+  NoClock,            // the clock is null
+  BadStep,            // empty name, maxAttempts < 1 or retryDelay < 0
+  DuplicateStep,      // a name defined twice
+  UnknownDependency,  // `after` names a step that does not exist
+  Cycle,              // the steps depend on each other in a loop (a step depending on itself included)
+};
+
+// engine is null exactly when error != None. Checks run in this order: the clock; then the steps in definition order
+// (BadStep or DuplicateStep for the first offender); then unknown dependencies, in definition order; then cycles.
+// `where` names the offending step (for Cycle: a step on the cycle); it is empty for NoClock.
+struct Built {
+  std::unique_ptr<Engine> engine;
+  DefinitionError error = DefinitionError::None;
+  std::string where;
+};
+
+Built makeEngine(std::shared_ptr<Clock> clock, std::vector<StepSpec> steps);
+
+}  // namespace wf
+1e:T6b5,#pragma once
+// Change Storm 2: the workflow is a saga. Everything from api.h and api_storm1.h still holds.
+#include "api_storm1.h"
+
+namespace wf {
+
+// A run that undoes its finished work when it fails.
+//
+// Forward steps behave as in makeEngine() until a step fails for good. From that moment next() hands out nothing:
+// steps that have not started are Skipped (including steps waiting for a retry). Attempts already out may still be
+// reported: a success counts (the step will need undoing), a failure fails the step with no retry.
+// Once no forward attempt is out (status() is Failed), the undo steps start: nextUndo() hands out, one at a time, an
+// undo for each Succeeded step listed in `undoable`, the most recently succeeded first. The next undo is handed out
+// only after the current one is reported as succeeded. A failed undo is tried again (no limit) once the step's
+// retryDelay has passed; Task::attempt counts the undo's own attempts from 1. reportUndo() follows report()'s rules.
+// undone() is true once the run has failed and every undo has succeeded (at once if there is nothing to undo).
+// A run that succeeds is never undone.
+class Saga : public Engine {
+ public:
+  virtual std::optional<Task> nextUndo() = 0;
+  virtual bool reportUndo(const Task& task, bool succeeded) = 0;
+  virtual bool undone() const = 0;
+};
+
+struct BuiltSaga {
+  std::unique_ptr<Saga> saga;
+  DefinitionError error = DefinitionError::None;
+  std::string where;
+};
+
+// Same checks as makeEngine(), then: a name in `undoable` that is not a step gives BadStep with `where` = that name.
+BuiltSaga makeSaga(std::shared_ptr<Clock> clock, std::vector<StepSpec> steps, std::vector<std::string> undoable);
+
+}  // namespace wf
+1f:T29e7,#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "api.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public wf::Clock {
+ public:
+  long long now() const override { return now_; }
+  void set(long long tick) { now_ = tick; }
+
+ private:
+  long long now_ = 100;
+};
+
+using wf::StepStatus;
+
+// Stands in for an engine the design refused to build, so such a design fails assertions instead of crashing.
+class RefusedEngine : public wf::Engine {
+ public:
+  std::optional<wf::Task> next() override { return std::nullopt; }
+  bool report(const wf::Task& /*task*/, bool /*succeeded*/) override { return false; }
+  wf::StepStatus stepStatus(const std::string& /*step*/) const override { return wf::StepStatus::Waiting; }
+  wf::RunStatus status() const override { return wf::RunStatus::Running; }
+};
+
+std::unique_ptr<wf::Engine> orRefused(std::unique_ptr<wf::Engine> engine) {
+  if (engine) return engine;
+  return std::make_unique<RefusedEngine>();
+}
+
+struct Fixture {
+  explicit Fixture(std::vector<wf::StepSpec> steps) : run(orRefused(wf::makeEngine(clock, std::move(steps)).engine)) {}
+  std::shared_ptr<FakeClock> clock = std::make_shared<FakeClock>();
+  std::unique_ptr<wf::Engine> run;
+
+  wf::Engine& engine() { return *run; }
+  // The name of the next step handed out, or "" when nothing is due.
+  std::string take() {
+    const auto task = run->next();
+    return task ? task->step : "";
+  }
+  wf::Task task() {
+    const auto task = run->next();
+    return task ? *task : wf::Task{};
+  }
+  StepStatus status(const std::string& step) const { return run->stepStatus(step); }
+  void succeed(const std::string& step, int attempt = 1) { run->report({step, attempt}, true); }
+  void fail(const std::string& step, int attempt = 1) { run->report({step, attempt}, false); }
+};
+
+wf::Built build(std::vector<wf::StepSpec> steps) { return wf::makeEngine(std::make_shared<FakeClock>(), std::move(steps)); }
+}  // namespace
+
+TEST(Definition, RejectsBadSteps) {
+  auto none = wf::makeEngine(nullptr, {{"a", {}, 1, 0}});
+  EXPECT_TRUE(none.engine == nullptr);
+  EXPECT_TRUE(none.error == wf::DefinitionError::NoClock);
+  auto empty = build({{"a", {}, 1, 0}, {"", {}, 1, 0}});
+  EXPECT_TRUE(empty.engine == nullptr);
+  EXPECT_TRUE(empty.error == wf::DefinitionError::BadStep);
+  EXPECT_EQ(empty.where, std::string(""));
+  auto attempts = build({{"a", {}, 1, 0}, {"b", {}, 0, 0}});
+  EXPECT_TRUE(attempts.error == wf::DefinitionError::BadStep);
+  EXPECT_EQ(attempts.where, std::string("b"));
+  auto delay = build({{"c", {}, 2, -1}});
+  EXPECT_TRUE(delay.error == wf::DefinitionError::BadStep);
+  EXPECT_EQ(delay.where, std::string("c"));
+}
+
+TEST(Definition, RejectsADuplicateStep) {
+  auto built = build({{"load", {}, 1, 0}, {"clean", {"load"}, 1, 0}, {"load", {}, 1, 0}});
+  EXPECT_TRUE(built.engine == nullptr);
+  EXPECT_TRUE(built.error == wf::DefinitionError::DuplicateStep);
+  EXPECT_EQ(built.where, std::string("load"));
+}
+
+TEST(Definition, ChecksTheStepsBeforeTheirDependencies) {
+  auto built = build({{"a", {"nowhere"}, 1, 0}, {"b", {}, 1, 0}, {"b", {}, 1, 0}});
+  EXPECT_TRUE(built.error == wf::DefinitionError::DuplicateStep);
+  EXPECT_EQ(built.where, std::string("b"));
+}
+
+TEST(Definition, RejectsAnUnknownDependency) {
+  auto built = build({{"a", {}, 1, 0}, {"b", {"a"}, 1, 0}, {"c", {"a", "missing"}, 1, 0}});
+  EXPECT_TRUE(built.engine == nullptr);
+  EXPECT_TRUE(built.error == wf::DefinitionError::UnknownDependency);
+  EXPECT_EQ(built.where, std::string("c"));
+}
+
+TEST(Definition, RejectsACycle) {
+  // "report" hangs off the loop and is defined first; the loop is extract -> clean -> merge -> extract.
+  auto built = build({{"report", {"merge"}, 1, 0},
+                      {"start", {}, 1, 0},
+                      {"extract", {"start", "merge"}, 1, 0},
+                      {"clean", {"extract"}, 1, 0},
+                      {"merge", {"clean"}, 1, 0}});
+  EXPECT_TRUE(built.engine == nullptr);
+  EXPECT_TRUE(built.error == wf::DefinitionError::Cycle);
+  const bool onLoop = built.where == "extract" || built.where == "clean" || built.where == "merge";
+  EXPECT_TRUE(onLoop);
+  auto self = build({{"a", {}, 1, 0}, {"b", {"a", "b"}, 1, 0}});
+  EXPECT_TRUE(self.error == wf::DefinitionError::Cycle);
+  EXPECT_EQ(self.where, std::string("b"));
+}
+
+TEST(Definition, AcceptsDiamondsAndSharedAncestors) {
+  // Two diamonds stacked: a -> {b, c} -> d -> {e, f} -> g, plus g also after a directly.
+  auto built = build({{"a", {}, 1, 0},
+                      {"b", {"a"}, 1, 0},
+                      {"c", {"a"}, 1, 0},
+                      {"d", {"b", "c"}, 1, 0},
+                      {"e", {"d"}, 1, 0},
+                      {"f", {"d", "a"}, 1, 0},
+                      {"g", {"e", "f", "a"}, 1, 0}});
+  EXPECT_TRUE(built.error == wf::DefinitionError::None);
+  ASSERT_TRUE(built.engine != nullptr);
+  EXPECT_TRUE(built.engine->status() == wf::RunStatus::Running);
+  auto empty = build({});
+  ASSERT_TRUE(empty.engine != nullptr);
+  EXPECT_TRUE(empty.engine->status() == wf::RunStatus::Succeeded);
+}
+
+TEST(Definition, ARepeatedDependencyCountsOnce) {
+  Fixture f({{"a", {}, 1, 0}, {"b", {"a", "a"}, 1, 0}});
+  EXPECT_EQ(f.take(), std::string("a"));
+  f.succeed("a");
+  EXPECT_TRUE(f.status("b") == StepStatus::Ready);
+  EXPECT_EQ(f.take(), std::string("b"));
+}
+
+TEST(Order, RootsGoFirstInDefinitionOrder) {
+  Fixture f({{"zeta", {}, 1, 0}, {"alpha", {}, 1, 0}, {"mid", {"zeta"}, 1, 0}, {"beta", {}, 1, 0}});
+  EXPECT_TRUE(f.status("mid") == StepStatus::Waiting);
+  EXPECT_TRUE(f.status("alpha") == StepStatus::Ready);
+  EXPECT_EQ(f.take(), std::string("zeta"));
+  EXPECT_EQ(f.take(), std::string("alpha"));
+  EXPECT_EQ(f.take(), std::string("beta"));
+  EXPECT_EQ(f.take(), std::string(""));
+  EXPECT_TRUE(f.status("zeta") == StepStatus::Running);
+}
+
+TEST(Order, AJoinWaitsForEveryParent) {
+  Fixture f({{"a", {}, 1, 0}, {"b", {"a"}, 1, 0}, {"c", {"a"}, 1, 0}, {"d", {"b", "c"}, 1, 0}});
+  f.take();
+  f.succeed("a");
+  EXPECT_EQ(f.take(), std::string("b"));
+  EXPECT_EQ(f.take(), std::string("c"));
+  f.succeed("b");
+  EXPECT_TRUE(f.status("d") == StepStatus::Waiting);
+  EXPECT_EQ(f.take(), std::string(""));
+  f.succeed("c");
+  EXPECT_EQ(f.take(), std::string("d"));
+}
+
+TEST(Order, TheEarliestDueStepGoesFirst) {
+  // p is defined first but its retry is due at 110; q became ready at 105.
+  Fixture f({{"p", {}, 2, 10}, {"q", {"s"}, 1, 0}, {"s", {}, 1, 0}});
+  EXPECT_EQ(f.take(), std::string("p"));
+  EXPECT_EQ(f.take(), std::string("s"));
+  f.fail("p");
+  f.clock->set(105);
+  f.succeed("s");
+  f.clock->set(120);
+  EXPECT_EQ(f.take(), std::string("q"));
+  EXPECT_EQ(f.take(), std::string("p"));
+}
+
+TEST(Retry, WaitsForTheDelay) {
+  Fixture f({{"p", {}, 3, 10}});
+  const wf::Task first = f.task();
+  EXPECT_EQ(first.attempt, 1);
+  EXPECT_TRUE(f.engine().report(first, false));
+  EXPECT_TRUE(f.status("p") == StepStatus::Ready);
+  f.clock->set(109);
+  EXPECT_EQ(f.take(), std::string(""));
+  f.clock->set(110);
+  const wf::Task second = f.task();
+  EXPECT_EQ(second.step, std::string("p"));
+  EXPECT_EQ(second.attempt, 2);
+}
+
+TEST(Retry, StopsAfterMaxAttempts) {
+  Fixture f({{"p", {}, 2, 0}, {"after", {"p"}, 1, 0}});
+  f.take();
+  f.fail("p", 1);
+  EXPECT_TRUE(f.status("p") == StepStatus::Ready);
+  EXPECT_EQ(f.task().attempt, 2);
+  f.fail("p", 2);
+  EXPECT_TRUE(f.status("p") == StepStatus::Failed);
+  EXPECT_EQ(f.take(), std::string(""));
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Failed);
+}
+
+TEST(Retry, ASuccessfulRetryCarriesOn) {
+  Fixture f({{"p", {}, 3, 0}, {"q", {"p"}, 1, 0}});
+  f.take();
+  f.fail("p", 1);
+  EXPECT_EQ(f.task().attempt, 2);
+  f.succeed("p", 2);
+  EXPECT_TRUE(f.status("p") == StepStatus::Succeeded);
+  EXPECT_EQ(f.take(), std::string("q"));
+}
+
+TEST(Failure, SkipsEverythingDownstream) {
+  Fixture f({{"a", {}, 1, 0}, {"b", {"a"}, 1, 0}, {"c", {"b"}, 1, 0}, {"d", {"c", "x"}, 1, 0}, {"x", {}, 1, 0}});
+  EXPECT_EQ(f.take(), std::string("a"));
+  EXPECT_EQ(f.take(), std::string("x"));
+  f.fail("a");
+  EXPECT_TRUE(f.status("a") == StepStatus::Failed);
+  EXPECT_TRUE(f.status("b") == StepStatus::Skipped);
+  EXPECT_TRUE(f.status("c") == StepStatus::Skipped);
+  EXPECT_TRUE(f.status("d") == StepStatus::Skipped);
+  f.succeed("x");
+  EXPECT_TRUE(f.status("d") == StepStatus::Skipped);
+  EXPECT_EQ(f.take(), std::string(""));
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Failed);
+}
+
+TEST(Failure, IndependentBranchesKeepRunning) {
+  Fixture f({{"a", {}, 1, 0}, {"d", {}, 1, 0}, {"e", {"d"}, 1, 0}, {"later", {}, 2, 50}});
+  EXPECT_EQ(f.take(), std::string("a"));
+  EXPECT_EQ(f.take(), std::string("d"));
+  f.fail("a");
+  EXPECT_TRUE(f.status("d") == StepStatus::Running);
+  EXPECT_TRUE(f.status("e") == StepStatus::Waiting);
+  EXPECT_TRUE(f.status("later") == StepStatus::Ready);
+  f.succeed("d");
+  EXPECT_EQ(f.take(), std::string("later"));  // due since tick 0
+  EXPECT_EQ(f.take(), std::string("e"));      // due since d succeeded at 100
+}
+
+TEST(Status, RunningUntilNothingCanRun) {
+  Fixture f({{"a", {}, 1, 0}, {"b", {}, 1, 0}, {"c", {"b"}, 1, 0}});
+  f.take();
+  f.take();
+  f.fail("a");
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Running);
+  f.succeed("b");
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Running);
+  f.take();
+  f.succeed("c");
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Failed);
+}
+
+TEST(Status, SucceedsWhenEveryStepSucceeds) {
+  Fixture f({{"a", {}, 1, 0}, {"b", {"a"}, 2, 0}});
+  f.take();
+  f.succeed("a");
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Running);
+  f.take();
+  f.fail("b", 1);
+  f.take();
+  f.succeed("b", 2);
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Succeeded);
+}
+
+TEST(Reports, AStaleAttemptIsIgnored) {
+  Fixture f({{"p", {}, 3, 0}});
+  const wf::Task first = f.task();
+  EXPECT_TRUE(f.engine().report(first, false));
+  const wf::Task second = f.task();
+  EXPECT_FALSE(f.engine().report(first, true));
+  EXPECT_TRUE(f.status("p") == StepStatus::Running);
+  EXPECT_FALSE(f.engine().report({"p", 3}, true));
+  EXPECT_TRUE(f.engine().report(second, true));
+  EXPECT_TRUE(f.status("p") == StepStatus::Succeeded);
+}
+
+TEST(Reports, RepeatedAndUnknownReportsAreIgnored) {
+  Fixture f({{"a", {}, 2, 0}, {"b", {"a"}, 1, 0}});
+  EXPECT_FALSE(f.engine().report({"b", 1}, true));
+  EXPECT_FALSE(f.engine().report({"a", 1}, true));  // not handed out yet
+  EXPECT_FALSE(f.engine().report({"ghost", 1}, true));
+  const wf::Task a = f.task();
+  EXPECT_TRUE(f.engine().report(a, true));
+  EXPECT_FALSE(f.engine().report(a, false));
+  EXPECT_TRUE(f.status("a") == StepStatus::Succeeded);
+  EXPECT_TRUE(f.status("b") == StepStatus::Ready);
+  EXPECT_FALSE(f.engine().report(a, true));
+  EXPECT_EQ(f.take(), std::string("b"));
+  EXPECT_EQ(f.take(), std::string(""));
+}
+20:T13d5,#include <memory>
+#include <string>
+#include <vector>
+
+#include "api_storm1.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public wf::Clock {
+ public:
+  long long now() const override { return now_; }
+  void set(long long tick) { now_ = tick; }
+
+ private:
+  long long now_ = 100;
+};
+
+using wf::StepStatus;
+
+// Stands in for an engine the design refused to build, so such a design fails assertions instead of crashing.
+class RefusedEngine : public wf::Engine {
+ public:
+  std::optional<wf::Task> next() override { return std::nullopt; }
+  bool report(const wf::Task& /*task*/, bool /*succeeded*/) override { return false; }
+  wf::StepStatus stepStatus(const std::string& /*step*/) const override { return wf::StepStatus::Waiting; }
+  wf::RunStatus status() const override { return wf::RunStatus::Running; }
+};
+
+std::unique_ptr<wf::Engine> orRefused(std::unique_ptr<wf::Engine> engine) {
+  if (engine) return engine;
+  return std::make_unique<RefusedEngine>();
+}
+
+// Attempts time out after 10 ticks.
+struct Timed {
+  explicit Timed(std::vector<wf::StepSpec> steps) : run(orRefused(wf::makeTimedEngine(clock, std::move(steps), 10).engine)) {}
+  std::shared_ptr<FakeClock> clock = std::make_shared<FakeClock>();
+  std::unique_ptr<wf::Engine> run;
+
+  wf::Engine& engine() { return *run; }
+  wf::Task task() {
+    const auto task = run->next();
+    return task ? *task : wf::Task{};
+  }
+  StepStatus status(const std::string& step) const { return run->stepStatus(step); }
+};
+}  // namespace
+
+TEST(Timeout, TheFactoryRejectsANonPositiveTimeout) {
+  auto clock = std::make_shared<FakeClock>();
+  auto zero = wf::makeTimedEngine(clock, {{"a", {}, 1, 0}}, 0);
+  EXPECT_TRUE(zero.engine == nullptr);
+  EXPECT_TRUE(zero.error == wf::DefinitionError::BadStep);
+  EXPECT_EQ(zero.where, std::string(""));
+  auto cycle = wf::makeTimedEngine(clock, {{"a", {"a"}, 1, 0}}, 5);
+  EXPECT_TRUE(cycle.error == wf::DefinitionError::Cycle);
+  EXPECT_TRUE(wf::makeTimedEngine(nullptr, {{"a", {}, 1, 0}}, 5).error == wf::DefinitionError::NoClock);
+  EXPECT_TRUE(wf::makeTimedEngine(clock, {{"a", {}, 1, 0}}, 5).engine != nullptr);
+}
+
+TEST(Timeout, AnAttemptTimesOutAtExactlyItsDeadline) {
+  Timed f({{"p", {}, 2, 5}});
+  EXPECT_EQ(f.task().attempt, 1);
+  f.clock->set(109);
+  EXPECT_TRUE(f.status("p") == StepStatus::Running);
+  f.clock->set(110);
+  EXPECT_TRUE(f.status("p") == StepStatus::Ready);
+}
+
+TEST(Timeout, AReportAtTheDeadlineIsTooLate) {
+  Timed f({{"p", {}, 2, 0}, {"q", {"p"}, 1, 0}});
+  const wf::Task first = f.task();
+  f.clock->set(110);
+  EXPECT_FALSE(f.engine().report(first, true));
+  EXPECT_TRUE(f.status("q") == StepStatus::Waiting);
+  const wf::Task second = f.task();
+  EXPECT_EQ(second.attempt, 2);
+  f.clock->set(119);
+  EXPECT_TRUE(f.engine().report(second, true));
+  EXPECT_TRUE(f.status("q") == StepStatus::Ready);
+}
+
+TEST(Timeout, TheRetryIsDueFromTheDeadline) {
+  // Timed out at 110 with a delay of 5: due at 115, even though nobody looked until 120.
+  Timed f({{"p", {}, 2, 5}});
+  f.task();
+  f.clock->set(120);
+  const auto retry = f.engine().next();
+  ASSERT_TRUE(retry.has_value());
+  EXPECT_EQ(retry->attempt, 2);
+  // The retry's own deadline counts from when it was handed out (120), not from when it was due.
+  f.clock->set(129);
+  EXPECT_TRUE(f.status("p") == StepStatus::Running);
+  f.clock->set(130);
+  EXPECT_TRUE(f.status("p") == StepStatus::Failed);
+}
+
+TEST(Timeout, TheQueriesSeeTheDeadlineWithoutAnyCall) {
+  Timed f({{"a", {}, 1, 0}, {"b", {"a"}, 1, 0}, {"c", {}, 1, 0}});
+  f.task();
+  f.task();
+  f.clock->set(150);
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Failed);
+  EXPECT_TRUE(f.status("a") == StepStatus::Failed);
+  EXPECT_TRUE(f.status("b") == StepStatus::Skipped);
+  EXPECT_TRUE(f.status("c") == StepStatus::Failed);
+}
+
+TEST(Timeout, ReportedAttemptsNeverTimeOut) {
+  Timed f({{"a", {}, 1, 0}, {"b", {"a"}, 1, 0}});
+  const wf::Task a = f.task();
+  f.clock->set(105);
+  EXPECT_TRUE(f.engine().report(a, true));
+  const wf::Task b = f.task();
+  EXPECT_EQ(b.step, std::string("b"));
+  f.clock->set(114);
+  EXPECT_TRUE(f.engine().report(b, true));
+  f.clock->set(1000);
+  EXPECT_TRUE(f.status("a") == StepStatus::Succeeded);
+  EXPECT_TRUE(f.engine().status() == wf::RunStatus::Succeeded);
+}
+
+TEST(Timeout, OverdueRetriesKeepTheirDueOrder) {
+  // Both attempts time out while nobody looks: q at 110 (due 112), p at 111 (due 111). p goes first.
+  Timed f({{"q", {}, 2, 2}, {"p", {}, 2, 0}});
+  EXPECT_EQ(f.task().step, std::string("q"));
+  f.clock->set(101);
+  EXPECT_EQ(f.task().step, std::string("p"));
+  f.clock->set(200);
+  EXPECT_EQ(f.task().step, std::string("p"));
+  EXPECT_EQ(f.task().step, std::string("q"));
+}
+
+TEST(Timeout, ThePlainEngineNeverTimesOut) {
+  auto clock = std::make_shared<FakeClock>();
+  auto built = wf::makeEngine(clock, {{"a", {}, 2, 0}});
+  ASSERT_TRUE(built.engine != nullptr);
+  const auto task = built.engine->next();
+  ASSERT_TRUE(task.has_value());
+  clock->set(1000000000);
+  EXPECT_TRUE(built.engine->stepStatus("a") == StepStatus::Running);
+  EXPECT_TRUE(built.engine->report(*task, true));
+}
+21:T1ced,#include <memory>
+#include <string>
+#include <vector>
+
+#include "api_storm2.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public wf::Clock {
+ public:
+  long long now() const override { return now_; }
+  void set(long long tick) { now_ = tick; }
+
+ private:
+  long long now_ = 100;
+};
+
+using wf::StepStatus;
+
+// Stands in for a saga the design refused to build, so such a design fails assertions instead of crashing.
+class RefusedSaga : public wf::Saga {
+ public:
+  std::optional<wf::Task> next() override { return std::nullopt; }
+  bool report(const wf::Task& /*task*/, bool /*succeeded*/) override { return false; }
+  wf::StepStatus stepStatus(const std::string& /*step*/) const override { return wf::StepStatus::Waiting; }
+  wf::RunStatus status() const override { return wf::RunStatus::Running; }
+  std::optional<wf::Task> nextUndo() override { return std::nullopt; }
+  bool reportUndo(const wf::Task& /*task*/, bool /*succeeded*/) override { return false; }
+  bool undone() const override { return false; }
+};
+
+struct SagaFixture {
+  SagaFixture(std::vector<wf::StepSpec> steps, std::vector<std::string> undoable)
+      : run(wf::makeSaga(clock, std::move(steps), std::move(undoable)).saga) {
+    if (!run) run = std::make_unique<RefusedSaga>();
+  }
+  std::shared_ptr<FakeClock> clock = std::make_shared<FakeClock>();
+  std::unique_ptr<wf::Saga> run;
+
+  wf::Saga& saga() { return *run; }
+  std::string take() {
+    const auto task = run->next();
+    return task ? task->step : "";
+  }
+  std::string takeUndo() {
+    const auto task = run->nextUndo();
+    return task ? task->step : "";
+  }
+  void succeed(const std::string& step, int attempt = 1) { run->report({step, attempt}, true); }
+  void fail(const std::string& step, int attempt = 1) { run->report({step, attempt}, false); }
+  void undo(const std::string& step, int attempt = 1) { run->reportUndo({step, attempt}, true); }
+  StepStatus status(const std::string& step) const { return run->stepStatus(step); }
+};
+
+// reserve hotel, reserve flight and charge card run in parallel; email waits for all three.
+std::vector<wf::StepSpec> trip() {
+  return {{"hotel", {}, 1, 0}, {"flight", {}, 1, 0}, {"charge", {}, 1, 0}, {"email", {"hotel", "flight", "charge"}, 1, 0}};
+}
+}  // namespace
+
+TEST(Saga, TheFactoryChecksTheUndoList) {
+  auto clock = std::make_shared<FakeClock>();
+  auto bad = wf::makeSaga(clock, trip(), {"hotel", "taxi"});
+  EXPECT_TRUE(bad.saga == nullptr);
+  EXPECT_TRUE(bad.error == wf::DefinitionError::BadStep);
+  EXPECT_EQ(bad.where, std::string("taxi"));
+  auto dup = wf::makeSaga(clock, {{"a", {}, 1, 0}, {"a", {}, 1, 0}}, {});
+  EXPECT_TRUE(dup.error == wf::DefinitionError::DuplicateStep);
+  EXPECT_TRUE(wf::makeSaga(nullptr, trip(), {}).error == wf::DefinitionError::NoClock);
+}
+
+TEST(Saga, ASucceededRunIsNeverUndone) {
+  SagaFixture f(trip(), {"hotel", "flight", "charge"});
+  f.take();
+  f.take();
+  f.take();
+  f.succeed("hotel");
+  f.succeed("flight");
+  f.succeed("charge");
+  EXPECT_EQ(f.take(), std::string("email"));
+  f.succeed("email");
+  EXPECT_TRUE(f.saga().status() == wf::RunStatus::Succeeded);
+  EXPECT_EQ(f.takeUndo(), std::string(""));
+  EXPECT_FALSE(f.saga().undone());
+}
+
+TEST(Saga, NothingNewStartsAfterAFailure) {
+  SagaFixture f({{"a", {}, 1, 0}, {"r", {}, 3, 50}, {"later", {}, 1, 0}}, {"a"});
+  EXPECT_EQ(f.take(), std::string("a"));
+  EXPECT_EQ(f.take(), std::string("r"));
+  f.fail("r", 1);  // r now waits for its retry at 150
+  f.fail("a");
+  EXPECT_TRUE(f.status("r") == StepStatus::Skipped);
+  EXPECT_TRUE(f.status("later") == StepStatus::Skipped);
+  f.clock->set(200);
+  EXPECT_EQ(f.take(), std::string(""));
+  EXPECT_TRUE(f.saga().status() == wf::RunStatus::Failed);
+}
+
+TEST(Saga, UndoWaitsForAttemptsStillOut) {
+  SagaFixture f(trip(), {"hotel", "flight", "charge"});
+  f.take();
+  f.take();
+  f.take();
+  f.succeed("hotel");
+  f.fail("flight");
+  EXPECT_TRUE(f.saga().status() == wf::RunStatus::Running);
+  EXPECT_EQ(f.takeUndo(), std::string(""));
+  EXPECT_FALSE(f.saga().undone());
+  f.succeed("charge");  // a late success still counts: the card was charged and must be refunded
+  EXPECT_TRUE(f.status("charge") == StepStatus::Succeeded);
+  EXPECT_TRUE(f.saga().status() == wf::RunStatus::Failed);
+  EXPECT_EQ(f.takeUndo(), std::string("charge"));
+}
+
+TEST(Saga, UndoesInReverseOrderOfSuccess) {
+  SagaFixture f({{"s1", {}, 1, 0}, {"s2", {}, 1, 0}, {"s3", {}, 1, 0}, {"last", {"s1", "s2", "s3"}, 1, 0}},
+                {"s1", "s2", "s3"});
+  f.take();
+  f.take();
+  f.take();
+  f.succeed("s3");
+  f.succeed("s1");
+  f.succeed("s2");
+  EXPECT_EQ(f.take(), std::string("last"));
+  f.fail("last");
+  EXPECT_EQ(f.takeUndo(), std::string("s2"));
+  f.undo("s2");
+  EXPECT_EQ(f.takeUndo(), std::string("s1"));
+  f.undo("s1");
+  EXPECT_EQ(f.takeUndo(), std::string("s3"));
+  EXPECT_FALSE(f.saga().undone());
+  f.undo("s3");
+  EXPECT_EQ(f.takeUndo(), std::string(""));
+  EXPECT_TRUE(f.saga().undone());
+}
+
+TEST(Saga, OnlyUndoableStepsThatSucceededAreUndone) {
+  // email cannot be unsent; flight failed so there is nothing to cancel.
+  SagaFixture f({{"hotel", {}, 1, 0}, {"email", {"hotel"}, 1, 0}, {"flight", {"email"}, 1, 0}}, {"hotel", "flight"});
+  f.take();
+  f.succeed("hotel");
+  f.take();
+  f.succeed("email");
+  f.take();
+  f.fail("flight");
+  EXPECT_EQ(f.takeUndo(), std::string("hotel"));
+  f.undo("hotel");
+  EXPECT_EQ(f.takeUndo(), std::string(""));
+  EXPECT_TRUE(f.saga().undone());
+}
+
+TEST(Saga, OneUndoAtATimeRetriedAfterTheDelay) {
+  SagaFixture f({{"a", {}, 1, 20}, {"b", {}, 1, 0}, {"c", {"a", "b"}, 1, 0}}, {"a", "b"});
+  f.take();
+  f.take();
+  f.succeed("b");
+  f.succeed("a");
+  f.take();
+  f.fail("c");
+  const auto first = f.saga().nextUndo();
+  ASSERT_TRUE(first.has_value());
+  EXPECT_EQ(first->step, std::string("a"));
+  EXPECT_EQ(first->attempt, 1);
+  EXPECT_EQ(f.takeUndo(), std::string(""));  // one at a time
+  EXPECT_TRUE(f.saga().reportUndo(*first, false));
+  f.clock->set(119);
+  EXPECT_EQ(f.takeUndo(), std::string(""));
+  f.clock->set(120);
+  const auto second = f.saga().nextUndo();
+  ASSERT_TRUE(second.has_value());
+  EXPECT_EQ(second->step, std::string("a"));
+  EXPECT_EQ(second->attempt, 2);
+  EXPECT_FALSE(f.saga().reportUndo(*first, true));  // stale
+  EXPECT_TRUE(f.saga().reportUndo(*second, true));
+  const auto next = f.saga().nextUndo();
+  ASSERT_TRUE(next.has_value());
+  EXPECT_EQ(next->step, std::string("b"));
+  EXPECT_EQ(next->attempt, 1);
+}
+
+TEST(Saga, AFailureStillOutFailsWithoutRetry) {
+  SagaFixture f({{"a", {}, 1, 0}, {"b", {}, 3, 0}}, {"b"});
+  f.take();
+  f.take();
+  f.fail("a");
+  f.fail("b");
+  EXPECT_TRUE(f.status("b") == StepStatus::Failed);
+  EXPECT_EQ(f.take(), std::string(""));
+  EXPECT_TRUE(f.saga().status() == wf::RunStatus::Failed);
+  EXPECT_TRUE(f.saga().undone());  // nothing succeeded, so there is nothing to undo
+}
+
+TEST(Saga, UndoReportsFollowTheReportRules) {
+  SagaFixture f({{"a", {}, 1, 0}, {"b", {"a"}, 1, 0}}, {"a"});
+  f.take();
+  f.succeed("a");
+  EXPECT_FALSE(f.saga().reportUndo({"a", 1}, true));  // nothing is being undone yet
+  f.take();
+  f.fail("b");
+  EXPECT_FALSE(f.saga().reportUndo({"a", 1}, true));  // not handed out yet
+  const auto undo = f.saga().nextUndo();
+  ASSERT_TRUE(undo.has_value());
+  EXPECT_FALSE(f.saga().reportUndo({"b", 1}, true));
+  EXPECT_TRUE(f.saga().reportUndo(*undo, true));
+  EXPECT_FALSE(f.saga().reportUndo(*undo, true));
+  EXPECT_TRUE(f.saga().undone());
+}
+22:Tb7a,#pragma once
+#include <cstddef>
+#include <deque>
+#include <string>
+#include <unordered_set>
+#include <vector>
+
+#include "workflow_graph.h"
+
+namespace wf {
+
+// Validates a definition in the written order: each step on its own, then the names it depends on, then the shape.
+class DefinitionChecker {
+ public:
+  static DefinitionCheck check(const std::vector<StepSpec>& steps) {
+    DefinitionCheck result = checkSteps(steps);
+    if (result.error == DefinitionError::None) result = checkDependencies(steps);
+    if (result.error == DefinitionError::None) result = checkAcyclic(WorkflowGraph(steps));
+    return result;
+  }
+
+ private:
+  static DefinitionCheck checkSteps(const std::vector<StepSpec>& steps) {
+    std::unordered_set<std::string> names;
+    for (const auto& step : steps) {
+      if (step.name.empty() || step.maxAttempts < 1 || step.retryDelay < 0) return {DefinitionError::BadStep, step.name};
+      if (!names.insert(step.name).second) return {DefinitionError::DuplicateStep, step.name};
+    }
+    return {};
+  }
+
+  static DefinitionCheck checkDependencies(const std::vector<StepSpec>& steps) {
+    std::unordered_set<std::string> names;
+    for (const auto& step : steps) names.insert(step.name);
+    for (const auto& step : steps) {
+      for (const auto& parent : step.after) {
+        if (names.count(parent) == 0) return {DefinitionError::UnknownDependency, step.name};
+      }
+    }
+    return {};
+  }
+
+  // Kahn's algorithm: peel off steps whose parents are all peeled. Whatever is left sits on a cycle or downstream
+  // of one, and every leftover step has a leftover parent, so walking parents size() times lands on a cycle.
+  static DefinitionCheck checkAcyclic(const WorkflowGraph& graph) {
+    std::vector<std::size_t> left(graph.size());
+    std::deque<std::size_t> free;
+    for (std::size_t i = 0; i < graph.size(); ++i) {
+      left[i] = graph.parentCount(i);
+      if (left[i] == 0) free.push_back(i);
+    }
+    while (!free.empty()) {
+      const std::size_t step = free.front();
+      free.pop_front();
+      for (std::size_t child : graph.children(step)) {
+        if (--left[child] == 0) free.push_back(child);
+      }
+    }
+    for (std::size_t i = 0; i < graph.size(); ++i) {
+      if (left[i] > 0) return {DefinitionError::Cycle, graph.spec(onCycleFrom(graph, left, i)).name};
+    }
+    return {};
+  }
+
+  static std::size_t onCycleFrom(const WorkflowGraph& graph, const std::vector<std::size_t>& left, std::size_t step) {
+    for (std::size_t hop = 0; hop < graph.size(); ++hop) step = leftoverParent(graph, left, step);
+    return step;
+  }
+
+  static std::size_t leftoverParent(const WorkflowGraph& graph, const std::vector<std::size_t>& left, std::size_t step) {
+    for (const auto& name : graph.spec(step).after) {
+      const std::size_t parent = graph.find(name);
+      if (left[parent] > 0) return parent;
+    }
+    return step;  // unreachable for a leftover step
+  }
+};
+
+}  // namespace wf
+23:T9e4,#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "definition_check.h"
+#include "engines.h"
+
+namespace {
+
+// Checks the clock and the definition; on success builds the run.
+std::unique_ptr<wf::RunCore> buildRun(const std::shared_ptr<wf::Clock>& clock, std::vector<wf::StepSpec> steps,
+                                      std::unique_ptr<wf::AttemptTimeout> timeout, wf::AfterFailure afterFailure,
+                                      wf::DefinitionCheck& check) {
+  if (clock == nullptr) {
+    check = {wf::DefinitionError::NoClock, ""};
+    return nullptr;
+  }
+  check = wf::DefinitionChecker::check(steps);
+  if (check.error != wf::DefinitionError::None) return nullptr;
+  return std::make_unique<wf::RunCore>(wf::WorkflowGraph(std::move(steps)), std::move(timeout), afterFailure);
+}
+
+wf::Built plainEngine(std::shared_ptr<wf::Clock> clock, std::vector<wf::StepSpec> steps,
+                      std::unique_ptr<wf::AttemptTimeout> timeout) {
+  wf::DefinitionCheck check;
+  auto run = buildRun(clock, std::move(steps), std::move(timeout), wf::AfterFailure::KeepIndependentWork, check);
+  if (run == nullptr) return {nullptr, check.error, check.where};
+  return {std::make_unique<wf::EngineImpl>(std::move(clock), std::move(run)), wf::DefinitionError::None, ""};
+}
+
+}  // namespace
+
+wf::Built wf::makeEngine(std::shared_ptr<Clock> clock, std::vector<StepSpec> steps) {
+  return plainEngine(std::move(clock), std::move(steps), std::make_unique<NoTimeout>());
+}
+
+wf::Built wf::makeTimedEngine(std::shared_ptr<Clock> clock, std::vector<StepSpec> steps, long long attemptTimeout) {
+  if (clock != nullptr && attemptTimeout <= 0) return {nullptr, DefinitionError::BadStep, ""};
+  return plainEngine(std::move(clock), std::move(steps), std::make_unique<FixedTimeout>(attemptTimeout));
+}
+
+wf::BuiltSaga wf::makeSaga(std::shared_ptr<Clock> clock, std::vector<StepSpec> steps, std::vector<std::string> undoable) {
+  DefinitionCheck check;
+  auto run = buildRun(clock, std::move(steps), std::make_unique<NoTimeout>(), AfterFailure::StartNothingNew, check);
+  if (run == nullptr) return {nullptr, check.error, check.where};
+  std::vector<bool> marks(run->graph().size(), false);
+  for (const auto& name : undoable) {
+    const std::size_t step = run->graph().find(name);
+    if (step == run->graph().size()) return {nullptr, DefinitionError::BadStep, name};
+    marks[step] = true;
+  }
+  return {std::make_unique<SagaImpl>(std::move(clock), std::move(run), std::move(marks)), DefinitionError::None, ""};
+}
+24:Tcd0,#pragma once
+#include <cstddef>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "api_storm2.h"
+#include "run_core.h"
+#include "undo_plan.h"
+
+namespace wf {
+
+// The plain engine: reads the clock once per call and hands it to the run.
+// The const queries settle overdue attempts first. That is a logically const catch-up (it applies only what the
+// clock already decided), so the run lives behind a pointer the queries may update.
+class EngineImpl final : public Engine {
+ public:
+  EngineImpl(std::shared_ptr<Clock> clock, std::unique_ptr<RunCore> run) : clock_(std::move(clock)), run_(std::move(run)) {}
+
+  std::optional<Task> next() override { return run_->next(clock_->now()); }
+  bool report(const Task& task, bool succeeded) override { return run_->report(task, succeeded, clock_->now()); }
+  StepStatus stepStatus(const std::string& step) const override {
+    return run_->stepStatus(run_->graph().find(step), clock_->now());
+  }
+  RunStatus status() const override { return run_->status(clock_->now()); }
+
+ private:
+  std::shared_ptr<Clock> clock_;
+  std::unique_ptr<RunCore> run_;
+};
+
+// A saga: the forward run stops starting work after a final failure, then the undo plan walks back what succeeded.
+class SagaImpl final : public Saga {
+ public:
+  SagaImpl(std::shared_ptr<Clock> clock, std::unique_ptr<RunCore> run, std::vector<bool> undoable)
+      : clock_(std::move(clock)), run_(std::move(run)), undoable_(std::move(undoable)), plan_(std::make_unique<UndoPlan>()) {}
+
+  std::optional<Task> next() override { return run_->next(clock_->now()); }
+  bool report(const Task& task, bool succeeded) override { return run_->report(task, succeeded, clock_->now()); }
+  StepStatus stepStatus(const std::string& step) const override {
+    return run_->stepStatus(run_->graph().find(step), clock_->now());
+  }
+  RunStatus status() const override { return run_->status(clock_->now()); }
+
+  std::optional<Task> nextUndo() override {
+    const long long now = clock_->now();
+    beginUndoIfFailed(now);
+    const auto step = plan_->due(now);
+    if (!step) return std::nullopt;
+    const int attempt = plan_->handOut();
+    return Task{run_->graph().spec(*step).name, attempt};
+  }
+
+  bool reportUndo(const Task& task, bool succeeded) override {
+    const long long now = clock_->now();
+    beginUndoIfFailed(now);
+    const std::size_t step = run_->graph().find(task.step);
+    if (!plan_->isCurrent(step, task.attempt)) return false;
+    if (succeeded) plan_->succeeded();
+    else plan_->failed(now + run_->graph().spec(step).retryDelay);
+    return true;
+  }
+
+  bool undone() const override {
+    beginUndoIfFailed(clock_->now());
+    return plan_->done();
+  }
+
+ private:
+  // The undo starts once the forward run has failed and nothing forward is still out.
+  void beginUndoIfFailed(long long now) const {
+    if (plan_->begun() || run_->status(now) != RunStatus::Failed) return;
+    std::vector<std::size_t> stack;
+    for (std::size_t step : run_->successOrder()) {
+      if (undoable_[step]) stack.push_back(step);
+    }
+    plan_->begin(std::move(stack));
+  }
+
+  std::shared_ptr<Clock> clock_;
+  std::unique_ptr<RunCore> run_;
+  std::vector<bool> undoable_;
+  std::unique_ptr<UndoPlan> plan_;
+};
+
+}  // namespace wf
+25:T1233,#pragma once
+#include <cstddef>
+#include <memory>
+#include <optional>
+#include <utility>
+#include <vector>
+
+#include "attempt_timeout.h"
+#include "step_queues.h"
+#include "workflow_graph.h"
+
+namespace wf {
+
+// What a final failure does to work that does not depend on the failed step.
+enum class AfterFailure { KeepIndependentWork, StartNothingNew };
+
+struct StepRun {
+  StepStatus status = StepStatus::Waiting;
+  int attempt = 0;             // attempts handed out so far
+  long long dueAt = 0;         // while Ready
+  long long deadline = 0;      // while Running
+  std::size_t parentsLeft = 0; // parents that have not succeeded yet
+};
+
+// The forward run: step states, the ready queue and the running attempts. Every public call first settles the
+// attempts whose deadline has passed, so the state is always what the clock says it is.
+class RunCore {
+ public:
+  RunCore(WorkflowGraph graph, std::unique_ptr<AttemptTimeout> timeout, AfterFailure afterFailure)
+      : graph_(std::move(graph)), timeout_(std::move(timeout)), afterFailure_(afterFailure), steps_(graph_.size()) {
+    for (std::size_t i = 0; i < steps_.size(); ++i) {
+      steps_[i].parentsLeft = graph_.parentCount(i);
+      if (steps_[i].parentsLeft == 0) makeReady(i, 0);
+    }
+  }
+
+  const WorkflowGraph& graph() const { return graph_; }
+  const std::vector<std::size_t>& successOrder() const { return successOrder_; }
+
+  std::optional<Task> next(long long now) {
+    settle(now);
+    const auto due = ready_.popDue(now);
+    if (!due) return std::nullopt;
+    StepRun& run = steps_[due->second];
+    run.status = StepStatus::Running;
+    run.attempt += 1;
+    run.deadline = timeout_->deadline(now);
+    running_.add(run.deadline, due->second);
+    return Task{graph_.spec(due->second).name, run.attempt};
+  }
+
+  bool report(const Task& task, bool succeeded, long long now) {
+    settle(now);
+    const std::size_t step = graph_.find(task.step);
+    if (step == graph_.size() || steps_[step].status != StepStatus::Running || steps_[step].attempt != task.attempt) {
+      return false;
+    }
+    running_.remove(steps_[step].deadline, step);
+    if (succeeded) succeed(step, now);
+    else fail(step, now);
+    return true;
+  }
+
+  StepStatus stepStatus(std::size_t step, long long now) {
+    settle(now);
+    return steps_[step].status;
+  }
+
+  RunStatus status(long long now) {
+    settle(now);
+    if (finished_ < steps_.size()) return RunStatus::Running;
+    return anyFailed_ ? RunStatus::Failed : RunStatus::Succeeded;
+  }
+
+ private:
+  void settle(long long now) {
+    while (const auto overdue = running_.popDue(now)) fail(overdue->second, overdue->first);
+  }
+
+  void makeReady(std::size_t step, long long dueAt) {
+    steps_[step].status = StepStatus::Ready;
+    steps_[step].dueAt = dueAt;
+    ready_.add(dueAt, step);
+  }
+
+  void finish(std::size_t step, StepStatus status) {
+    if (steps_[step].status == StepStatus::Ready) ready_.remove(steps_[step].dueAt, step);
+    steps_[step].status = status;
+    ++finished_;
+  }
+
+  void succeed(std::size_t step, long long now) {
+    finish(step, StepStatus::Succeeded);
+    successOrder_.push_back(step);
+    for (std::size_t child : graph_.children(step)) {
+      if (--steps_[child].parentsLeft == 0 && steps_[child].status == StepStatus::Waiting) makeReady(child, now);
+    }
+  }
+
+  // An attempt failed at tick `at` (its report, or its deadline).
+  void fail(std::size_t step, long long at) {
+    const StepRun& run = steps_[step];
+    if (!halted_ && run.attempt < graph_.spec(step).maxAttempts) {
+      makeReady(step, at + graph_.spec(step).retryDelay);
+      return;
+    }
+    finish(step, StepStatus::Failed);
+    anyFailed_ = true;
+    // Everything downstream is still Waiting (it needed this step) or already Skipped through another path.
+    for (std::size_t later : graph_.downstreamOf(step)) {
+      if (steps_[later].status == StepStatus::Waiting) finish(later, StepStatus::Skipped);
+    }
+    if (afterFailure_ == AfterFailure::StartNothingNew) halt();
+  }
+
+  // Skips every step that has not started; attempts already out are left to report.
+  void halt() {
+    halted_ = true;
+    for (std::size_t i = 0; i < steps_.size(); ++i) {
+      const StepStatus status = steps_[i].status;
+      if (status == StepStatus::Waiting || status == StepStatus::Ready) finish(i, StepStatus::Skipped);
+    }
+  }
+
+  WorkflowGraph graph_;
+  std::unique_ptr<AttemptTimeout> timeout_;
+  AfterFailure afterFailure_;
+  std::vector<StepRun> steps_;
+  TimedSteps ready_;
+  TimedSteps running_;
+  std::vector<std::size_t> successOrder_;
+  std::size_t finished_ = 0;
+  bool anyFailed_ = false;
+  bool halted_ = false;
+};
+
+}  // namespace wf
+26:T501,#pragma once
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "api.h"
+
+namespace wf {
+
+// The undo half of a saga: the steps to undo, most recently succeeded first, one undo out at a time.
+class UndoPlan {
+ public:
+  // `stack` holds the steps to undo with the first to undo at the back.
+  void begin(std::vector<std::size_t> stack) {
+    stack_ = std::move(stack);
+    begun_ = true;
+  }
+  bool begun() const { return begun_; }
+  bool done() const { return begun_ && stack_.empty(); }
+
+  // The step whose undo may be handed out at `now`, or nullopt.
+  std::optional<std::size_t> due(long long now) const {
+    if (stack_.empty() || out_ || dueAt_ > now) return std::nullopt;
+    return stack_.back();
+  }
+  int handOut() {
+    out_ = true;
+    return ++attempt_;
+  }
+
+  bool isCurrent(std::size_t step, int attempt) const { return out_ && !stack_.empty() && stack_.back() == step && attempt_ == attempt; }
+
+  void succeeded() {
+    stack_.pop_back();
+    out_ = false;
+    attempt_ = 0;
+    dueAt_ = 0;
+  }
+  void failed(long long retryAt) {
+    out_ = false;
+    dueAt_ = retryAt;
+  }
+
+ private:
+  std::vector<std::size_t> stack_;
+  bool begun_ = false;
+  bool out_ = false;
+  int attempt_ = 0;
+  long long dueAt_ = 0;
+};
+
+}  // namespace wf
+27:Ta85,#pragma once
+#include <cstddef>
+#include <deque>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+#include "api.h"
+
+namespace wf {
+
+struct DefinitionCheck {
+  DefinitionError error = DefinitionError::None;
+  std::string where;
+};
+
+// The validated, immutable shape of a workflow: steps by index in definition order, with deduplicated edges.
+// Built only from a definition that check() accepted.
+class WorkflowGraph {
+ public:
+  explicit WorkflowGraph(std::vector<StepSpec> steps) : steps_(std::move(steps)) {
+    for (std::size_t i = 0; i < steps_.size(); ++i) index_.emplace(steps_[i].name, i);
+    children_.resize(steps_.size());
+    parentCount_.assign(steps_.size(), 0);
+    for (std::size_t child = 0; child < steps_.size(); ++child) {
+      for (std::size_t parent : parentsOf(child)) {
+        children_[parent].push_back(child);
+        ++parentCount_[child];
+      }
+    }
+  }
+
+  std::size_t size() const { return steps_.size(); }
+  const StepSpec& spec(std::size_t step) const { return steps_[step]; }
+  const std::vector<std::size_t>& children(std::size_t step) const { return children_[step]; }
+  std::size_t parentCount(std::size_t step) const { return parentCount_[step]; }
+
+  // Every step that depends on `step`, directly or not, each once, nearest first.
+  std::vector<std::size_t> downstreamOf(std::size_t step) const {
+    std::vector<std::size_t> found;
+    std::vector<bool> seen(steps_.size(), false);
+    std::deque<std::size_t> todo(children_[step].begin(), children_[step].end());
+    while (!todo.empty()) {
+      const std::size_t next = todo.front();
+      todo.pop_front();
+      if (seen[next]) continue;
+      seen[next] = true;
+      found.push_back(next);
+      todo.insert(todo.end(), children_[next].begin(), children_[next].end());
+    }
+    return found;
+  }
+
+  // The index of a step, or size() when there is no such step.
+  std::size_t find(const std::string& name) const {
+    const auto it = index_.find(name);
+    return it == index_.end() ? steps_.size() : it->second;
+  }
+
+ private:
+  // Distinct parents of a step, in the order they are first listed.
+  std::vector<std::size_t> parentsOf(std::size_t child) const {
+    std::vector<std::size_t> parents;
+    std::unordered_set<std::size_t> seen;
+    for (const auto& name : steps_[child].after) {
+      const std::size_t parent = find(name);
+      if (seen.insert(parent).second) parents.push_back(parent);
+    }
+    return parents;
+  }
+
+  std::vector<StepSpec> steps_;
+  std::unordered_map<std::string, std::size_t> index_;
+  std::vector<std::vector<std::size_t>> children_;
+  std::vector<std::size_t> parentCount_;
+};
+
+}  // namespace wf
+c:["$","$L1a",null,{"bundle":{"id":"workflow-engine","title":"Workflow engine","level":"Senior","parMinutes":60,"patterns":["Strategy","Facade"],"requirements":[{"id":"R-run","text":"Workers pull attempts with next() and report them with report(task, succeeded); several attempts may be out at once. A step starts only after every step in its `after` list has succeeded (repeats count once). A failed attempt with attempts left makes the step Ready again; the last allowed failure fails the step. status() is Succeeded when every step succeeded.","phase":"base","hidden":false},{"id":"R-definition","text":"makeEngine() checks, in order: the clock (NoClock); each step in definition order (BadStep for an empty name, maxAttempts < 1 or retryDelay < 0; DuplicateStep); unknown names in `after` (UnknownDependency, where = the step that lists it); cycles, a self-dependency included (Cycle, where = a step on the cycle). Diamonds and shared ancestors are not cycles. An empty workflow is valid and has succeeded.","phase":"base","hidden":true},{"id":"R-order","text":"next() hands out the due Ready step with the earliest due time, ties to the step defined first. Roots are due at tick 0, a step whose last dependency succeeds is due at that tick, a retry is due at failure tick + retryDelay. Nothing due: nullopt.","phase":"base","hidden":true},{"id":"R-failure","text":"When a step fails for good, everything downstream of it, directly or not, is Skipped. Steps that do not depend on it carry on. status() stays Running while anything could still run and becomes Failed only when every step is Succeeded, Failed or Skipped and one failed.","phase":"base","hidden":true},{"id":"R-reports","text":"Only the attempt currently out for a step counts. Reports for unknown steps, other attempt numbers, or steps that are not Running are ignored and return false; nothing changes.","phase":"base","hidden":true},{"id":"R-timeout","text":"Storm 1: makeTimedEngine(clock, steps, attemptTimeout) fails an unreported attempt at exactly started + attemptTimeout (a report at that tick is too late). The retry is due at that deadline + retryDelay, however late anybody looks, and stepStatus()/status() see the timeout without any other call. Non-positive timeout: BadStep with empty where. makeEngine() never times out.","phase":"storm1","hidden":true},{"id":"R-saga","text":"Storm 2: makeSaga(clock, steps, undoable). After the first final failure next() hands out nothing and unstarted steps (retry-waiting ones too) are Skipped; attempts still out may report, a success counts and a failure is final. Once nothing forward is out, nextUndo() hands out, one at a time, an undo for each Succeeded undoable step, most recently succeeded first; a failed undo is retried after the step's retryDelay with no limit. undone() once every undo succeeded. A succeeded run is never undone. Unknown undoable name: BadStep with where = that name.","phase":"storm2","hidden":true}],"brief":"$1b","editorial":"$1c","clarify":[{"id":"q-invalid","text":"Which workflow definitions should the engine refuse, and how does it say why?","answer":"makeEngine() returns no engine and an error, checked in this order: a null clock (NoClock); each step in definition order, BadStep for an empty name, maxAttempts < 1 or retryDelay < 0, and DuplicateStep; then names in `after` that are not steps (UnknownDependency, naming the step that lists it); then cycles, a step depending on itself included (Cycle, naming a step on the cycle). Diamonds are fine. An empty workflow is valid and has already succeeded.","reveals":["R-definition"],"quality":"essential"},{"id":"q-order","text":"When several steps could start, which one does next() hand out first?","answer":"The one with the earliest due time, ties to the step defined first. Steps with no dependencies are due at tick 0, a step whose last dependency succeeds is due at that tick, and a retry is due at failure tick + retryDelay. nullopt when nothing is due.","reveals":["R-order"],"quality":"essential"},{"id":"q-failure","text":"When a step uses up its attempts, what happens to the rest of the run, and when is the run itself finished?","answer":"Everything downstream of it, directly or not, is Skipped. Steps that do not depend on it carry on: we want as much done as possible before the rerun. The run is Failed only when nothing can still run; until then it is Running.","reveals":["R-failure"],"quality":"essential"},{"id":"q-reports","text":"Workers can be slow or report twice. Which reports count?","answer":"Only the report of the attempt currently out for that step. An old attempt number, an unknown step or a step that is not Running is ignored, returns false and changes nothing.","reveals":["R-reports"],"quality":"essential"},{"id":"q-crash","text":"What if a worker crashes and never reports?","answer":"Today the step would wait forever. The team wants attempt timeouts next; details arrive with the change.","reveals":["R-timeout"],"quality":"essential"},{"id":"q-undo","text":"Some steps have side effects in other systems (bookings, charges). Should a failed run clean up after itself?","answer":"Yes, that is coming: some workflows are sagas that undo their finished steps when the run fails. Details arrive with the change.","reveals":["R-saga"],"quality":"essential"},{"id":"q-dup","text":"If a step lists the same dependency twice, is that an error?","answer":"No: repeats count once.","reveals":["R-definition"],"quality":"useful"},{"id":"q-run","text":"Does the engine call the step code itself?","answer":"No. Workers pull attempts with next(), do the work wherever they like and report back. The engine only keeps the state and decides what may run.","reveals":["R-run"],"quality":"useful"},{"id":"q-persist","text":"Must the run state survive a restart of the engine?","answer":"Not in this exercise; it lives in memory. Say what you would persist (the definition, each step's status and attempt, the success order) and how you would replay it, but do not build it.","reveals":[],"quality":"useful"},{"id":"q-thread","text":"Is the engine called from many threads?","answer":"The tests are single-threaded. Say what you would lock; one mutex around the run is fine since no call does I/O.","reveals":[],"quality":"useful"},{"id":"q-ui","text":"Do we need a web UI that draws the graph?","answer":"No. stepStatus() is what a UI would read.","reveals":[],"quality":"noise"},{"id":"q-yaml","text":"Should workflows be defined in YAML?","answer":"No. The engine takes the steps as data; parsing a file format is someone else's job.","reveals":[],"quality":"noise"},{"id":"q-cron","text":"Should the engine start runs on a schedule, like every night at 2 a.m.?","answer":"No. Starting runs is the scheduler's job (a separate problem); this engine drives one run.","reveals":[],"quality":"noise"}],"rubric":[{"id":"res-graph","text":"Holds the validated, immutable shape of the workflow: steps by index in definition order, deduplicated parents and children","phase":"base","owners":["WorkflowGraph","Dag","StepGraph","Graph"]},{"id":"res-validate","text":"Validates a definition in the written order and finds cycles without mistaking diamonds for them (Kahn's algorithm or a three-colour DFS)","phase":"base","owners":["DefinitionChecker","DefinitionValidator","GraphValidator","Validator"]},{"id":"res-run","text":"Owns the mutable state of one run: each step's status, attempt and outstanding parents; makes children Ready, schedules retries, skips downstream on a final failure, answers the run status","phase":"base","owners":["RunCore","Run","WorkflowRun","RunState"]},{"id":"res-queue","text":"Orders Ready steps by due time, then definition order, and hands out only the ones that are due","phase":"base","owners":["TimedSteps","ReadyQueue","DueQueue","Schedule"]},{"id":"res-facade","text":"Implements the public interface: reads the clock once per call and delegates; no rules of its own","phase":"base","owners":["EngineImpl","Engine","WorkflowEngine"]},{"id":"res-timeout","text":"Decides when an attempt stops counting (never, or a fixed number of ticks after it was handed out), and the run settles overdue attempts at their own deadline before every call","phase":"storm1","owners":["AttemptTimeout","FixedTimeout","TimeoutPolicy","Deadline"]},{"id":"res-undo","text":"Plans and drives the undo half of a saga: the undoable steps in reverse order of success, one at a time, retried after the step's delay","phase":"storm2","owners":["UndoPlan","Compensator","CompensationPlan","SagaImpl"]}],"followups":[{"level":"SDE2","question":"How do you detect a cycle, and why does a plain 'visited' set get diamonds wrong?","answer":"Kahn's algorithm: count each step's distinct parents, repeatedly take steps whose count is zero and decrement their children; anything never taken is on a cycle or downstream of one. Or DFS with three colours: white (unseen), grey (on the current path), black (finished); meeting a grey step is a cycle, meeting a black one is just a shared descendant. A single visited set cannot tell 'on my path' from 'already finished', so a diamond's join looks like a loop. Both are O(V + E). Kahn's also gives a valid execution order for free and needs no recursion, which matters for very deep graphs."},{"level":"SDE2","question":"Why does the engine hand out attempts (pull) instead of calling the step code (push)?","answer":"Pulling decouples the engine from where work runs: workers can be threads, processes or machines, scale independently and fail without taking the engine down. The engine stays a deterministic state machine that is easy to test with a fake clock. Push is simpler in one process but couples the engine's thread pool to every step's runtime and makes the engine responsible for isolating step crashes."},{"level":"Senior","question":"Workers deliver reports at least once and may be slow. What exactly makes the engine safe, and what must the steps themselves do?","answer":"The engine accepts only the report of the attempt currently out (the attempt number is a fencing token), so stale and duplicate reports change nothing. That protects the engine's state, not the outside world: a slow first attempt may still have charged a card before its retry runs. So step code must be idempotent (an idempotency key derived from run id, step and maybe attempt) or check-then-act against the external system. Timeouts (Storm 1) make this worse, since a timed-out attempt may still be running; that is why its late report is refused and why the step must tolerate running twice."},{"level":"Senior","question":"The engine process restarts mid-run. How would you make runs durable?","answer":"Persist an append-only event log per run (step handed out with attempt, reported, timed out, skipped) and rebuild state by replaying it; the in-memory engine is then a fold over events, which is exactly what this design's RunCore is if each mutation is driven by an event. Snapshot periodically to bound replay. Attempts out at the crash are unknown: let their timeouts fire, or ask workers to re-register. Systems like Temporal go further and replay the workflow code itself against the history, which needs deterministic workflow code."},{"level":"Senior","question":"Make the engine thread-safe for many workers. What has to be atomic?","answer":"next() must pick a step and mark it Running atomically (two workers must not get the same attempt), and report() must check the attempt and apply the transition atomically. One mutex around the run is fine: no call does I/O, and each call is O(log n) plus the downstream walk. Read the clock before taking the lock. For thousands of workers polling, put a condition variable or a long-poll queue in front so idle workers block instead of spinning on next()."},{"level":"Senior","question":"Fail-fast, keep going, or compensate: how do you choose what a failure does to the rest of a workflow?","answer":"It depends on the side effects. Batch data pipelines usually keep independent branches going (as the base engine does) so the rerun has less to do, and make steps idempotent so the rerun is safe. Business transactions across services (book hotel, flight, charge) use sagas: stop going forward and run compensations in reverse order, because a half-done booking is worse than none. Some steps can be neither retried nor undone (an email); put them last, after the pivot step, so nothing after them can fail and require undoing them."},{"level":"Staff","question":"Design this as a multi-tenant service running a million workflow runs a day with tens of steps each. What changes?","answer":"At about 20 steps a run that is 20 million step attempts a day, about 230 a second on average (each a hand-out and a report), and peaks at the top of the hour can be far higher, so shard runs by run id across engine nodes, each owning its runs' state in memory with a durable event log (a partitioned log or a database table per shard). Workers pull from per-queue task lists so one tenant's backlog does not starve another (fair queueing, per-tenant concurrency limits). Timers (retries, timeouts) go into a durable timer wheel per shard rather than polling. Keep the definition versioned and pinned per run so a deploy does not change a run mid-flight. The hard parts are exactly-once effects (impossible; build idempotent steps), hot tenants, and recovering a shard's in-flight attempts after a failover without double-running them."},{"level":"Staff","question":"Sagas versus two-phase commit: when would you pick each, and what can go wrong with compensations?","answer":"2PC gives atomicity across participants that support prepare/commit, but holds locks while waiting for the coordinator and blocks if it dies, and most external services (payment providers, airlines) do not offer prepare. Sagas need only local transactions plus compensations, so they work across any APIs, at the cost of isolation: other users can see the intermediate state (a seat held, then released). Compensations are semantic, not rollbacks: a refund is not an un-charge (fees, statements), a cancellation may cost money, and a compensation can fail too, so it must be retried until it succeeds and be idempotent, with a human escalation path if it keeps failing. Order matters (undo in reverse) and the saga's own state must be durable, or a crash mid-compensation leaves the system half-undone."}],"apiHeader":"$1d","phaseApis":{"storm1":"#pragma once\n// Change Storm 1: workers crash. Everything from api.h still holds.\n#include \"api.h\"\n\nnamespace wf {\n\n// Like makeEngine(), but an attempt that has not been reported within attemptTimeout ticks of being handed out\n// counts as failed at exactly started + attemptTimeout (a report at that tick is already too late and is ignored).\n// It then behaves like any failure at that tick: the next attempt is due at started + attemptTimeout + retryDelay,\n// or the step fails and its downstream is skipped. This happens with time alone: stepStatus() and status() see it\n// even if nobody called next() or report() since. makeEngine() is unchanged (attempts never time out).\n// attemptTimeout must be positive; otherwise error is BadStep with an empty `where`.\nBuilt makeTimedEngine(std::shared_ptr<Clock> clock, std::vector<StepSpec> steps, long long attemptTimeout);\n\n}  // namespace wf\n","storm2":"$1e"},"phases":["base","storm1","storm2"],"tests":{"base":[{"path":"wf_base.cpp","content":"$1f"}],"storm1":[{"path":"wf_storm1.cpp","content":"$20"}],"storm2":[{"path":"wf_storm2.cpp","content":"$21"}]},"reference":[{"path":"attempt_timeout.h","content":"#pragma once\n#include <limits>\n\nnamespace wf {\n\n// Strategy: when does an attempt handed out at `started` stop counting?\nclass AttemptTimeout {\n public:\n  static constexpr long long kNever = std::numeric_limits<long long>::max();\n  virtual ~AttemptTimeout() = default;\n  virtual long long deadline(long long started) const = 0;\n};\n\nclass NoTimeout final : public AttemptTimeout {\n public:\n  long long deadline(long long /*started*/) const override { return kNever; }\n};\n\nclass FixedTimeout final : public AttemptTimeout {\n public:\n  explicit FixedTimeout(long long ticks) : ticks_(ticks) {}\n  long long deadline(long long started) const override {\n    return started > kNever - ticks_ ? kNever : started + ticks_;\n  }\n\n private:\n  long long ticks_;\n};\n\n}  // namespace wf\n"},{"path":"definition_check.h","content":"$22"},{"path":"engine.cpp","content":"$23"},{"path":"engines.h","content":"$24"},{"path":"run_core.h","content":"$25"},{"path":"step_queues.h","content":"#pragma once\n#include <cstddef>\n#include <optional>\n#include <set>\n#include <utility>\n\nnamespace wf {\n\n// Steps ordered by a time, ties by definition order. Used twice: Ready steps by due time, Running attempts by deadline.\nclass TimedSteps {\n public:\n  void add(long long at, std::size_t step) { entries_.emplace(at, step); }\n  void remove(long long at, std::size_t step) { entries_.erase({at, step}); }\n  bool empty() const { return entries_.empty(); }\n\n  // Removes and returns the earliest step whose time is at most `now`.\n  std::optional<std::pair<long long, std::size_t>> popDue(long long now) {\n    if (entries_.empty() || entries_.begin()->first > now) return std::nullopt;\n    const auto first = *entries_.begin();\n    entries_.erase(entries_.begin());\n    return first;\n  }\n\n private:\n  std::set<std::pair<long long, std::size_t>> entries_;\n};\n\n}  // namespace wf\n"},{"path":"undo_plan.h","content":"$26"},{"path":"workflow_graph.h","content":"$27"}],"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]

@@ -1,0 +1,34 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+e:"/blueprint-clash/_next/static/chunks/0_5lc65s0w04w.js"
+f:I[59377,["$2","$e"],"RefactorIndex"]
+13:"ViewportBoundary"
+14:I[97367,["$2"],"$13"]
+15:"MetadataBoundary"
+16:I[97367,["$2"],"$15"]
+17:"$Sreact.suspense"
+18:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+9:X
+c:X
+c:C
+d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$Lf",null,{"modules":[{"id":"payment-switch","title":"The payment switch: give each method its own class","goal":"Introduce a `PaymentMethod` interface (Strategy) so a method's fee, route and refund rules can be replaced through `PaymentProcessor::use` without editing the processor. Keep every existing test green.","concepts":["replace conditional with polymorphism","Strategy","open/closed principle","unique_ptr ownership","refactoring under a green suite"]},{"id":"order-god-class","title":"The order god class: extract its collaborators","goal":"Split `OrderProcessor` into collaborators with one reason to change each: an `Inventory`, a `Pricing` calculator, and a `Notifier` interface the processor owns and can be given. The processor keeps its public API and coordinates; every existing test stays green.","concepts":["extract class","single responsibility","dependency injection","facade","unique_ptr ownership","refactoring under a green suite"]},{"id":"report-template","title":"Copy-paste reports: one skeleton, many formats","goal":"Pull the shared steps of `csv()` and `markdown()` (filter, sort, total) into a `SalesReport` base whose non-virtual `render` calls three format hooks (Template Method). `CsvReport` and `MarkdownReport` supply only the hooks, so a new format is three small functions. Keep every existing test green.","concepts":["Template Method","non-virtual interface","remove duplication","intentional vs accidental differences","refactoring under a green suite"]},{"id":"config-singleton","title":"Singleton-riddled config: inject what you use","goal":"Remove the `Config::instance()` and `AuditLog::instance()` globals. `Config` becomes a plain value, audit lines go to an `AuditSink` interface, and `LoginGuard` and `SessionStore` receive exactly what they use (a `LoginPolicy` or a TTL, plus the sink) through their constructors. `App` becomes the composition root that builds and wires them. Keep every existing test green.","concepts":["dependency injection","composition root","Singleton costs","interface segregation","constructor injection","reference members and lifetimes"]},{"id":"notifier-explosion","title":"Notification inheritance explosion: wrap, don't subclass","goal":"Flatten the `Retrying…`/`QuietHours…`/`Logged…` subclass ladders into two channel classes (`EmailNotifier`, `SmsNotifier`) and three decorators (`Retrying`, `QuietHours`, `Logged`) that each own a `std::unique_ptr<Notifier>` and add one behaviour around it. `makeNotifier` builds a stack from the recipe, so any combination works without a new class. Keep every existing test green.","concepts":["Decorator","composition over inheritance","class explosion","decorator order","ownership with unique_ptr","Bridge vs Decorator"]}]}],["$L10"],"$L11"]}],"p":"$@12","v":null,"s":"$9"}}]]
+a:[["children",{"s":"refactor","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Refactor Arena: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L18","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":null,"s":"$9"}},"a":"$@1a","u":"$@1b","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+1c:I[97367,["$2"],"OutletBoundary"]
+10:["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/0_5lc65s0w04w.js","async":true}]
+11:["$","$L1c",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@1d"}]}]
+9:300
+1d:null
+1b:true
+9:C
+1a:0
+b:"$undefined"
+8:"$undefined"
+19:"$undefined"
+12:"$undefined"

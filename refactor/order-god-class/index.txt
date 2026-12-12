@@ -1,0 +1,643 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"order-god-class","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"refactor","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","refactor","order-god-class",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"The order god class: extract its collaborators: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js"
+19:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+1a:I[7668,["$2","$18","$19"],"RefactorClient"]
+1b:T870,# The order god class
+
+`OrderProcessor` started as "place an order". Over the years it learned stock levels, prices, coupons, regional tax, customer messages and the revenue figure. It works, and the suite proves it, but a tax change, a new coupon, a warehouse service and an SMS gateway are all waiting on this one class, and Senior Review flags it as a god class (18 methods).
+
+**Your goal:** extract collaborators so each has one reason to change, and let callers give the processor their own notifier. The hidden goal tests use these three:
+
+```cpp
+class Notifier {
+ public:
+  virtual ~Notifier() = default;
+  virtual void send(const std::string& customer, const std::string& text) = 0;
+};
+
+class Inventory {      // stock only
+ public:
+  void add(const std::string& sku, int qty);
+  int available(const std::string& sku) const;
+  bool reserve(const std::vector<LineItem>& items);   // all or nothing
+  void release(const std::vector<LineItem>& items);
+};
+
+class Pricing {        // coupons and tax, no state
+ public:
+  bool knowsCoupon(const std::string& coupon) const;  // "" counts as known
+  long long total(long long subtotal, const std::string& coupon, const std::string& region) const;
+};
+
+// on OrderProcessor: takes ownership; messages go to this notifier instead of the outbox
+explicit OrderProcessor(std::unique_ptr<Notifier> notifier);
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green: same totals to the cent, same messages word for word, same stock after a rejection.
+- Keep the file name `orders.h` and the existing public API (`addProduct`, `restock`, `stockOf`, `place`, `cancel`, `revenue`, `openOrders`, `outbox`). A default-constructed processor still collects messages in `outbox()`.
+- Hidden goal tests inject a notifier the processor has never seen, check it receives every confirmation, rejection and cancellation, that the processor owns it, and use `Inventory` and `Pricing` on their own.
+- You are scored on the suite staying green, the goal tests, the `god-class` finding removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+1c:T12ed,# Editorial: the order god class
+
+## The smell
+`OrderProcessor` has five reasons to change: stock rules, prices, coupon and tax rules, the order ledger, and how customers are told. Each lives in private helpers that share one bag of maps, so a change to any of them means reading all of them, and none can be tested without placing an order. Senior Review's god-class rule is a proxy (18 member functions against a limit of 12); the real signal is that the method list falls into groups that never touch each other's fields.
+
+## Find the seams
+Group the private state by which methods use it:
+- `stock_`: `stockOf`, `restock`, `inStock`, `reserve`, `release`. That is `Inventory`.
+- `prices_`: `addProduct`, `subtotal`, part of `validate`. That is `PriceList`.
+- No state at all: `discountFor`, `taxFor`. That is `Pricing`, a pure calculator.
+- `placed_`, `revenue_`: `place`, `cancel`, `openOrders`. That is `OrderBook`.
+- `outbox_`: `send`, `outbox`. That becomes the `Notifier` seam.
+
+What is left in `OrderProcessor` is the order of operations: validate, reserve, price, record, tell the customer. That is the job of a coordinator (a small facade), and it is what the existing tests exercise.
+
+## The safe sequence
+1. Extract `Pricing` first: it has no state, so moving it cannot break anything but arithmetic, and the suite checks the arithmetic. Keep the discount before the tax.
+2. Extract `Inventory`, moving `inStock` into `reserve` so the check and the take are one call that cannot be separated. Keep the per-SKU summing.
+3. Extract `PriceList` and `OrderBook`. `OrderBook::cancel` returns `std::optional<PlacedOrder>` so the processor learns both "did it cancel" and "what to release" in one step.
+4. Introduce `Notifier` with an `OutboxNotifier` default, add the injecting constructor, and route every `send` through it. Run the suite after each step.
+
+## Design notes and trade-offs
+- **Why does `outbox()` survive?** It is public API and the suite reads it. The reference keeps it as a compatibility view of the built-in notifier and documents that it is empty after injection. A reviewer will ask about it; the honest answer is "deprecated, kept until callers move to their own notifier". The alternative (an outbox that records even when a notifier is injected) gives the processor a second job again.
+- **Owning vs borrowing the notifier.** `unique_ptr` makes lifetime obvious and the goal tests check it. A `Notifier&` would let one notifier serve many processors but makes the caller keep it alive; `shared_ptr` hides who owns it. Pick ownership unless sharing is a real requirement.
+- **Value members vs injected interfaces.** `Inventory`, `PriceList` and `Pricing` are held by value: they are pure in-process logic with no I/O, so an interface would be indirection nobody uses yet. `Notifier` gets an interface because it is the one collaborator that talks to the outside world and that tests need to replace. When a warehouse service arrives, `Inventory` becomes the next interface, and the processor does not change.
+- **Copyability changed.** The legacy class was copyable; owning a `unique_ptr` makes the processor move-only. The test helper that returns a processor by value still compiles because of guaranteed copy elision. Say so in review.
+- **Static local for the empty outbox.** Returning `const std::vector<std::string>&` from a function-local static keeps the signature unchanged without allocating per call. It is thread-safe to initialise since C++11.
+
+## Over-applying it
+Splitting into one class per method (a `CouponValidator`, a `TaxRegionResolver`, a `MessageFormatter`) moves the god class's complexity into the wiring and makes every change touch five files. Extract along the reasons to change you can name today, keep in-process helpers as concrete values, and add interfaces where something real must be swapped (I/O, tests, third parties).
+
+## Interview signal
+SDE II: extracts classes and keeps the suite green. Senior: finds the seams from the data each method touches, extracts leaves first, preserves the subtle rules (discount before tax, summed SKUs, all-or-nothing reservation), and states the `outbox()` compatibility cost. Staff: discusses what becomes a service boundary later (inventory reservations across processes need idempotency keys and a saga or reservation expiry), and when not to split further.
+
+## Follow-ups
+- Inventory moves to a warehouse service with network calls. What does the `Inventory` interface look like, and what happens to `place` if the reservation succeeds but recording the order fails?
+- Notifications must not delay checkout. Where does a queue go, and what does the customer see if the gateway is down?
+- Tax rules become per-country tables updated monthly. Who owns the table, and how do you price an order placed before a change but cancelled after it?
+1d:T1150,#pragma once
+#include <map>
+#include <string>
+#include <vector>
+
+struct LineItem {
+  std::string sku;
+  int qty;
+};
+
+struct Order {
+  std::string id;
+  std::string customer;
+  std::string region;
+  std::vector<LineItem> items;
+  std::string coupon;  // empty: none
+};
+
+struct OrderResult {
+  bool accepted;
+  std::string reason;
+  long long totalCents;
+};
+
+// Started life as "place an order". Since then it has learned stock, prices, coupons, tax, customer
+// messages and the revenue figure. It works; every change to any of those touches this one class.
+class OrderProcessor {
+ public:
+  void addProduct(const std::string& sku, long long priceCents, int stock) {
+    prices_[sku] = priceCents;
+    stock_[sku] += stock;
+  }
+
+  void restock(const std::string& sku, int qty) { stock_[sku] += qty; }
+
+  int stockOf(const std::string& sku) const {
+    const auto it = stock_.find(sku);
+    return it == stock_.end() ? 0 : it->second;
+  }
+
+  OrderResult place(const Order& o) {
+    const std::string problem = validate(o);
+    if (!problem.empty()) return reject(o, problem);
+    if (!inStock(o.items)) return reject(o, "out of stock");
+    const long long sub = subtotal(o.items);
+    const long long taxable = sub - discountFor(o.coupon, sub);
+    const long long total = taxable + taxFor(o.region, taxable);
+    reserve(o.items);
+    placed_[o.id] = Placed{o, total, false};
+    revenue_ += total;
+    send(o.customer, "Order " + o.id + " confirmed: " + formatCents(total));
+    return OrderResult{true, "", total};
+  }
+
+  bool cancel(const std::string& id) {
+    const auto it = placed_.find(id);
+    if (it == placed_.end() || it->second.cancelled) return false;
+    it->second.cancelled = true;
+    release(it->second.order.items);
+    revenue_ -= it->second.total;
+    send(it->second.order.customer, "Order " + id + " cancelled: " + formatCents(it->second.total) + " refunded");
+    return true;
+  }
+
+  long long revenue() const { return revenue_; }
+
+  int openOrders() const {
+    int open = 0;
+    for (const auto& entry : placed_)
+      if (!entry.second.cancelled) ++open;
+    return open;
+  }
+
+  const std::vector<std::string>& outbox() const { return outbox_; }
+
+ private:
+  struct Placed {
+    Order order;
+    long long total;
+    bool cancelled;
+  };
+
+  std::string validate(const Order& o) const {
+    if (o.items.empty()) return "empty order";
+    if (placed_.count(o.id)) return "duplicate order id";
+    for (const auto& li : o.items) {
+      if (li.qty <= 0) return "bad quantity";
+      if (!prices_.count(li.sku)) return "unknown product " + li.sku;
+    }
+    if (!o.coupon.empty() && o.coupon != "SAVE10" && o.coupon != "FLAT500") return "unknown coupon";
+    return "";
+  }
+
+  OrderResult reject(const Order& o, const std::string& why) {
+    send(o.customer, "Order " + o.id + " rejected: " + why);
+    return OrderResult{false, why, 0};
+  }
+
+  bool inStock(const std::vector<LineItem>& items) const {
+    std::map<std::string, int> wanted;
+    for (const auto& li : items) wanted[li.sku] += li.qty;
+    for (const auto& w : wanted)
+      if (stockOf(w.first) < w.second) return false;
+    return true;
+  }
+
+  long long subtotal(const std::vector<LineItem>& items) const {
+    long long sum = 0;
+    for (const auto& li : items) sum += prices_.at(li.sku) * li.qty;
+    return sum;
+  }
+
+  long long discountFor(const std::string& coupon, long long sub) const {
+    if (coupon == "SAVE10") return sub / 10;
+    if (coupon == "FLAT500") return sub >= 5000 ? 500 : 0;
+    return 0;
+  }
+
+  long long taxFor(const std::string& region, long long taxable) const {
+    if (region == "EU") return taxable * 20 / 100;
+    if (region == "US") return taxable * 7 / 100;
+    return 0;
+  }
+
+  void reserve(const std::vector<LineItem>& items) {
+    for (const auto& li : items) stock_[li.sku] -= li.qty;
+  }
+
+  void release(const std::vector<LineItem>& items) {
+    for (const auto& li : items) stock_[li.sku] += li.qty;
+  }
+
+  void send(const std::string& customer, const std::string& text) { outbox_.push_back(customer + ": " + text); }
+
+  static std::string formatCents(long long cents) {
+    const long long frac = cents % 100;
+    return "$" + std::to_string(cents / 100) + "." + (frac < 10 ? "0" : "") + std::to_string(frac);
+  }
+
+  std::map<std::string, long long> prices_;
+  std::map<std::string, int> stock_;
+  std::map<std::string, Placed> placed_;
+  std::vector<std::string> outbox_;
+  long long revenue_ = 0;
+};
+1e:T1e6e,#pragma once
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+struct LineItem {
+  std::string sku;
+  int qty;
+};
+
+struct Order {
+  std::string id;
+  std::string customer;
+  std::string region;
+  std::vector<LineItem> items;
+  std::string coupon;  // empty: none
+};
+
+struct OrderResult {
+  bool accepted;
+  std::string reason;
+  long long totalCents;
+};
+
+// How customers hear about their orders. The processor never knows whether it is email, SMS or a test spy.
+class Notifier {
+ public:
+  virtual ~Notifier() = default;
+  virtual void send(const std::string& customer, const std::string& text) = 0;
+};
+
+// The default notifier: keeps every message so the existing `outbox()` keeps working.
+class OutboxNotifier final : public Notifier {
+ public:
+  void send(const std::string& customer, const std::string& text) override { messages_.push_back(customer + ": " + text); }
+  const std::vector<std::string>& messages() const { return messages_; }
+
+ private:
+  std::vector<std::string> messages_;
+};
+
+// Stock levels and nothing else. Reservations are all or nothing; repeated lines for one SKU are summed.
+class Inventory {
+ public:
+  void add(const std::string& sku, int qty) { stock_[sku] += qty; }
+
+  int available(const std::string& sku) const {
+    const auto it = stock_.find(sku);
+    return it == stock_.end() ? 0 : it->second;
+  }
+
+  bool reserve(const std::vector<LineItem>& items) {
+    std::map<std::string, int> wanted;
+    for (const auto& li : items) wanted[li.sku] += li.qty;
+    for (const auto& w : wanted)
+      if (available(w.first) < w.second) return false;
+    for (const auto& li : items) stock_[li.sku] -= li.qty;
+    return true;
+  }
+
+  void release(const std::vector<LineItem>& items) {
+    for (const auto& li : items) stock_[li.sku] += li.qty;
+  }
+
+ private:
+  std::map<std::string, int> stock_;
+};
+
+// Unit prices of known products.
+class PriceList {
+ public:
+  void set(const std::string& sku, long long cents) { prices_[sku] = cents; }
+  bool knows(const std::string& sku) const { return prices_.count(sku) > 0; }
+
+  long long subtotal(const std::vector<LineItem>& items) const {
+    long long sum = 0;
+    for (const auto& li : items) sum += prices_.at(li.sku) * li.qty;
+    return sum;
+  }
+
+ private:
+  std::map<std::string, long long> prices_;
+};
+
+// Coupons and tax: pure arithmetic on cents, so it can be tested without stock or orders.
+class Pricing {
+ public:
+  bool knowsCoupon(const std::string& coupon) const { return coupon.empty() || coupon == kTenPercent || coupon == kFlat; }
+
+  long long discount(const std::string& coupon, long long subtotal) const {
+    if (coupon == kTenPercent) return subtotal / kTenPercentDivisor;
+    if (coupon == kFlat) return subtotal >= kFlatThresholdCents ? kFlatCents : 0;
+    return 0;
+  }
+
+  long long tax(const std::string& region, long long taxable) const {
+    if (region == "EU") return taxable * kEuTaxPercent / kPercent;
+    if (region == "US") return taxable * kUsTaxPercent / kPercent;
+    return 0;
+  }
+
+  // The coupon comes off first; tax is charged on what remains.
+  long long total(long long subtotal, const std::string& coupon, const std::string& region) const {
+    const long long taxable = subtotal - discount(coupon, subtotal);
+    return taxable + tax(region, taxable);
+  }
+
+ private:
+  static constexpr const char* kTenPercent = "SAVE10";
+  static constexpr const char* kFlat = "FLAT500";
+  static constexpr long long kTenPercentDivisor = 10;
+  static constexpr long long kFlatThresholdCents = 5000;
+  static constexpr long long kFlatCents = 500;
+  static constexpr long long kEuTaxPercent = 20;
+  static constexpr long long kUsTaxPercent = 7;
+  static constexpr long long kPercent = 100;
+};
+
+struct PlacedOrder {
+  Order order;
+  long long total;
+};
+
+// Placed orders, their cancellations and the revenue they add up to.
+class OrderBook {
+ public:
+  bool has(const std::string& id) const { return orders_.count(id) > 0; }
+
+  void record(const Order& order, long long total) {
+    orders_[order.id] = Entry{PlacedOrder{order, total}, false};
+    revenue_ += total;
+  }
+
+  // The order it cancelled, or nothing if the id is unknown or already cancelled.
+  std::optional<PlacedOrder> cancel(const std::string& id) {
+    const auto it = orders_.find(id);
+    if (it == orders_.end() || it->second.cancelled) return std::nullopt;
+    it->second.cancelled = true;
+    revenue_ -= it->second.placed.total;
+    return it->second.placed;
+  }
+
+  long long revenue() const { return revenue_; }
+
+  int openCount() const {
+    int open = 0;
+    for (const auto& entry : orders_)
+      if (!entry.second.cancelled) ++open;
+    return open;
+  }
+
+ private:
+  struct Entry {
+    PlacedOrder placed;
+    bool cancelled;
+  };
+  std::map<std::string, Entry> orders_;
+  long long revenue_ = 0;
+};
+
+inline std::string formatCents(long long cents) {
+  const long long frac = cents % 100;
+  return "$" + std::to_string(cents / 100) + "." + (frac < 10 ? "0" : "") + std::to_string(frac);
+}
+
+// Coordinates the collaborators in the order the business rules need; owns no rule of its own.
+class OrderProcessor {
+ public:
+  OrderProcessor() : OrderProcessor(nullptr) {}
+
+  // Takes ownership of the notifier. Null means "use the built-in outbox".
+  explicit OrderProcessor(std::unique_ptr<Notifier> notifier) : notifier_(std::move(notifier)) {
+    if (notifier_) return;
+    auto box = std::make_unique<OutboxNotifier>();
+    outbox_ = box.get();
+    notifier_ = std::move(box);
+  }
+
+  void addProduct(const std::string& sku, long long priceCents, int stock) {
+    prices_.set(sku, priceCents);
+    inventory_.add(sku, stock);
+  }
+  void restock(const std::string& sku, int qty) { inventory_.add(sku, qty); }
+  int stockOf(const std::string& sku) const { return inventory_.available(sku); }
+
+  OrderResult place(const Order& o) {
+    const std::string problem = validate(o);
+    if (!problem.empty()) return reject(o, problem);
+    if (!inventory_.reserve(o.items)) return reject(o, "out of stock");
+    const long long total = pricing_.total(prices_.subtotal(o.items), o.coupon, o.region);
+    book_.record(o, total);
+    notifier_->send(o.customer, "Order " + o.id + " confirmed: " + formatCents(total));
+    return OrderResult{true, "", total};
+  }
+
+  bool cancel(const std::string& id) {
+    const std::optional<PlacedOrder> cancelled = book_.cancel(id);
+    if (!cancelled) return false;
+    inventory_.release(cancelled->order.items);
+    notifier_->send(cancelled->order.customer, "Order " + id + " cancelled: " + formatCents(cancelled->total) + " refunded");
+    return true;
+  }
+
+  long long revenue() const { return book_.revenue(); }
+  int openOrders() const { return book_.openCount(); }
+
+  // Messages sent through the built-in outbox; empty when a notifier was injected. Kept for existing callers.
+  const std::vector<std::string>& outbox() const {
+    static const std::vector<std::string> kNone;
+    return outbox_ ? outbox_->messages() : kNone;
+  }
+
+ private:
+  std::string validate(const Order& o) const {
+    if (o.items.empty()) return "empty order";
+    if (book_.has(o.id)) return "duplicate order id";
+    for (const auto& li : o.items) {
+      if (li.qty <= 0) return "bad quantity";
+      if (!prices_.knows(li.sku)) return "unknown product " + li.sku;
+    }
+    if (!pricing_.knowsCoupon(o.coupon)) return "unknown coupon";
+    return "";
+  }
+
+  OrderResult reject(const Order& o, const std::string& why) {
+    notifier_->send(o.customer, "Order " + o.id + " rejected: " + why);
+    return OrderResult{false, why, 0};
+  }
+
+  std::unique_ptr<Notifier> notifier_;
+  const OutboxNotifier* outbox_ = nullptr;  // non-owning view of notifier_ when it is the built-in one
+  Inventory inventory_;
+  PriceList prices_;
+  Pricing pricing_;
+  OrderBook book_;
+};
+1f:Tdc8,#include "bp_test.h"
+#include "orders.h"
+
+namespace {
+OrderProcessor shop() {
+  OrderProcessor op;
+  op.addProduct("mug", 1250, 10);
+  op.addProduct("tee", 2000, 5);
+  op.addProduct("pin", 1005, 3);
+  return op;
+}
+}  // namespace
+
+TEST(Place, ConfirmsChargesAndTakesStock) {
+  OrderProcessor op = shop();
+  const OrderResult r = op.place(Order{"o1", "ann", "US", {{"mug", 2}, {"tee", 1}}, ""});
+  EXPECT_TRUE(r.accepted);
+  EXPECT_EQ(r.totalCents, 4815LL);  // 4500 + 7 % tax (315)
+  EXPECT_EQ(op.stockOf("mug"), 8);
+  EXPECT_EQ(op.stockOf("tee"), 4);
+  EXPECT_EQ(op.revenue(), 4815LL);
+  EXPECT_EQ(op.openOrders(), 1);
+  EXPECT_EQ(op.outbox().back(), std::string("ann: Order o1 confirmed: $48.15"));
+}
+
+TEST(Place, CouponComesOffBeforeTax) {
+  OrderProcessor op = shop();
+  op.restock("tee", 10);
+  EXPECT_EQ(op.place(Order{"o1", "bo", "EU", {{"tee", 5}}, "SAVE10"}).totalCents, 10800LL);  // (10000 - 1000) * 1.2
+  EXPECT_EQ(op.place(Order{"o2", "bo", "US", {{"mug", 4}}, "FLAT500"}).totalCents, 4815LL);   // 5000 - 500 + 315
+  EXPECT_EQ(op.place(Order{"o3", "bo", "JP", {{"mug", 3}}, "FLAT500"}).totalCents, 3750LL);   // under 5000: no discount
+}
+
+TEST(Place, RejectsWithAReasonAndChangesNothing) {
+  OrderProcessor op = shop();
+  EXPECT_EQ(op.place(Order{"a", "cy", "US", {}, ""}).reason, std::string("empty order"));
+  EXPECT_EQ(op.place(Order{"b", "cy", "US", {{"mug", 0}}, ""}).reason, std::string("bad quantity"));
+  EXPECT_EQ(op.place(Order{"c", "cy", "US", {{"hat", 1}}, ""}).reason, std::string("unknown product hat"));
+  EXPECT_EQ(op.place(Order{"d", "cy", "US", {{"mug", 1}}, "HALFOFF"}).reason, std::string("unknown coupon"));
+  EXPECT_TRUE(op.place(Order{"e", "cy", "US", {{"mug", 1}}, ""}).accepted);
+  const OrderResult dup = op.place(Order{"e", "cy", "US", {{"mug", 1}}, ""});
+  EXPECT_FALSE(dup.accepted);
+  EXPECT_EQ(dup.reason, std::string("duplicate order id"));
+  EXPECT_EQ(dup.totalCents, 0LL);
+  EXPECT_EQ(op.stockOf("mug"), 9);
+  EXPECT_EQ(op.outbox().back(), std::string("cy: Order e rejected: duplicate order id"));
+  EXPECT_EQ(op.outbox().size(), 6u);
+}
+
+TEST(Stock, OutOfStockLeavesEveryLineAlone) {
+  OrderProcessor op = shop();
+  const OrderResult r = op.place(Order{"o1", "di", "US", {{"mug", 1}, {"tee", 9}}, ""});
+  EXPECT_FALSE(r.accepted);
+  EXPECT_EQ(r.reason, std::string("out of stock"));
+  EXPECT_EQ(op.stockOf("mug"), 10);
+  EXPECT_EQ(op.revenue(), 0LL);
+}
+
+TEST(Stock, RepeatedSkuLinesAreSummed) {
+  OrderProcessor op = shop();
+  const OrderResult r = op.place(Order{"o1", "ed", "US", {{"tee", 3}, {"tee", 3}}, ""});
+  EXPECT_FALSE(r.accepted);
+  EXPECT_EQ(op.stockOf("tee"), 5);
+  EXPECT_TRUE(op.place(Order{"o2", "ed", "US", {{"tee", 2}, {"tee", 3}}, ""}).accepted);
+  EXPECT_EQ(op.stockOf("tee"), 0);
+}
+
+TEST(Cancel, RestoresStockAndRevenueOnce) {
+  OrderProcessor op = shop();
+  op.place(Order{"o1", "fay", "JP", {{"pin", 1}}, ""});
+  EXPECT_EQ(op.outbox().back(), std::string("fay: Order o1 confirmed: $10.05"));
+  EXPECT_TRUE(op.cancel("o1"));
+  EXPECT_EQ(op.stockOf("pin"), 3);
+  EXPECT_EQ(op.revenue(), 0LL);
+  EXPECT_EQ(op.openOrders(), 0);
+  EXPECT_EQ(op.outbox().back(), std::string("fay: Order o1 cancelled: $10.05 refunded"));
+  EXPECT_FALSE(op.cancel("o1"));
+  EXPECT_FALSE(op.cancel("nope"));
+  EXPECT_EQ(op.place(Order{"o1", "fay", "JP", {{"pin", 1}}, ""}).reason, std::string("duplicate order id"));
+}
+
+TEST(Stock, RestockAndUnknownSkus) {
+  OrderProcessor op = shop();
+  op.restock("pin", 2);
+  EXPECT_EQ(op.stockOf("pin"), 5);
+  EXPECT_EQ(op.stockOf("hat"), 0);
+}
+20:T960,#include <memory>
+#include <type_traits>
+#include "bp_test.h"
+#include "orders.h"
+
+namespace {
+int liveNotifiers = 0;
+
+// A notifier the processor has never seen: an SMS gateway, a queue, or a test spy like this one.
+struct SpyNotifier : Notifier {
+  explicit SpyNotifier(std::vector<std::string>* log) : log_(log) { ++liveNotifiers; }
+  ~SpyNotifier() override { --liveNotifiers; }
+  void send(const std::string& customer, const std::string& text) override { log_->push_back(customer + "|" + text); }
+  std::vector<std::string>* log_;
+};
+}  // namespace
+
+TEST(Goal, NotifierIsAnAbstractInterface) {
+  static_assert(std::is_abstract<Notifier>::value, "Notifier must be abstract");
+  static_assert(std::has_virtual_destructor<Notifier>::value, "Notifier needs a virtual destructor");
+  EXPECT_TRUE(true);
+}
+
+TEST(Goal, InjectedNotifierHearsEveryMessage) {
+  std::vector<std::string> log;
+  OrderProcessor op(std::make_unique<SpyNotifier>(&log));
+  op.addProduct("mug", 1250, 1);
+  op.place(Order{"o1", "ann", "JP", {{"mug", 1}}, ""});
+  op.place(Order{"o2", "ann", "JP", {{"mug", 1}}, ""});
+  op.cancel("o1");
+  EXPECT_EQ(log.size(), 3u);
+  EXPECT_EQ(log[0], std::string("ann|Order o1 confirmed: $12.50"));
+  EXPECT_EQ(log[1], std::string("ann|Order o2 rejected: out of stock"));
+  EXPECT_EQ(log[2], std::string("ann|Order o1 cancelled: $12.50 refunded"));
+}
+
+TEST(Goal, ProcessorOwnsItsNotifier) {
+  std::vector<std::string> log;
+  {
+    OrderProcessor op(std::make_unique<SpyNotifier>(&log));
+    EXPECT_EQ(liveNotifiers, 1);
+  }
+  EXPECT_EQ(liveNotifiers, 0);
+}
+
+TEST(Goal, InventoryStandsAlone) {
+  Inventory stock;
+  stock.add("tee", 5);
+  EXPECT_FALSE(stock.reserve({{"tee", 3}, {"tee", 3}}));  // all or nothing, repeated lines summed
+  EXPECT_EQ(stock.available("tee"), 5);
+  EXPECT_TRUE(stock.reserve({{"tee", 2}}));
+  EXPECT_EQ(stock.available("tee"), 3);
+  stock.release({{"tee", 2}});
+  EXPECT_EQ(stock.available("tee"), 5);
+  EXPECT_EQ(stock.available("hat"), 0);
+}
+
+TEST(Goal, PricingStandsAlone) {
+  const Pricing pricing;
+  EXPECT_TRUE(pricing.knowsCoupon("SAVE10"));
+  EXPECT_TRUE(pricing.knowsCoupon(""));
+  EXPECT_FALSE(pricing.knowsCoupon("HALFOFF"));
+  EXPECT_EQ(pricing.total(10000, "SAVE10", "EU"), 10800LL);
+  EXPECT_EQ(pricing.total(4999, "FLAT500", "US"), 5348LL);  // no discount under 5000; 4999 * 7 / 100 = 349
+  EXPECT_EQ(pricing.total(5000, "FLAT500", "JP"), 4500LL);
+}
+c:["$","$L1a",null,{"bundle":{"id":"order-god-class","title":"The order god class: extract its collaborators","goal":"Split `OrderProcessor` into collaborators with one reason to change each: an `Inventory`, a `Pricing` calculator, and a `Notifier` interface the processor owns and can be given. The processor keeps its public API and coordinates; every existing test stays green.","concepts":["extract class","single responsibility","dependency injection","facade","unique_ptr ownership","refactoring under a green suite"],"targets":["god-class"],"hints":["List what `OrderProcessor` knows about: stock, prices, coupons and tax, placed orders and revenue, and how customers hear about things. Each item that could change for its own reason (a new tax region, an SMS gateway, a warehouse service) is a candidate class.","Extract the leaves first, because nothing depends on them: `Pricing` (coupon and tax arithmetic, no state) and `Inventory` (stock with an all-or-nothing `reserve`). Then put messaging behind `Notifier` with a built-in `OutboxNotifier` so `outbox()` still works. Run the suite after each extraction.","`place` becomes: validate, `if (!inventory_.reserve(o.items)) return reject(o, \"out of stock\");`, `total = pricing_.total(prices_.subtotal(o.items), o.coupon, o.region)`, record it, `notifier_->send(...)`. Keep `inStock`'s per-SKU summing inside `Inventory::reserve`, and keep the discount before the tax."],"prompt":"$1b","editorial":"$1c","legacy":[{"path":"orders.h","content":"$1d"}],"reference":[{"path":"orders.h","content":"$1e"}],"tests":[{"path":"behaviour.cpp","content":"$1f"}],"goalTests":[{"path":"goal.cpp","content":"$20"}],"par":344,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]

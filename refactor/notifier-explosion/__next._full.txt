@@ -1,0 +1,519 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"notifier-explosion","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"refactor","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","refactor","notifier-explosion",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"Notification inheritance explosion: wrap, don't subclass: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js"
+19:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+1a:I[7668,["$2","$18","$19"],"RefactorClient"]
+1b:T75c,# Notification inheritance explosion
+
+It began with `EmailNotifier`. Then deliveries failed, so `RetryingEmailNotifier` was born; then customers complained about 3 a.m. texts, so `QuietHoursRetryingEmailNotifier`; then support wanted a record, so `LoggedQuietHoursRetryingEmailNotifier`. SMS got the same ladder by copy and paste. Product now wants quiet hours without retry for push, and logging for SMS. Each wish is another subclass, and Senior Review already flags the four-level chain.
+
+**Your goal:** wrap, don't subclass (Decorator). The hidden goal tests stack decorators around a channel the legacy code never saw:
+
+```cpp
+class Retrying final : public Notifier {    // (via a small NotifierDecorator base, if you like)
+ public:
+  Retrying(std::unique_ptr<Notifier> inner, int maxAttempts);       // attempts in total
+};
+class QuietHours final : public Notifier {
+ public:
+  QuietHours(std::unique_ptr<Notifier> inner, int startHour, int endHour);  // [start, end), may wrap midnight
+};
+class Logged final : public Notifier {
+ public:
+  Logged(std::unique_ptr<Notifier> inner, std::vector<std::string>& log, std::string label);
+};
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green: message formats, 3 attempts in total, quiet hours 22:00-07:00 unless urgent, one log line per send (held messages included), `nullptr` for unknown recipes.
+- Keep the file name `notify.h`, `Message`, `Outbox`, `Notifier`, `EmailNotifier`, `SmsNotifier` and `makeNotifier(recipe, outbox, log)`.
+- Hidden goal tests wrap a test-only push channel in each decorator, build a combination no legacy class covers, and use quiet windows other than 22-7.
+- You are scored on the suite staying green, the goal tests, the `deep-inheritance` finding removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+1c:T13d1,# Editorial: notification inheritance explosion
+
+## The smell
+Every subclass in the ladder overrides `send`, does one thing, and calls `Base::send`. That is a wrapper, written with inheritance. Inheritance fixes the combination at compile time and multiplies: 2 channels × retry × quiet hours × logging is 16 classes, and every new behaviour doubles it. The SMS family proves the second cost: the retry and quiet-hours logic already exist twice. Senior Review sees the depth (`deep-inheritance`); the cause is that independent behaviours were stacked as ancestors instead of as objects.
+
+## Wrap, don't subclass
+Decorator keeps the interface (`Notifier`) and composes behaviour at run time.
+- **Channels** know only how a message leaves: `EmailNotifier`, `SmsNotifier`. They become `final` leaves.
+- **Decorators** own a `std::unique_ptr<Notifier>` and add one behaviour around it. A tiny `NotifierDecorator` base holds the pointer and a protected `forward`, so each decorator is a constructor and a `send`.
+- **The factory** turns `"email+retry+quiet+log"` into `Logged(QuietHours(Retrying(Email)))`. Combinations nobody wrote a class for now work for free, and the goal tests use one.
+
+## Order is behaviour
+Decorators compose like function calls, so `Logged(QuietHours(x))` and `QuietHours(Logged(x))` differ: the second never logs a held message. The legacy class logged everything, so `Logged` must be outermost. The same reasoning places `QuietHours` outside `Retrying` (no point retrying a message you are holding). State the order in the factory, and test it; the `log_inside_quiet` wrong refactor shows how plausible the other order sounds.
+
+## The safe sequence
+1. Add `NotifierDecorator` and `Retrying`. Change only `"email+retry"` and `"sms+retry"` in the factory to build `Retrying(channel, 3)`. Run the suite.
+2. Add `QuietHours`, generalised to any `[start, end)` window, and switch the `+quiet` recipes. Run the suite.
+3. Add `Logged` and switch the last recipe. Run the suite.
+4. Delete the six ladder classes (the compiler finds stragglers), mark the channels `final`, and replace the if-chain with the recipe parser.
+
+## Design notes and trade-offs
+- **Ownership.** Each decorator owns its inner notifier through `unique_ptr`, so a stack is one owner chain destroyed outside-in, and nobody can share a half-stack by accident. Borrowed things that outlive the stack (`Outbox&`, the log vector) stay references, documented as such.
+- **Decorator vs Bridge.** Bridge splits two dimensions that vary independently into two hierarchies joined by a pointer, for example what is sent (receipt, alert, digest formatting) and how (email, SMS). That is the right tool if the next wish is "a digest format for every channel". Here the extra dimension is optional, stackable behaviour around a send, which is what Decorator is for. A real notification service often has both: a Bridge between message templates and channels, with decorators around the channel.
+- **Decorator vs a pipeline of policies.** An alternative is one `Notifier` with a `std::vector<std::unique_ptr<SendPolicy>>` run in order. It reads well for "before send" checks but cannot easily express retry (which calls the inner send several times) or logging the final outcome. Decorators handle "around" behaviour naturally.
+- **Costs.** Each layer is a virtual call and a heap allocation, irrelevant next to network I/O. Debugging a stack means stepping through wrappers; a `describe()` method that prints the stack helps on-call engineers.
+- **Retry honesty.** Real retry wants backoff with jitter, a retry budget and idempotency keys so a "failed" send that actually arrived is not duplicated. Those belong inside `Retrying` and are the natural follow-up in an interview.
+
+## Over-applying it
+Decorating something that has one behaviour and no plausible combinations adds indirection for nothing. Deep stacks where decorators depend on each other's internals ("Logged must know whether Retrying tried three times") break the pattern's promise; pass that information through the result type instead. And a decorator that changes the interface (adds methods callers must downcast to reach) is no longer a decorator.
+
+## Interview signal
+SDE II: spots the combinatorial explosion and introduces decorators that keep the tests green. Senior: owns inner objects with `unique_ptr`, gets the decorator order right and can explain why it matters, generalises quiet hours instead of copying constants, and contrasts Decorator with Bridge and with a policy pipeline. Staff: discusses retries end to end (idempotency keys, backoff, a dead-letter queue, provider failover as another decorator) and how the recipe format is owned and validated across teams.
+
+## Follow-ups
+- Held messages should be sent at 07:00 instead of dropped. Where does the queue live, and who drives it?
+- Add provider failover: try provider A, then provider B. Decorator, Composite, or Chain of Responsibility?
+- Logging needs to know how many attempts were made. How do you pass that up without coupling `Logged` to `Retrying`?
+1d:Tffa,#pragma once
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Message {
+  std::string to;
+  std::string text;
+  int hour;  // local hour of day, 0-23
+  bool urgent = false;
+};
+
+// The delivery gateway. Tests can make the next few deliveries fail.
+class Outbox {
+ public:
+  bool deliver(const std::string& line) {
+    if (failuresLeft_ > 0) {
+      --failuresLeft_;
+      return false;
+    }
+    sent_.push_back(line);
+    return true;
+  }
+  void failNext(int count) { failuresLeft_ = count; }
+  const std::vector<std::string>& sent() const { return sent_; }
+
+ private:
+  int failuresLeft_ = 0;
+  std::vector<std::string> sent_;
+};
+
+class Notifier {
+ public:
+  virtual ~Notifier() = default;
+  virtual bool send(const Message& m) = 0;
+};
+
+constexpr int kMaxAttempts = 3;
+constexpr std::size_t kSmsLength = 16;
+
+// ---- Email family ----------------------------------------------------------------------------
+class EmailNotifier : public Notifier {
+ public:
+  explicit EmailNotifier(Outbox& outbox) : outbox_(outbox) {}
+  bool send(const Message& m) override { return outbox_.deliver("email to " + m.to + ": " + m.text); }
+
+ private:
+  Outbox& outbox_;
+};
+
+class RetryingEmailNotifier : public EmailNotifier {
+ public:
+  using EmailNotifier::EmailNotifier;
+  bool send(const Message& m) override {
+    for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
+      if (EmailNotifier::send(m)) return true;
+    }
+    return false;
+  }
+};
+
+class QuietHoursRetryingEmailNotifier : public RetryingEmailNotifier {
+ public:
+  using RetryingEmailNotifier::RetryingEmailNotifier;
+  bool send(const Message& m) override {
+    if (!m.urgent && (m.hour >= 22 || m.hour < 7)) return false;
+    return RetryingEmailNotifier::send(m);
+  }
+};
+
+// Support asked for a record of every email outcome. One more level.
+class LoggedQuietHoursRetryingEmailNotifier : public QuietHoursRetryingEmailNotifier {
+ public:
+  LoggedQuietHoursRetryingEmailNotifier(Outbox& outbox, std::vector<std::string>& log)
+      : QuietHoursRetryingEmailNotifier(outbox), log_(log) {}
+  bool send(const Message& m) override {
+    const bool ok = QuietHoursRetryingEmailNotifier::send(m);
+    log_.push_back("email " + m.to + (ok ? " sent" : " not sent"));
+    return ok;
+  }
+
+ private:
+  std::vector<std::string>& log_;
+};
+
+// ---- SMS family: the same ladder again, copied --------------------------------------------------
+class SmsNotifier : public Notifier {
+ public:
+  explicit SmsNotifier(Outbox& outbox) : outbox_(outbox) {}
+  bool send(const Message& m) override { return outbox_.deliver("sms to " + m.to + ": " + m.text.substr(0, kSmsLength)); }
+
+ private:
+  Outbox& outbox_;
+};
+
+class RetryingSmsNotifier : public SmsNotifier {
+ public:
+  using SmsNotifier::SmsNotifier;
+  bool send(const Message& m) override {
+    for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
+      if (SmsNotifier::send(m)) return true;
+    }
+    return false;
+  }
+};
+
+class QuietHoursRetryingSmsNotifier : public RetryingSmsNotifier {
+ public:
+  using RetryingSmsNotifier::RetryingSmsNotifier;
+  bool send(const Message& m) override {
+    if (!m.urgent && (m.hour >= 22 || m.hour < 7)) return false;
+    return RetryingSmsNotifier::send(m);
+  }
+};
+
+// Settings name a recipe; only the combinations someone wrote a class for exist. Unknown: nullptr.
+inline std::unique_ptr<Notifier> makeNotifier(const std::string& recipe, Outbox& outbox, std::vector<std::string>& log) {
+  if (recipe == "email") return std::make_unique<EmailNotifier>(outbox);
+  if (recipe == "email+retry") return std::make_unique<RetryingEmailNotifier>(outbox);
+  if (recipe == "email+retry+quiet") return std::make_unique<QuietHoursRetryingEmailNotifier>(outbox);
+  if (recipe == "email+retry+quiet+log") return std::make_unique<LoggedQuietHoursRetryingEmailNotifier>(outbox, log);
+  if (recipe == "sms") return std::make_unique<SmsNotifier>(outbox);
+  if (recipe == "sms+retry") return std::make_unique<RetryingSmsNotifier>(outbox);
+  if (recipe == "sms+retry+quiet") return std::make_unique<QuietHoursRetryingSmsNotifier>(outbox);
+  return nullptr;
+}
+1e:T136b,#pragma once
+#include <memory>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Message {
+  std::string to;
+  std::string text;
+  int hour;  // local hour of day, 0-23
+  bool urgent = false;
+};
+
+// The delivery gateway. Tests can make the next few deliveries fail.
+class Outbox {
+ public:
+  bool deliver(const std::string& line) {
+    if (failuresLeft_ > 0) {
+      --failuresLeft_;
+      return false;
+    }
+    sent_.push_back(line);
+    return true;
+  }
+  void failNext(int count) { failuresLeft_ = count; }
+  const std::vector<std::string>& sent() const { return sent_; }
+
+ private:
+  int failuresLeft_ = 0;
+  std::vector<std::string> sent_;
+};
+
+class Notifier {
+ public:
+  virtual ~Notifier() = default;
+  virtual bool send(const Message& m) = 0;
+};
+
+constexpr int kMaxAttempts = 3;
+constexpr std::size_t kSmsLength = 16;
+constexpr int kQuietStart = 22;
+constexpr int kQuietEnd = 7;
+
+// ---- Channels: how a message leaves the building. Nothing else. ----------------------------------
+class EmailNotifier final : public Notifier {
+ public:
+  explicit EmailNotifier(Outbox& outbox) : outbox_(outbox) {}
+  bool send(const Message& m) override { return outbox_.deliver("email to " + m.to + ": " + m.text); }
+
+ private:
+  Outbox& outbox_;
+};
+
+class SmsNotifier final : public Notifier {
+ public:
+  explicit SmsNotifier(Outbox& outbox) : outbox_(outbox) {}
+  bool send(const Message& m) override { return outbox_.deliver("sms to " + m.to + ": " + m.text.substr(0, kSmsLength)); }
+
+ private:
+  Outbox& outbox_;
+};
+
+// ---- Decorators: each adds one behaviour around any Notifier and owns what it wraps. ------------
+class NotifierDecorator : public Notifier {
+ protected:
+  explicit NotifierDecorator(std::unique_ptr<Notifier> inner) : inner_(std::move(inner)) {}
+  bool forward(const Message& m) { return inner_->send(m); }
+
+ private:
+  std::unique_ptr<Notifier> inner_;
+};
+
+// Up to `maxAttempts` sends in total; stops at the first success.
+class Retrying final : public NotifierDecorator {
+ public:
+  Retrying(std::unique_ptr<Notifier> inner, int maxAttempts) : NotifierDecorator(std::move(inner)), maxAttempts_(maxAttempts) {}
+  bool send(const Message& m) override {
+    for (int attempt = 0; attempt < maxAttempts_; ++attempt) {
+      if (forward(m)) return true;
+    }
+    return false;
+  }
+
+ private:
+  const int maxAttempts_;
+};
+
+// Holds back non-urgent messages from `startHour` up to (not including) `endHour`; the window may wrap midnight.
+class QuietHours final : public NotifierDecorator {
+ public:
+  QuietHours(std::unique_ptr<Notifier> inner, int startHour, int endHour)
+      : NotifierDecorator(std::move(inner)), startHour_(startHour), endHour_(endHour) {}
+  bool send(const Message& m) override { return !m.urgent && isQuiet(m.hour) ? false : forward(m); }
+
+ private:
+  bool isQuiet(int hour) const {
+    return startHour_ <= endHour_ ? (hour >= startHour_ && hour < endHour_) : (hour >= startHour_ || hour < endHour_);
+  }
+  const int startHour_;
+  const int endHour_;
+};
+
+// Records the outcome of everything beneath it. `log` must outlive the decorator.
+class Logged final : public NotifierDecorator {
+ public:
+  Logged(std::unique_ptr<Notifier> inner, std::vector<std::string>& log, std::string label)
+      : NotifierDecorator(std::move(inner)), log_(log), label_(std::move(label)) {}
+  bool send(const Message& m) override {
+    const bool ok = forward(m);
+    log_.push_back(label_ + " " + m.to + (ok ? " sent" : " not sent"));
+    return ok;
+  }
+
+ private:
+  std::vector<std::string>& log_;
+  const std::string label_;
+};
+
+// ---- Recipes: "channel+layer+layer...", each layer wraps the stack built so far. -------------------
+inline std::unique_ptr<Notifier> makeChannel(const std::string& name, Outbox& outbox) {
+  if (name == "email") return std::make_unique<EmailNotifier>(outbox);
+  if (name == "sms") return std::make_unique<SmsNotifier>(outbox);
+  return nullptr;
+}
+
+inline std::unique_ptr<Notifier> addLayer(const std::string& layer, std::unique_ptr<Notifier> inner, const std::string& channel,
+                                          std::vector<std::string>& log) {
+  if (layer == "retry") return std::make_unique<Retrying>(std::move(inner), kMaxAttempts);
+  if (layer == "quiet") return std::make_unique<QuietHours>(std::move(inner), kQuietStart, kQuietEnd);
+  if (layer == "log") return std::make_unique<Logged>(std::move(inner), log, channel);
+  return nullptr;
+}
+
+// Unknown channel or layer: nullptr, as before. Combinations nobody wrote a class for now work too.
+inline std::unique_ptr<Notifier> makeNotifier(const std::string& recipe, Outbox& outbox, std::vector<std::string>& log) {
+  std::istringstream parts(recipe);
+  std::string channel;
+  std::getline(parts, channel, '+');
+  std::unique_ptr<Notifier> stack = makeChannel(channel, outbox);
+  for (std::string layer; stack && std::getline(parts, layer, '+');) stack = addLayer(layer, std::move(stack), channel, log);
+  return stack;
+}
+1f:Tba3,#include <string>
+#include <vector>
+#include "bp_test.h"
+#include "notify.h"
+
+namespace {
+Message day(const std::string& to, const std::string& text) { return Message{to, text, 12}; }
+}  // namespace
+
+TEST(Channels, EmailAndSmsFormats) {
+  Outbox outbox;
+  std::vector<std::string> log;
+  EXPECT_TRUE(makeNotifier("email", outbox, log)->send(day("ana", "Your order shipped")));
+  EXPECT_TRUE(makeNotifier("sms", outbox, log)->send(day("ben", "Your order shipped today")));
+  const std::vector<std::string> want = {"email to ana: Your order shipped", "sms to ben: Your order shipp"};
+  EXPECT_TRUE(outbox.sent() == want);
+  EXPECT_TRUE(log.empty());
+}
+
+TEST(Plain, NoRetryWithoutRetry) {
+  Outbox outbox;
+  std::vector<std::string> log;
+  outbox.failNext(1);
+  EXPECT_FALSE(makeNotifier("sms", outbox, log)->send(day("cy", "hi")));
+  EXPECT_TRUE(outbox.sent().empty());
+}
+
+TEST(Retry, SucceedsWithinThreeAttempts) {
+  Outbox outbox;
+  std::vector<std::string> log;
+  outbox.failNext(2);
+  EXPECT_TRUE(makeNotifier("email+retry", outbox, log)->send(day("dee", "code 4711")));
+  EXPECT_EQ(outbox.sent().size(), static_cast<std::size_t>(1));
+}
+
+TEST(Retry, GivesUpAfterThreeAttempts) {
+  Outbox outbox;
+  std::vector<std::string> log;
+  auto sms = makeNotifier("sms+retry", outbox, log);
+  outbox.failNext(3);
+  EXPECT_FALSE(sms->send(day("eve", "code 1")));
+  EXPECT_TRUE(outbox.sent().empty());
+  EXPECT_TRUE(sms->send(day("eve", "code 2")));  // the failures were used up
+}
+
+TEST(QuietHours, HoldsNonUrgentMessagesAtNight) {
+  Outbox outbox;
+  std::vector<std::string> log;
+  auto sms = makeNotifier("sms+retry+quiet", outbox, log);
+  for (const int hour : {22, 23, 0, 6}) EXPECT_FALSE(sms->send(Message{"fin", "sale", hour}));
+  for (const int hour : {7, 12, 21}) EXPECT_TRUE(sms->send(Message{"fin", "sale", hour}));
+  EXPECT_EQ(outbox.sent().size(), static_cast<std::size_t>(3));
+}
+
+TEST(QuietHours, UrgentMessagesGoThrough) {
+  Outbox outbox;
+  std::vector<std::string> log;
+  auto email = makeNotifier("email+retry+quiet", outbox, log);
+  EXPECT_TRUE(email->send(Message{"gus", "card blocked", 3, true}));
+  EXPECT_FALSE(email->send(Message{"gus", "newsletter", 3, false}));
+  const std::vector<std::string> want = {"email to gus: card blocked"};
+  EXPECT_TRUE(outbox.sent() == want);
+}
+
+TEST(Log, RecordsEveryOutcome) {
+  Outbox outbox;
+  std::vector<std::string> log;
+  auto email = makeNotifier("email+retry+quiet+log", outbox, log);
+  email->send(day("hal", "a"));
+  outbox.failNext(3);
+  email->send(day("ivy", "b"));
+  email->send(Message{"jo", "c", 23});
+  const std::vector<std::string> want = {"email hal sent", "email ivy not sent", "email jo not sent"};
+  EXPECT_TRUE(log == want);
+}
+
+TEST(Factory, UnknownRecipesGiveNull) {
+  Outbox outbox;
+  std::vector<std::string> log;
+  EXPECT_TRUE(makeNotifier("fax", outbox, log) == nullptr);
+  EXPECT_TRUE(makeNotifier("email+teleport", outbox, log) == nullptr);
+  EXPECT_TRUE(makeNotifier("", outbox, log) == nullptr);
+}
+20:Ta38,#include <memory>
+#include <string>
+#include <type_traits>
+#include <vector>
+#include "bp_test.h"
+#include "notify.h"
+
+namespace {
+// A channel the legacy hierarchy never heard of. It fails its first `failures` sends.
+class PushNotifier final : public Notifier {
+ public:
+  PushNotifier(int failures, int& attempts) : failures_(failures), attempts_(attempts) {}
+  bool send(const Message&) override { return ++attempts_ > failures_; }
+
+ private:
+  int failures_;
+  int& attempts_;
+};
+}  // namespace
+
+TEST(Goal, DecoratorsAreNotifiers) {
+  static_assert(std::is_abstract<Notifier>::value, "Notifier must stay an interface");
+  static_assert(std::is_base_of<Notifier, Retrying>::value, "Retrying must be a Notifier");
+  static_assert(std::is_base_of<Notifier, QuietHours>::value, "QuietHours must be a Notifier");
+  static_assert(std::is_base_of<Notifier, Logged>::value, "Logged must be a Notifier");
+  EXPECT_TRUE(true);
+}
+
+TEST(Goal, RetryWrapsAnyChannel) {
+  int attempts = 0;
+  Retrying push(std::make_unique<PushNotifier>(2, attempts), 3);
+  EXPECT_TRUE(push.send(Message{"ana", "hi", 12}));
+  EXPECT_EQ(attempts, 3);
+  int more = 0;
+  Retrying twice(std::make_unique<PushNotifier>(5, more), 2);
+  EXPECT_FALSE(twice.send(Message{"ana", "hi", 12}));
+  EXPECT_EQ(more, 2);
+}
+
+TEST(Goal, NewCombinationNeedsNoNewClass) {
+  Outbox outbox;
+  QuietHours sms(std::make_unique<SmsNotifier>(outbox), 22, 7);  // quiet hours without retry
+  EXPECT_FALSE(sms.send(Message{"ben", "sale", 23}));
+  outbox.failNext(1);
+  EXPECT_FALSE(sms.send(Message{"ben", "sale", 12}));  // no retry in this stack
+  EXPECT_TRUE(sms.send(Message{"ben", "sale", 12}));
+  EXPECT_EQ(outbox.sent().size(), static_cast<std::size_t>(1));
+}
+
+TEST(Goal, QuietHoursAreConfigurable) {
+  int a = 0;
+  QuietHours evening(std::make_unique<PushNotifier>(0, a), 20, 8);
+  EXPECT_FALSE(evening.send(Message{"cy", "x", 21}));
+  EXPECT_FALSE(evening.send(Message{"cy", "x", 7}));
+  EXPECT_TRUE(evening.send(Message{"cy", "x", 8}));
+  int b = 0;
+  QuietHours lunch(std::make_unique<PushNotifier>(0, b), 12, 14);
+  EXPECT_FALSE(lunch.send(Message{"cy", "x", 13}));
+  EXPECT_TRUE(lunch.send(Message{"cy", "x", 14}));
+  EXPECT_TRUE(lunch.send(Message{"cy", "x", 11}));
+  EXPECT_TRUE(lunch.send(Message{"cy", "x", 13, true}));
+}
+
+TEST(Goal, LoggingWrapsAnyStack) {
+  std::vector<std::string> log;
+  int attempts = 0;
+  Logged push(std::make_unique<Retrying>(std::make_unique<PushNotifier>(1, attempts), 3), log, "push");
+  EXPECT_TRUE(push.send(Message{"dee", "hi", 12}));
+  const std::vector<std::string> want = {"push dee sent"};
+  EXPECT_TRUE(log == want);
+}
+c:["$","$L1a",null,{"bundle":{"id":"notifier-explosion","title":"Notification inheritance explosion: wrap, don't subclass","goal":"Flatten the `Retrying…`/`QuietHours…`/`Logged…` subclass ladders into two channel classes (`EmailNotifier`, `SmsNotifier`) and three decorators (`Retrying`, `QuietHours`, `Logged`) that each own a `std::unique_ptr<Notifier>` and add one behaviour around it. `makeNotifier` builds a stack from the recipe, so any combination works without a new class. Keep every existing test green.","concepts":["Decorator","composition over inheritance","class explosion","decorator order","ownership with unique_ptr","Bridge vs Decorator"],"targets":["deep-inheritance"],"hints":["Count the classes you would need for every combination of 2 channels and 3 optional behaviours: 2 × 2 × 2 × 2 = 16, and the copy for SMS already exists. Each subclass level adds exactly one behaviour around `Base::send`. That is a wrapper hiding inside an inheritance chain.","Keep `EmailNotifier` and `SmsNotifier` as the only channels. Write a `NotifierDecorator` base that owns a `std::unique_ptr<Notifier>` and forwards to it, then three `final` decorators: `Retrying(inner, maxAttempts)`, `QuietHours(inner, startHour, endHour)` and `Logged(inner, log, label)`, each doing its one job before or after `forward(m)`.","Order is behaviour: the old logged class logs held messages too, so `Logged` must be outermost and `QuietHours` must wrap `Retrying`. Have `makeNotifier` split the recipe on `+`, build the channel from the first part, and wrap the stack once per later part in the order written; return `nullptr` for an unknown channel or layer. A quiet window may wrap midnight (22 to 7) or not (12 to 14)."],"prompt":"$1b","editorial":"$1c","legacy":[{"path":"notify.h","content":"$1d"}],"reference":[{"path":"notify.h","content":"$1e"}],"tests":[{"path":"behaviour.cpp","content":"$1f"}],"goalTests":[{"path":"goal.cpp","content":"$20"}],"par":176,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]

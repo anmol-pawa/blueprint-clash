@@ -1,0 +1,442 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+10:"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js"
+11:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+12:I[7668,["$2","$10","$11"],"RefactorClient"]
+1d:"ViewportBoundary"
+1e:I[97367,["$2"],"$1d"]
+1f:"MetadataBoundary"
+20:I[97367,["$2"],"$1f"]
+21:"$Sreact.suspense"
+22:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+9:X
+c:X
+c:C
+13:T720,# Copy-paste reports
+
+Finance asked for a CSV sales report. Then the wiki wanted Markdown, so someone copied `csv()`, renamed it `markdown()` and changed the formatting. Both work and the suite proves it. The warehouse now wants TSV, and every fix to the filtering or the sort order already has to be made in two places. Senior Review flags both functions as too long.
+
+**Your goal:** one skeleton, many formats (Template Method). The hidden goal tests write a new format using only the three hooks:
+
+```cpp
+class SalesReport {
+ public:
+  virtual ~SalesReport() = default;
+  // The fixed steps: skip voided lines, keep the region ("" = all), sort, total, emit. Not virtual.
+  std::string render(const std::vector<Sale>& sales, const std::string& region) const;
+
+ protected:
+  virtual std::string header(const std::string& region) const = 0;
+  virtual std::string row(const Sale& s) const = 0;
+  virtual std::string footer(int units, long long cents) const = 0;
+};
+
+class CsvReport final : public SalesReport { /* hooks only */ };
+class MarkdownReport final : public SalesReport { /* hooks only */ };
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green, byte for byte: the sort order, the skipped voided lines, CSV quoting and Markdown pipe escaping.
+- Keep the file name `reports.h` and the existing `SalesReports` class with `csv(region)` and `markdown(region)`.
+- Hidden goal tests define a TSV report with only `header`, `row` and `footer`, and check that it gets the filtering, sorting and totals for free, and that `CsvReport` and `MarkdownReport` match the old entry points.
+- You are scored on the suite staying green, the goal tests, the `long-function` findings removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+14:T101e,# Editorial: copy-paste reports
+
+## The smell
+`csv()` and `markdown()` are one algorithm written twice: select the lines, sort them, add them up, write them out. Duplicated code is not wrong today; it is wrong the day someone fixes the sort in one copy and not the other, and the reports disagree about the same numbers. Senior Review sees the symptom (two functions over 40 lines); the cause is that the fixed steps and the varying steps are tangled in each body.
+
+## Separate the skeleton from the hooks
+Diff the two functions line by line:
+- **Identical:** the voided-line filter, the region filter, the three-key sort, the totals. That is the skeleton.
+- **Different:** the header, how one row is written, the footer. Those are the hooks.
+- **Looks alike, is not:** the escaping loops. CSV quotes a field containing a comma or a quote and doubles inner quotes; Markdown backslash-escapes a pipe and leaves commas alone. They are two rules that happen to be loops over characters. Merging them changes output, and the suite catches it.
+
+The last group is the interview point of this module: only accidental differences are removed. Intentional differences become hooks (or helpers each hook calls).
+
+## The safe sequence
+1. Add `SalesReport` with `render` and the hooks. Move the filter and sort into its private `selectAndSort`. Nothing uses it yet; compile.
+2. Write `CsvReport` and point `SalesReports::csv` at it. Run the suite: the CSV tests check the skeleton and the CSV hooks together.
+3. Write `MarkdownReport` and point `markdown` at it. Run the suite again.
+4. Delete the old bodies. Each entry point is now one line.
+
+## Design notes and trade-offs
+- **Why non-virtual `render`?** This is the non-virtual interface idiom. If `render` were virtual, a format could override it and skip the voided-line filter, which is exactly the bug the skeleton exists to prevent. The base owns the order of steps; subclasses fill in blanks. Hooks are `protected` because callers have no reason to call `row` on its own.
+- **Template Method vs Strategy.** The alternative is composition: a `ReportFormat` interface with the three functions, passed to one `ReportRenderer`. Strategy lets you swap the format at run time and test the skeleton with a fake format without inheritance; Template Method keeps one object per format and is less wiring. With three tiny hooks and no run-time switching, Template Method is the lighter choice; if formats also needed per-instance configuration or the skeleton itself had variants, prefer Strategy. Both remove the duplication.
+- **Building strings vs streaming.** `render` returns a `std::string`, as the old API did. For large exports the next step is writing to a `std::ostream&`, which changes the hook signatures; the skeleton stays the same.
+- **Sorting a copy.** `selectAndSort` copies the matching lines so the caller's vector is untouched. For millions of lines, sort indices or pointers instead.
+
+## Over-applying it
+A base class for two five-line functions that will never gain a third sibling is more structure than the duplication it removes. The rule of three is a reasonable default: tolerate two copies, extract on the third, unless the copies are long, change together often (they did here), or have already drifted. Deep template-method hierarchies, where hooks call hooks across several levels, are harder to follow than the duplication they replaced.
+
+## Interview signal
+SDE II: extracts a base class and keeps the tests green. Senior: diffs the copies before merging, keeps the intentional differences (escaping) as hooks, makes the skeleton non-virtual so it cannot be bypassed, and can say when Strategy would be the better fit. Staff: talks about the cost of a format change across teams (who owns `SalesReport`, how a new format is reviewed) and about streaming large exports.
+
+## Follow-ups
+- A format needs a subtotal row per region. Is that a new hook, a new skeleton, or a different design?
+- Finance wants the CSV in the customer's currency. Which object learns about exchange rates?
+- How would you test the skeleton once, independently of any real format?
+15:Td6c,#pragma once
+#include <algorithm>
+#include <string>
+#include <vector>
+
+struct Sale {
+  std::string region;
+  std::string product;
+  int units;  // 0 or less: a voided line, never reported
+  long long cents;
+};
+
+// Finance asked for CSV; then the wiki wanted Markdown, so csv() was copied and edited. A third format
+// (TSV for the warehouse) is next, and every fix to the filtering or sorting has to be made twice already.
+class SalesReports {
+ public:
+  explicit SalesReports(std::vector<Sale> sales) : sales_(std::move(sales)) {}
+
+  // region "" means every region.
+  std::string csv(const std::string& region) const {
+    std::vector<Sale> rows;
+    for (const auto& s : sales_) {
+      if (s.units <= 0) continue;
+      if (!region.empty() && s.region != region) continue;
+      rows.push_back(s);
+    }
+    std::sort(rows.begin(), rows.end(), [](const Sale& a, const Sale& b) {
+      if (a.cents != b.cents) return a.cents > b.cents;
+      if (a.product != b.product) return a.product < b.product;
+      return a.region < b.region;
+    });
+    int units = 0;
+    long long cents = 0;
+    for (const auto& s : rows) {
+      units += s.units;
+      cents += s.cents;
+    }
+    std::string out = "region,product,units,cents\n";
+    for (const auto& s : rows) {
+      std::string product = s.product;
+      bool quote = false;
+      for (const char c : product)
+        if (c == ',' || c == '"') quote = true;
+      if (quote) {
+        std::string escaped = "\"";
+        for (const char c : product) {
+          if (c == '"') escaped += '"';
+          escaped += c;
+        }
+        product = escaped + "\"";
+      }
+      out += s.region + "," + product + ",";
+      out += std::to_string(s.units) + ",";
+      out += std::to_string(s.cents) + "\n";
+    }
+    out += "total,,";
+    out += std::to_string(units) + ",";
+    out += std::to_string(cents) + "\n";
+    return out;
+  }
+
+  std::string markdown(const std::string& region) const {
+    std::vector<Sale> rows;
+    for (const auto& s : sales_) {
+      if (s.units <= 0) continue;
+      if (!region.empty() && s.region != region) continue;
+      rows.push_back(s);
+    }
+    std::sort(rows.begin(), rows.end(), [](const Sale& a, const Sale& b) {
+      if (a.cents != b.cents) return a.cents > b.cents;
+      if (a.product != b.product) return a.product < b.product;
+      return a.region < b.region;
+    });
+    int units = 0;
+    long long cents = 0;
+    for (const auto& s : rows) {
+      units += s.units;
+      cents += s.cents;
+    }
+    std::string out = "## Sales: ";
+    out += region.empty() ? "all regions" : region;
+    out += "\n\n";
+    out += "| Region | Product | Units | Amount |\n";
+    out += "|---|---|---:|---:|\n";
+    for (const auto& s : rows) {
+      std::string product;
+      for (const char c : s.product) {
+        if (c == '|') product += '\\';
+        product += c;
+      }
+      const long long frac = s.cents % 100;
+      out += "| " + s.region + " | ";
+      out += product + " | ";
+      out += std::to_string(s.units) + " | $";
+      out += std::to_string(s.cents / 100) + "." + (frac < 10 ? "0" : "") + std::to_string(frac);
+      out += " |\n";
+    }
+    const long long frac = cents % 100;
+    out += "| **Total** | | ";
+    out += std::to_string(units) + " | $";
+    out += std::to_string(cents / 100) + "." + (frac < 10 ? "0" : "") + std::to_string(frac);
+    out += " |\n";
+    return out;
+  }
+
+ private:
+  std::vector<Sale> sales_;
+};
+16:Tf83,#pragma once
+#include <algorithm>
+#include <string>
+#include <vector>
+
+struct Sale {
+  std::string region;
+  std::string product;
+  int units;  // 0 or less: a voided line, never reported
+  long long cents;
+};
+
+// Template Method: `render` is the fixed skeleton (filter, sort, total, then emit), the hooks are the format.
+// `render` is deliberately not virtual, so no format can skip the filtering or reorder the steps.
+class SalesReport {
+ public:
+  virtual ~SalesReport() = default;
+
+  // region "" means every region.
+  std::string render(const std::vector<Sale>& sales, const std::string& region) const {
+    const std::vector<Sale> rows = selectAndSort(sales, region);
+    int units = 0;
+    long long cents = 0;
+    std::string out = header(region);
+    for (const auto& s : rows) {
+      units += s.units;
+      cents += s.cents;
+      out += row(s);
+    }
+    return out + footer(units, cents);
+  }
+
+ protected:
+  virtual std::string header(const std::string& region) const = 0;
+  virtual std::string row(const Sale& s) const = 0;
+  virtual std::string footer(int units, long long cents) const = 0;
+
+ private:
+  static std::vector<Sale> selectAndSort(const std::vector<Sale>& sales, const std::string& region) {
+    std::vector<Sale> rows;
+    for (const auto& s : sales)
+      if (s.units > 0 && (region.empty() || s.region == region)) rows.push_back(s);
+    std::sort(rows.begin(), rows.end(), [](const Sale& a, const Sale& b) {
+      if (a.cents != b.cents) return a.cents > b.cents;
+      if (a.product != b.product) return a.product < b.product;
+      return a.region < b.region;
+    });
+    return rows;
+  }
+};
+
+// RFC 4180 style: a field with a comma or a quote is quoted, and quotes inside it are doubled.
+inline std::string csvField(const std::string& text) {
+  if (text.find_first_of(",\"") == std::string::npos) return text;
+  std::string out = "\"";
+  for (const char c : text) {
+    if (c == '"') out += '"';
+    out += c;
+  }
+  return out + "\"";
+}
+
+// A pipe would end a Markdown table cell, so it is escaped; commas are fine.
+inline std::string markdownCell(const std::string& text) {
+  std::string out;
+  for (const char c : text) {
+    if (c == '|') out += '\\';
+    out += c;
+  }
+  return out;
+}
+
+inline std::string dollars(long long cents) {
+  const long long frac = cents % 100;
+  return "$" + std::to_string(cents / 100) + "." + (frac < 10 ? "0" : "") + std::to_string(frac);
+}
+
+class CsvReport final : public SalesReport {
+ protected:
+  std::string header(const std::string&) const override { return "region,product,units,cents\n"; }
+  std::string row(const Sale& s) const override {
+    return s.region + "," + csvField(s.product) + "," + std::to_string(s.units) + "," + std::to_string(s.cents) + "\n";
+  }
+  std::string footer(int units, long long cents) const override {
+    return "total,," + std::to_string(units) + "," + std::to_string(cents) + "\n";
+  }
+};
+
+class MarkdownReport final : public SalesReport {
+ protected:
+  std::string header(const std::string& region) const override {
+    return "## Sales: " + (region.empty() ? std::string("all regions") : region) +
+           "\n\n| Region | Product | Units | Amount |\n|---|---|---:|---:|\n";
+  }
+  std::string row(const Sale& s) const override {
+    return "| " + s.region + " | " + markdownCell(s.product) + " | " + std::to_string(s.units) + " | " + dollars(s.cents) + " |\n";
+  }
+  std::string footer(int units, long long cents) const override {
+    return "| **Total** | | " + std::to_string(units) + " | " + dollars(cents) + " |\n";
+  }
+};
+
+// The old entry points, kept for existing callers; each is now one line.
+class SalesReports {
+ public:
+  explicit SalesReports(std::vector<Sale> sales) : sales_(std::move(sales)) {}
+
+  std::string csv(const std::string& region) const { return CsvReport().render(sales_, region); }
+  std::string markdown(const std::string& region) const { return MarkdownReport().render(sales_, region); }
+
+ private:
+  std::vector<Sale> sales_;
+};
+17:Tc9a,#include "bp_test.h"
+#include "reports.h"
+
+namespace {
+SalesReports sample() {
+  return SalesReports({
+      {"EU", "Mug", 3, 3600},
+      {"US", "Tee", 2, 4000},
+      {"EU", "Cap", 1, 1205},
+      {"US", "Mug", 1, 1205},
+      {"EU", "Void", 0, 9999},
+      {"EU", "Pen", -2, -400},
+  });
+}
+}  // namespace
+
+TEST(Csv, AllRegionsSortedByAmountThenProductThenRegion) {
+  EXPECT_EQ(sample().csv(""), std::string("region,product,units,cents\n"
+                                          "US,Tee,2,4000\n"
+                                          "EU,Mug,3,3600\n"
+                                          "EU,Cap,1,1205\n"
+                                          "US,Mug,1,1205\n"
+                                          "total,,7,10010\n"));
+}
+
+TEST(Csv, FiltersByRegion) {
+  EXPECT_EQ(sample().csv("EU"), std::string("region,product,units,cents\n"
+                                            "EU,Mug,3,3600\n"
+                                            "EU,Cap,1,1205\n"
+                                            "total,,4,4805\n"));
+}
+
+TEST(Csv, QuotesCommasAndDoublesQuotes) {
+  const SalesReports r({{"EU", "Mug, large", 1, 900}, {"EU", "The \"Pro\" pen", 1, 500}});
+  EXPECT_EQ(r.csv(""), std::string("region,product,units,cents\n"
+                                   "EU,\"Mug, large\",1,900\n"
+                                   "EU,\"The \"\"Pro\"\" pen\",1,500\n"
+                                   "total,,2,1400\n"));
+}
+
+TEST(Markdown, AllRegionsWithMoney) {
+  EXPECT_EQ(sample().markdown(""), std::string("## Sales: all regions\n\n"
+                                               "| Region | Product | Units | Amount |\n"
+                                               "|---|---|---:|---:|\n"
+                                               "| US | Tee | 2 | $40.00 |\n"
+                                               "| EU | Mug | 3 | $36.00 |\n"
+                                               "| EU | Cap | 1 | $12.05 |\n"
+                                               "| US | Mug | 1 | $12.05 |\n"
+                                               "| **Total** | | 7 | $100.10 |\n"));
+}
+
+TEST(Markdown, PipesAreEscapedCommasAreNot) {
+  const SalesReports r({{"US", "Mug | large", 1, 900}, {"US", "Cap, red", 1, 5}});
+  EXPECT_EQ(r.markdown("US"), std::string("## Sales: US\n\n"
+                                          "| Region | Product | Units | Amount |\n"
+                                          "|---|---|---:|---:|\n"
+                                          "| US | Mug \\| large | 1 | $9.00 |\n"
+                                          "| US | Cap, red | 1 | $0.05 |\n"
+                                          "| **Total** | | 2 | $9.05 |\n"));
+}
+
+TEST(Filter, VoidedLinesAreSkipped) {
+  const SalesReports r({{"EU", "Void", 0, 9999}, {"EU", "Refund", -1, -500}});
+  EXPECT_EQ(r.csv("EU"), std::string("region,product,units,cents\ntotal,,0,0\n"));
+  EXPECT_EQ(r.markdown("EU"), std::string("## Sales: EU\n\n| Region | Product | Units | Amount |\n|---|---|---:|---:|\n"
+                                          "| **Total** | | 0 | $0.00 |\n"));
+}
+
+TEST(Filter, UnknownRegionGivesAnEmptyReport) {
+  EXPECT_EQ(sample().csv("APAC"), std::string("region,product,units,cents\ntotal,,0,0\n"));
+}
+18:T801,#include <string>
+#include <type_traits>
+#include <vector>
+#include "bp_test.h"
+#include "reports.h"
+
+namespace {
+// The warehouse's format, written only as the three hooks. Filtering, sorting and totals must come free.
+class TsvReport final : public SalesReport {
+ protected:
+  std::string header(const std::string& region) const override { return "#" + (region.empty() ? std::string("*") : region) + "\n"; }
+  std::string row(const Sale& s) const override { return s.product + "\t" + std::to_string(s.units) + "\t" + std::to_string(s.cents) + "\n"; }
+  std::string footer(int units, long long cents) const override { return "=\t" + std::to_string(units) + "\t" + std::to_string(cents) + "\n"; }
+};
+
+std::vector<Sale> sales() {
+  return {{"EU", "Mug", 3, 3600}, {"US", "Tee", 2, 4000}, {"EU", "Cap", 1, 1205}, {"EU", "Bag", 1, 1205}, {"EU", "Void", 0, 9999}};
+}
+}  // namespace
+
+TEST(Goal, SalesReportIsAnAbstractBase) {
+  static_assert(std::is_abstract<SalesReport>::value, "SalesReport must be abstract");
+  static_assert(std::has_virtual_destructor<SalesReport>::value, "SalesReport needs a virtual destructor");
+  EXPECT_TRUE(true);
+}
+
+TEST(Goal, NewFormatGetsFilteringAndSortingFree) {
+  const TsvReport tsv;
+  EXPECT_EQ(tsv.render(sales(), "EU"), std::string("#EU\nMug\t3\t3600\nBag\t1\t1205\nCap\t1\t1205\n=\t5\t6010\n"));
+}
+
+TEST(Goal, NewFormatGetsTotalsFree) {
+  const TsvReport tsv;
+  EXPECT_EQ(tsv.render(sales(), ""), std::string("#*\nTee\t2\t4000\nMug\t3\t3600\nBag\t1\t1205\nCap\t1\t1205\n=\t7\t10010\n"));
+  EXPECT_EQ(tsv.render({}, "US"), std::string("#US\n=\t0\t0\n"));
+}
+
+TEST(Goal, ConcreteReportsMatchTheOldEntryPoints) {
+  const SalesReports facade(sales());
+  EXPECT_EQ(CsvReport().render(sales(), "EU"), facade.csv("EU"));
+  EXPECT_EQ(MarkdownReport().render(sales(), ""), facade.markdown(""));
+}
+
+TEST(Goal, ReportsWorkThroughTheBase) {
+  const CsvReport csv;
+  const SalesReport& base = csv;
+  EXPECT_EQ(base.render({{"US", "Pen", 1, 150}}, ""), std::string("region,product,units,cents\nUS,Pen,1,150\ntotal,,1,150\n"));
+}
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"bundle":{"id":"report-template","title":"Copy-paste reports: one skeleton, many formats","goal":"Pull the shared steps of `csv()` and `markdown()` (filter, sort, total) into a `SalesReport` base whose non-virtual `render` calls three format hooks (Template Method). `CsvReport` and `MarkdownReport` supply only the hooks, so a new format is three small functions. Keep every existing test green.","concepts":["Template Method","non-virtual interface","remove duplication","intentional vs accidental differences","refactoring under a green suite"],"targets":["long-function"],"hints":["Put `csv()` and `markdown()` side by side and mark every line that differs. The filter, the sort and the totals are identical; the header, each row and the footer differ. The identical part is the skeleton, the differing parts are the hooks.","Declare `SalesReport` with a virtual destructor, a public non-virtual `render(sales, region)` and three protected pure virtual hooks: `header(region)`, `row(sale)`, `footer(units, cents)`. Move the filter and sort into a private helper of the base. Then write `CsvReport` and `MarkdownReport` as `final` classes with only the hooks.","The escaping is not duplication: CSV quotes commas and doubles quotes, Markdown escapes pipes. Give each its own helper (`csvField`, `markdownCell`) called from that format's `row`. Finally `SalesReports::csv` becomes `return CsvReport().render(sales_, region);`."],"prompt":"$13","editorial":"$14","legacy":[{"path":"reports.h","content":"$15"}],"reference":[{"path":"reports.h","content":"$16"}],"tests":[{"path":"behaviour.cpp","content":"$17"}],"goalTests":[{"path":"goal.cpp","content":"$18"}],"par":218,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}],["$L19","$L1a"],"$L1b"]}],"p":"$@1c","v":null,"s":"$9"}}]]
+d:[["children",{"s":{"n":"id","t":"d","k":"report-template","s":[]},"h":65632,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@e","v":"$c","s":"$9"},"c":"$Qf"}]]
+a:[["children",{"s":"refactor","h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":131152,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L20",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$21",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Copy-paste reports: one skeleton, many formats: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L22","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@23","v":null,"s":"$9"}},"a":"$@24","u":"$@25","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+26:I[97367,["$2"],"OutletBoundary"]
+19:["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3ocgi77epmool.js","async":true}]
+1a:["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true}]
+1b:["$","$L26",null,{"children":["$","$21",null,{"name":"Next.MetadataOutlet","children":"$@27"}]}]
+9:300
+27:null
+25:true
+9:C
+24:0
+e:"$undefined"
+b:"$undefined"
+8:"$undefined"
+23:"$undefined"
+1c:"$undefined"

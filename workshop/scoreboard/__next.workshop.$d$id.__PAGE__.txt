@@ -1,0 +1,1323 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+10:"/blueprint-clash/_next/static/chunks/2q9qzwzujh2my.js"
+11:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+12:I[65612,["$2","$10","$11"],"WorkshopClient"]
+28:"ViewportBoundary"
+29:I[97367,["$2"],"$28"]
+2a:"MetadataBoundary"
+2b:I[97367,["$2"],"$2a"]
+2c:"$Sreact.suspense"
+2d:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+9:X
+c:X
+c:C
+13:T65d,# Cricket scoreboard
+
+A broadcaster wants the engine behind its live cricket scoreboard. A scorer at the ground records every delivery as it happens; the engine keeps the score, the batters' cards and who is on strike, decides when an innings and the match are over, and **tells everybody who is watching** (the TV graphic, the website ticker, the commentary feed) what just happened. There is no screen and no network here: the tests call one interface and subscribe their own listeners.
+
+What you know so far:
+
+- Two teams; each player bats in the order they were added. A limited number of overs per innings.
+- The scorer records one delivery at a time: how many runs, whether it was a wide, a no-ball, byes or leg byes, and whether the batter is out.
+- The scoreboard shows runs, wickets, balls and extras, each batter's runs and balls faced, and who is on strike.
+- Screens subscribe to updates and must be told about every ball, wicket, over, innings and the result.
+
+Your task: design and implement it behind `cricket::Match` in `api.h`. Ask the interviewer before you write anything: "which deliveries count as a ball, and for whom?", "when do the batters change ends?", "where does a new batter come in?", "when is an innings over and how is the result worded?" and "what exactly does a listener receive, and in what order?" are where first drafts go wrong. Expect two follow-up requests once you are done: bowlers with their figures and rules, and the umpires overturning a decision so the scorer must take a ball back. The second is much easier if the score is something you can rebuild from what the scorer recorded.
+14:T1aa1,# Editorial: Cricket scoreboard
+
+## Requirements
+Functional: add players to two teams; start the match; record deliveries one at a time; read each innings' score, every batter's card, who is on strike and the result; let screens subscribe to the updates. Then bowlers with their figures and rules, and then taking the last ball back.
+
+Hidden in the brief and revealed by good questions: how each kind of delivery counts for the team, the batter, the over and the balls faced (a no-ball is faced but not legal, a wide is neither); that the batters cross on odd runs but not on the penalty run, and change ends after every over; that the new batter comes in at the end of the batter who is out; the three ways an innings ends (all out with one batter left, overs used, target passed) and how the result and its margin are worded; the exact order and content of the events, and that the match must not keep a listener alive; the limits and the order of the statuses.
+
+**Change Storm 1, bowlers:** each over needs a bowler from the fielding side chosen before its first delivery; no two overs in a row, no more than a fifth of the overs (rounded up); figures with runs conceded (byes are not the bowler's) and maidens (complete overs only).
+
+**Change Storm 2, undo:** take back the last ball, repeatedly, across innings and after the match ended, as if it had never been bowled, forgetting bowler choices made after it; listeners hear one Undo event and nothing else.
+
+## Reference design
+`MatchImpl` is the facade and does no arithmetic: it checks each call in the documented order, records it, applies it and publishes what happened. `DeliveryRules` is a set of small pure predicates (legal, faced, team runs, batter runs, extras, bowler runs, crossed), so every number on the card comes from one place. `Lineup` owns the teams. `Innings` applies a delivery to one innings: score, batter cards, ends and the next batter in. `MatchState` folds deliveries into the match: it decides when an innings ends, moves to the second innings, works out the result, and **returns** the events a delivery caused. `EventHub` is the Observer subject; it holds `weak_ptr`s, sends each event to every listener in order and skips the ones whose owners have gone. `MatchReadout` answers the queries from the current state, which keeps both halves of the facade small.
+
+Storm 1 added `BowlingFigures` (current and previous bowler, figures, maidens), `BowlerRotation` (who may bowl next) and a two-class `BowlerRequirement` Strategy, so the base match and the bowling match differ by one object passed to the constructor. `Innings`, the events and the hub were not edited. Storm 2 added `ActionLog`: every bowler choice and delivery in order. Undo drops the last ball and everything after it, builds a fresh `MatchState` and replays the rest; because the state returns events instead of sending them, the replay is silent and only the Undo event is published.
+
+## Alternatives
+- **The match calls the screens directly.** Fewer classes, but every new screen edits the match, and the match now depends on display code. Observer costs one interface and a written-down event order.
+- **Listeners as `shared_ptr` or raw pointers.** `shared_ptr` keeps closed screens alive and talking; raw pointers dangle unless every caller unsubscribes on time. `weak_ptr` matches the real ownership.
+- **Undo with inverse commands.** Each delivery would need an exact inverse: the run total, the batter's card, the ends (twice, for crossing and for the over), the new batter, the bowler's over, the maiden, the innings change. Every one is a chance to drift. Replay has one code path.
+- **Undo with snapshots (Memento).** Correct and O(1) per undo, at the price of a copy of the state per ball. A fine choice when replay is too slow, for example a long Test match on a small device; here the log is a few hundred entries.
+- **One big `switch (ball.extra)` in the match.** Natural for a first draft, but the bowler's runs, the batter's runs, the balls faced and the over all need their own case lists, and they end up in four places.
+
+## Trade-offs
+- **Events returned, then published.** Makes silent replay and testing easy; the facade must remember to publish, and the hub sees a whole delivery at once, which is what the event-by-event order needs.
+- **Fixed event order.** Screens can rely on 'Ball before Wicket before OverEnd', and each event carries the score after the delivery. The cost is that the order is part of the contract and every change to it is a breaking change.
+- **Synchronous listeners.** Simple and deterministic, but a slow screen slows the scorer. A queue per subscriber fixes that and introduces lag and ordering questions.
+- **Replay on undo.** O(balls) per undo, correct by construction. A long match with frequent corrections would want snapshots every over and replay from the last one.
+- **Derived maidens and over limits.** Kept as counts in `BowlingFigures` and rebuilt with everything else on undo, so they never need correcting by hand.
+
+## What breaks at 10x
+- **Many screens:** synchronous calls to thousands of listeners make the scorer wait. Publish to a queue or broker and let each screen consume at its own pace, with a sequence number so it can detect gaps.
+- **Long matches and many undos:** replay grows with the match. Snapshot the state at each over end and replay from the last snapshot.
+- **Many matches:** one `MatchImpl` per match, sharded by match id; the log is the durable record, the state is a cache that can always be rebuilt.
+- **Viewers at scale:** fan out through edge servers holding the latest snapshot; late joiners get the snapshot, not the event history; an undo is a correction event with a new snapshot.
+- **More formats and dismissals:** run outs, Test matches and rain rules touch `DeliveryRules`, `Innings` and the innings-end check, which is why they are separate.
+
+## Level signals
+- **SDE II:** the counting rules right (legal, faced, extras), strike that changes on odd runs and at the over, the new batter at the right end, the three innings endings and a correct result. A listener interface instead of direct calls, with the events in a stated order.
+- **Senior:** `weak_ptr` listeners with a reason, events computed separately from sending them, bowler rules as their own object, maidens only for complete overs, and undo that is exact across overs and innings because state is rebuilt from the scorer's record. Tests that check event order and listener lifetime.
+- **Staff:** frames replay versus inverse commands versus snapshots with their costs, the event order as a public contract, live fan-out to millions with sequence numbers and snapshots for late joiners, corrections as events, and an authoritative scorer instead of merging two logs, naming what each choice gives up.
+15:T17e7,#pragma once
+// Public API for the Cricket scoreboard problem. The hidden tests only use what is declared here.
+// You implement cricket::makeMatch() (in any of your .cpp files); everything behind it is your design.
+#include <memory>
+#include <string>
+
+namespace cricket {
+
+enum class Status {
+  Ok,
+  InvalidInput,       // a bad name, team number or ball (see Ball)
+  DuplicatePlayer,    // a player with this name is already in either team
+  TeamFull,           // the team already has kMaxPlayers players
+  AlreadyStarted,     // addPlayer() or start() after start()
+  NotStarted,         // the match has not started
+  MatchOver,          // the match has finished
+  AlreadySubscribed,  // this listener is already subscribed
+  NotSubscribed,      // unsubscribe() of a listener that is not subscribed
+  // (storm 1)
+  UnknownPlayer,      // no player with this name
+  WrongTeam,          // the bowler belongs to the batting team
+  OverInProgress,     // a bowler cannot be changed once the over has had a delivery
+  ConsecutiveOvers,   // the bowler bowled the previous over of this innings
+  OverLimit,          // the bowler has bowled their maximum number of overs
+  NoBowler,           // bowl() before a bowler was chosen for the over
+  // (storm 2)
+  NothingToUndo,      // undoLastBall() with no ball bowled in the match
+};
+
+constexpr int kMinPlayers = 2;
+constexpr int kMaxPlayers = 11;
+constexpr int kBallsPerOver = 6;
+
+enum class Extra { None, Wide, NoBall, Bye, LegBye };
+
+// One delivery as the scorer records it.
+//   runs: what the batters ran or the boundary they hit, 0 to 6.
+//   extra None:   runs go to the striker and the team; a legal ball, faced by the striker.
+//   extra Wide:   the team gets 1 + runs, the striker gets nothing; NOT a legal ball and NOT faced.
+//   extra NoBall: the team gets 1 + runs and the striker gets the runs; NOT a legal ball, but faced by the striker.
+//   extra Bye or LegBye: runs (1 to 6, never 0) go to the team only; a legal ball, faced by the striker.
+//   wicket: the striker is out. Only on a ball with extra None and 0 runs.
+// Anything else is InvalidInput. The batters swap ends when `runs` is odd (the 1-run penalty of a wide or no-ball is
+// not run). After the 6th legal ball of an over they swap ends again: the over is bowled from the other end.
+struct Ball {
+  int runs = 0;
+  Extra extra = Extra::None;
+  bool wicket = false;
+};
+
+struct Score {
+  int runs = 0;
+  int wickets = 0;
+  int balls = 0;   // legal balls
+  int extras = 0;  // wides (1 + runs), the no-ball penalty (1), byes and leg byes
+};
+
+struct BatterCard {
+  int runs = 0;
+  int balls = 0;  // balls faced: legal balls and no-balls, never wides
+  bool out = false;
+};
+
+enum class Outcome { InProgress, FirstTeamWon, SecondTeamWon, Tie };
+
+struct Result {
+  Outcome outcome = Outcome::InProgress;
+  int margin = 0;  // FirstTeamWon: by runs; SecondTeamWon: by wickets in hand; otherwise 0
+};
+
+enum class EventKind { Ball, Wicket, OverEnd, InningsEnd, MatchEnd, Undo };
+
+// What a listener is told. runs/wickets/balls are the innings' score AFTER the delivery.
+// batter: for Ball the striker who faced it; for Wicket the batter who is out; otherwise empty.
+struct Event {
+  EventKind kind = EventKind::Ball;
+  int innings = 0;
+  int runs = 0;
+  int wickets = 0;
+  int balls = 0;
+  std::string batter;
+};
+
+class ScoreListener {
+ public:
+  virtual ~ScoreListener() = default;
+  virtual void onEvent(const Event& event) = 0;
+};
+
+// A limited-overs cricket match between team 0 and team 1, scored ball by ball. Single-threaded, deterministic; a refused
+// call changes nothing.
+//
+// addPlayer(team, name): AlreadyStarted, InvalidInput (team not 0 or 1, name empty or longer than 32 characters),
+//   DuplicatePlayer (in either team), TeamFull. The batting order is the order players were added.
+// start(): AlreadyStarted, InvalidInput (a team has fewer than kMinPlayers). Team 0 bats first; its first two players open,
+//   the first on strike.
+// bowl(ball): NotStarted, MatchOver, InvalidInput. When the striker is out the next batter in the order takes their place
+//   (at the same end). An innings ends when the batting team is all out (every player but one is out), when its overs
+//   are used up, or, in the second innings, as soon as its runs pass the first innings' runs. Then team 1 bats with its
+//   first two players. After the second innings the match is over.
+//
+// Listeners: subscribe(listener): InvalidInput (null), AlreadySubscribed. unsubscribe(listener): NotSubscribed. The match
+//   does NOT keep listeners alive: a listener its owner has dropped is skipped. Each event goes to every listener, in
+//   subscription order, before the next event is sent.
+//   For every delivery, in this order: Ball; Wicket if the striker was out; OverEnd if it was the over's 6th legal ball;
+//   InningsEnd if the innings ended; MatchEnd if the match ended. Every one of them carries the score after the delivery.
+//
+// result(): InProgress until the match is over. Then FirstTeamWon by (first runs - second runs) runs, SecondTeamWon by
+//   (players in team 1 - 1 - wickets lost) wickets, or Tie on equal runs.
+// score(innings): innings 0 or 1, zeros before it starts or for any other number. batter(name): zeros for a player who
+//   has not batted or an unknown name. striker()/nonStriker(): empty before the start and after the match is over.
+class Match {
+ public:
+  virtual ~Match() = default;
+  virtual Status addPlayer(int team, const std::string& name) = 0;
+  virtual Status start() = 0;
+  virtual Status bowl(const Ball& ball) = 0;
+  virtual Status subscribe(const std::shared_ptr<ScoreListener>& listener) = 0;
+  virtual Status unsubscribe(const std::shared_ptr<ScoreListener>& listener) = 0;
+  virtual Score score(int innings) const = 0;
+  virtual BatterCard batter(const std::string& name) const = 0;
+  virtual std::string striker() const = 0;
+  virtual std::string nonStriker() const = 0;
+  virtual Result result() const = 0;
+};
+
+// oversPerInnings is 1 to 50, otherwise nullptr.
+std::unique_ptr<Match> makeMatch(int oversPerInnings);
+
+}  // namespace cricket
+16:T676,#pragma once
+// Change Storm 1: bowlers and bowling figures.
+#include "api.h"
+
+namespace cricket {
+
+struct BowlerCard {
+  int balls = 0;    // legal balls bowled
+  int runs = 0;     // runs conceded: runs off the bat, wides (1 + runs) and the no-ball penalty (1). Byes and leg byes are NOT charged.
+  int wickets = 0;  // every wicket in this match is the bowler's
+  int maidens = 0;  // complete overs (6 legal balls) by this bowler that conceded 0 runs
+};
+
+// makeBowlingMatch(oversPerInnings) is a match with everything makeMatch() has, plus bowlers.
+//
+// setBowler(name) chooses who bowls the current over. CHECK ORDER: NotStarted, MatchOver, UnknownPlayer, WrongTeam (the
+// bowler is in the batting team), OverInProgress (the current over has already had a delivery, legal or not),
+// ConsecutiveOvers (the same bowler bowled the previous over of this innings), OverLimit (the bowler has already bowled
+// maxOversPerBowler complete overs in this innings). Before the over's first delivery the choice can be changed freely.
+// maxOversPerBowler is oversPerInnings / 5 rounded UP (a 20-over match: 4; a 6-over match: 2; a 1-over match: 1).
+// bowl(ball): NotStarted, MatchOver, InvalidInput, then NoBowler when no bowler has been chosen for the current over.
+// A new over and a new innings start with no bowler. bowler(name): zeros for an unknown name or someone who has not bowled.
+class BowlingMatch : public Match {
+ public:
+  virtual Status setBowler(const std::string& name) = 0;
+  virtual BowlerCard bowler(const std::string& name) const = 0;
+};
+
+std::unique_ptr<BowlingMatch> makeBowlingMatch(int oversPerInnings);
+
+}  // namespace cricket
+17:T459,#pragma once
+// Change Storm 2: the umpires overturn a decision, so the scorer must take back the last ball.
+#include "api_storm1.h"
+
+namespace cricket {
+
+// makeCorrectableMatch(oversPerInnings) is a bowling match that can take back its last ball.
+//
+// undoLastBall(): NotStarted, NothingToUndo (no ball has been bowled in the match). Afterwards EVERYTHING is as if that
+// ball had never been bowled: scores, batter and bowler cards, who is on strike, the over and its bowler, an innings or
+// match it had ended (undo can reopen a finished match), and the result. A bowler chosen AFTER that ball (for the next
+// over) is forgotten too; bowler choices made before it stay. Repeated undos walk further back, across innings.
+// Listeners are told exactly one event: Undo, carrying the innings and score that are current after the undo. They are
+// NOT told about anything the match does internally to get there.
+class CorrectableMatch : public BowlingMatch {
+ public:
+  virtual Status undoLastBall() = 0;
+};
+
+std::unique_ptr<CorrectableMatch> makeCorrectableMatch(int oversPerInnings);
+
+}  // namespace cricket
+18:T2c9e,#include <memory>
+#include <string>
+#include <vector>
+
+#include "api.h"
+#include "bp_test.h"
+
+namespace {
+using cricket::Ball;
+using cricket::Extra;
+using cricket::Status;
+
+#define IS(call, expected) EXPECT_TRUE((call) == Status::expected)
+
+const Ball kDot{0, Extra::None, false};
+const Ball kOut{0, Extra::None, true};
+Ball runs(int n) { return Ball{n, Extra::None, false}; }
+Ball extra(Extra kind, int n) { return Ball{n, kind, false}; }
+
+// Writes every event it hears as "kind:innings:runs/wickets:balls:batter" into a shared log.
+class Recorder : public cricket::ScoreListener {
+ public:
+  Recorder(std::string tag, std::shared_ptr<std::vector<std::string>> log) : tag_(std::move(tag)), log_(std::move(log)) {}
+  void onEvent(const cricket::Event& e) override {
+    static const char* kNames[] = {"Ball", "Wicket", "Over", "Innings", "Match", "Undo"};
+    log_->push_back(tag_ + kNames[static_cast<int>(e.kind)] + ":" + std::to_string(e.innings) + ":" + std::to_string(e.runs) + "/" +
+                    std::to_string(e.wickets) + ":" + std::to_string(e.balls) + (e.batter.empty() ? "" : ":" + e.batter));
+  }
+
+ private:
+  std::string tag_;
+  std::shared_ptr<std::vector<std::string>> log_;
+};
+
+std::string join(const std::vector<std::string>& xs) {
+  std::string out;
+  for (const auto& x : xs) out += (out.empty() ? "" : " ") + x;
+  return out;
+}
+
+// Team 0 is a1..aN, team 1 is b1..bN, started.
+std::unique_ptr<cricket::Match> started(int overs, int players) {
+  auto m = cricket::makeMatch(overs);
+  for (int i = 1; i <= players; ++i) {
+    m->addPlayer(0, "a" + std::to_string(i));
+    m->addPlayer(1, "b" + std::to_string(i));
+  }
+  m->start();
+  return m;
+}
+
+std::string ends(const cricket::Match& m) { return m.striker() + "|" + m.nonStriker(); }
+}  // namespace
+
+TEST(Setup, PlayersAndStartCheckInTheDocumentedOrder) {
+  EXPECT_TRUE(cricket::makeMatch(0) == nullptr);
+  EXPECT_TRUE(cricket::makeMatch(51) == nullptr);
+  EXPECT_TRUE(cricket::makeMatch(1) != nullptr);
+  EXPECT_TRUE(cricket::makeMatch(50) != nullptr);
+  auto m = cricket::makeMatch(2);
+  IS(m->bowl(kDot), NotStarted);
+  IS(m->addPlayer(2, "x"), InvalidInput);
+  IS(m->addPlayer(-1, "x"), InvalidInput);
+  IS(m->addPlayer(0, ""), InvalidInput);
+  IS(m->addPlayer(0, std::string(33, 'x')), InvalidInput);
+  IS(m->addPlayer(0, std::string(32, 'x')), Ok);
+  IS(m->addPlayer(0, "ann"), Ok);
+  IS(m->addPlayer(1, "ann"), DuplicatePlayer);
+  IS(m->addPlayer(0, "ann"), DuplicatePlayer);
+  IS(m->addPlayer(1, "ben"), Ok);
+  IS(m->start(), InvalidInput);
+  EXPECT_EQ(m->striker(), std::string());
+  for (int i = 0; i < 10; ++i) IS(m->addPlayer(1, "b" + std::to_string(i)), Ok);
+  IS(m->addPlayer(1, "b10"), TeamFull);
+  IS(m->addPlayer(1, "ann"), DuplicatePlayer);  // a duplicate is reported before a full team
+  IS(m->addPlayer(1, ""), InvalidInput);
+  IS(m->start(), Ok);
+  IS(m->start(), AlreadyStarted);
+  IS(m->addPlayer(0, "late"), AlreadyStarted);
+  EXPECT_EQ(m->striker(), std::string(32, 'x'));
+  EXPECT_EQ(m->nonStriker(), std::string("ann"));
+  EXPECT_EQ(m->result().outcome == cricket::Outcome::InProgress, true);
+}
+
+TEST(Balls, ImpossibleDeliveriesAreRefusedAndChangeNothing) {
+  auto m = started(2, 3);
+  IS(m->bowl(runs(-1)), InvalidInput);
+  IS(m->bowl(runs(7)), InvalidInput);
+  IS(m->bowl(extra(Extra::Bye, 0)), InvalidInput);
+  IS(m->bowl(extra(Extra::LegBye, 0)), InvalidInput);
+  IS(m->bowl(extra(Extra::Wide, 7)), InvalidInput);
+  IS(m->bowl(Ball{1, Extra::None, true}), InvalidInput);
+  IS(m->bowl(Ball{0, Extra::Wide, true}), InvalidInput);
+  IS(m->bowl(Ball{0, Extra::NoBall, true}), InvalidInput);
+  IS(m->bowl(Ball{1, Extra::Bye, true}), InvalidInput);
+  const auto s = m->score(0);
+  EXPECT_EQ(s.runs + s.wickets + s.balls + s.extras, 0);
+  EXPECT_EQ(m->batter("a1").balls, 0);
+  IS(m->bowl(extra(Extra::Bye, 6)), Ok);
+  IS(m->bowl(extra(Extra::Wide, 6)), Ok);
+  IS(m->bowl(runs(6)), Ok);
+  EXPECT_EQ(m->score(0).runs, 19);
+}
+
+TEST(Scoring, RunsExtrasAndBallsFollowTheKindOfDelivery) {
+  auto m = started(5, 3);
+  IS(m->bowl(runs(4)), Ok);                  // a1 4 (1 ball)
+  IS(m->bowl(extra(Extra::Wide, 0)), Ok);    // +1 extra, not legal, not faced
+  IS(m->bowl(extra(Extra::Wide, 2)), Ok);    // +3 extras
+  IS(m->bowl(extra(Extra::NoBall, 2)), Ok);  // +1 extra, a1 +2, faced, not legal
+  IS(m->bowl(extra(Extra::Bye, 2)), Ok);     // +2 extras, legal, faced
+  IS(m->bowl(extra(Extra::LegBye, 4)), Ok);  // +4 extras, legal, faced
+  const auto s = m->score(0);
+  EXPECT_EQ(s.runs, 4 + 1 + 3 + 3 + 2 + 4);
+  EXPECT_EQ(s.extras, 1 + 3 + 1 + 2 + 4);
+  EXPECT_EQ(s.balls, 3);
+  EXPECT_EQ(s.wickets, 0);
+  EXPECT_EQ(m->batter("a1").runs, 6);
+  EXPECT_EQ(m->batter("a1").balls, 4);
+  EXPECT_EQ(m->batter("a2").balls, 0);
+  EXPECT_EQ(m->batter("a2").out, false);
+  EXPECT_EQ(m->batter("a3").balls + m->batter("nobody").runs, 0);
+  EXPECT_EQ(m->score(1).runs + m->score(2).runs + m->score(-1).runs, 0);
+}
+
+TEST(Strike, OddRunsCrossAndThePenaltyRunIsNotRun) {
+  auto m = started(5, 3);
+  EXPECT_EQ(ends(*m), std::string("a1|a2"));
+  IS(m->bowl(runs(1)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  IS(m->bowl(extra(Extra::Wide, 0)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  IS(m->bowl(extra(Extra::NoBall, 0)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  IS(m->bowl(extra(Extra::Wide, 1)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a1|a2"));
+  IS(m->bowl(extra(Extra::LegBye, 3)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  IS(m->bowl(runs(4)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  IS(m->bowl(runs(5)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a1|a2"));
+  EXPECT_EQ(m->batter("a2").runs, 9);
+  EXPECT_EQ(m->batter("a2").balls, 3);  // the no-ball, the four and the five; never the wides
+  EXPECT_EQ(m->batter("a1").balls, 2);
+}
+
+TEST(Strike, TheOverIsBowledFromTheOtherEnd) {
+  auto m = started(5, 3);
+  for (int i = 0; i < 5; ++i) IS(m->bowl(kDot), Ok);
+  IS(m->bowl(extra(Extra::Wide, 0)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a1|a2"));
+  IS(m->bowl(kDot), Ok);  // the 6th legal ball: ends change
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  for (int i = 0; i < 5; ++i) IS(m->bowl(kDot), Ok);
+  IS(m->bowl(runs(1)), Ok);  // a single off the last ball keeps the striker on strike for the next over
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  EXPECT_EQ(m->score(0).balls, 12);
+}
+
+TEST(Strike, TheNewBatterComesInAtTheEndOfTheBatterWhoIsOut) {
+  auto m = started(5, 4);
+  IS(m->bowl(runs(1)), Ok);
+  IS(m->bowl(kOut), Ok);  // a2 out on strike: a3 in at a2's end, on strike
+  EXPECT_EQ(ends(*m), std::string("a3|a1"));
+  EXPECT_EQ(m->batter("a2").out, true);
+  EXPECT_EQ(m->batter("a2").balls, 1);
+  for (int i = 0; i < 3; ++i) IS(m->bowl(kDot), Ok);
+  IS(m->bowl(kOut), Ok);  // the 6th ball: a3 out, a4 in at that end, then the ends change
+  EXPECT_EQ(ends(*m), std::string("a1|a4"));
+  EXPECT_EQ(m->score(0).wickets, 2);
+  EXPECT_EQ(m->batter("a4").out, false);
+}
+
+TEST(Innings, EndsAllOutWithOneBatterLeftAndTheOtherTeamBats) {
+  auto m = started(5, 3);
+  IS(m->bowl(runs(2)), Ok);
+  IS(m->bowl(kOut), Ok);
+  EXPECT_EQ(ends(*m), std::string("a3|a2"));
+  IS(m->bowl(runs(3)), Ok);
+  IS(m->bowl(kOut), Ok);  // a2 out: two of three are out, so the innings ends
+  EXPECT_EQ(m->score(0).wickets, 2);
+  EXPECT_EQ(m->score(0).runs, 5);
+  EXPECT_EQ(m->score(0).balls, 4);
+  EXPECT_EQ(ends(*m), std::string("b1|b2"));
+  IS(m->bowl(runs(1)), Ok);
+  EXPECT_EQ(m->score(1).runs, 1);
+  EXPECT_EQ(m->score(0).runs, 5);
+  EXPECT_EQ(m->batter("a3").out, false);
+  EXPECT_EQ(m->batter("a3").runs, 3);
+}
+
+TEST(Innings, EndsWhenItsLegalBallsAreUsed) {
+  auto m = started(1, 3);
+  for (int i = 0; i < 5; ++i) IS(m->bowl(runs(2)), Ok);
+  IS(m->bowl(extra(Extra::Wide, 0)), Ok);
+  IS(m->bowl(extra(Extra::NoBall, 0)), Ok);
+  EXPECT_EQ(m->score(0).balls, 5);
+  EXPECT_EQ(ends(*m), std::string("a1|a2"));
+  IS(m->bowl(runs(2)), Ok);
+  EXPECT_EQ(m->score(0).runs, 14);
+  EXPECT_EQ(ends(*m), std::string("b1|b2"));
+  EXPECT_EQ(m->score(1).balls, 0);
+}
+
+TEST(Result, TheChaseEndsAsSoonAsTheTargetIsPassed) {
+  auto m = started(2, 4);
+  for (int i = 0; i < 12; ++i) IS(m->bowl(runs(1)), Ok);  // 12 off 2 overs
+  IS(m->bowl(kOut), Ok);
+  IS(m->bowl(runs(6)), Ok);
+  IS(m->bowl(runs(6)), Ok);  // 12: level, not yet past
+  EXPECT_EQ(m->result().outcome == cricket::Outcome::InProgress, true);
+  IS(m->bowl(extra(Extra::Wide, 0)), Ok);  // 13: won, mid-over, by a wide
+  EXPECT_EQ(m->result().outcome == cricket::Outcome::SecondTeamWon, true);
+  EXPECT_EQ(m->result().margin, 2);  // 4 players: 3 wickets to lose, 1 lost
+  IS(m->bowl(kDot), MatchOver);
+  EXPECT_EQ(m->striker(), std::string());
+  EXPECT_EQ(m->nonStriker(), std::string());
+  EXPECT_EQ(m->score(1).runs, 13);
+  EXPECT_EQ(m->score(1).balls, 3);
+}
+
+TEST(Result, FirstTeamWinsByRunsAndEqualScoresAreATie) {
+  auto m = started(1, 2);
+  for (int i = 0; i < 6; ++i) IS(m->bowl(runs(2)), Ok);  // 12
+  IS(m->bowl(runs(4)), Ok);
+  IS(m->bowl(kOut), Ok);  // all out for 4 with 2 players
+  EXPECT_EQ(m->result().outcome == cricket::Outcome::FirstTeamWon, true);
+  EXPECT_EQ(m->result().margin, 8);
+
+  auto t = started(1, 3);
+  for (int i = 0; i < 6; ++i) IS(t->bowl(runs(1)), Ok);  // 6
+  for (int i = 0; i < 5; ++i) IS(t->bowl(runs(1)), Ok);
+  IS(t->bowl(kDot), Ok);  // 5 off the over
+  EXPECT_EQ(t->result().outcome == cricket::Outcome::FirstTeamWon, true);
+  EXPECT_EQ(t->result().margin, 1);
+
+  auto u = started(1, 3);
+  for (int i = 0; i < 6; ++i) IS(u->bowl(runs(1)), Ok);
+  for (int i = 0; i < 6; ++i) IS(u->bowl(runs(1)), Ok);
+  EXPECT_EQ(u->result().outcome == cricket::Outcome::Tie, true);
+  EXPECT_EQ(u->result().margin, 0);
+}
+
+TEST(Events, ArriveInTheDocumentedOrderWithTheScoreAfterTheDelivery) {
+  auto m = started(1, 2);
+  auto log = std::make_shared<std::vector<std::string>>();
+  auto rec = std::make_shared<Recorder>("", log);
+  IS(m->subscribe(rec), Ok);
+  for (int i = 0; i < 5; ++i) m->bowl(kDot);
+  log->clear();
+  IS(m->bowl(kOut), Ok);  // the last ball of the only over takes the last wicket: every event at once
+  EXPECT_EQ(join(*log), std::string("Ball:0:0/1:6:a1 Wicket:0:0/1:6:a1 Over:0:0/1:6 Innings:0:0/1:6"));
+  log->clear();
+  IS(m->bowl(extra(Extra::NoBall, 1)), Ok);
+  EXPECT_EQ(join(*log), std::string("Ball:1:2/0:0:b1 Innings:1:2/0:0 Match:1:2/0:0"));
+  EXPECT_EQ(m->result().margin, 1);
+}
+
+TEST(Events, ListenersAreHeldWeaklyAndToldEventByEventInSubscriptionOrder) {
+  auto m = started(5, 3);
+  auto log = std::make_shared<std::vector<std::string>>();
+  auto first = std::make_shared<Recorder>("1", log);
+  auto second = std::make_shared<Recorder>("2", log);
+  std::shared_ptr<cricket::ScoreListener> none;
+  IS(m->subscribe(none), InvalidInput);
+  IS(m->subscribe(first), Ok);
+  IS(m->subscribe(second), Ok);
+  IS(m->subscribe(first), AlreadySubscribed);
+  IS(m->bowl(kOut), Ok);
+  EXPECT_EQ(join(*log), std::string("1Ball:0:0/1:1:a1 2Ball:0:0/1:1:a1 1Wicket:0:0/1:1:a1 2Wicket:0:0/1:1:a1"));
+  log->clear();
+  IS(m->unsubscribe(first), Ok);
+  IS(m->unsubscribe(first), NotSubscribed);
+  IS(m->bowl(runs(2)), Ok);
+  EXPECT_EQ(join(*log), std::string("2Ball:0:2/1:2:a3"));
+  log->clear();
+  std::weak_ptr<Recorder> watch = second;
+  second.reset();
+  EXPECT_EQ(watch.expired(), true);  // the match did not keep it alive
+  IS(m->bowl(runs(1)), Ok);
+  EXPECT_EQ(log->size(), 0u);
+  IS(m->subscribe(first), Ok);
+  IS(m->bowl(kDot), Ok);
+  EXPECT_EQ(join(*log), std::string("1Ball:0:3/1:4:a2"));
+}
+19:T109c,#include <memory>
+#include <string>
+
+#include "api_storm1.h"
+#include "bp_test.h"
+
+namespace {
+using cricket::Ball;
+using cricket::Extra;
+using cricket::Status;
+
+#define IS(call, expected) EXPECT_TRUE((call) == Status::expected)
+
+const Ball kDot{0, Extra::None, false};
+const Ball kOut{0, Extra::None, true};
+Ball runs(int n) { return Ball{n, Extra::None, false}; }
+Ball extra(Extra kind, int n) { return Ball{n, kind, false}; }
+
+std::unique_ptr<cricket::BowlingMatch> startedBowling(int overs, int players) {
+  auto m = cricket::makeBowlingMatch(overs);
+  for (int i = 1; i <= players; ++i) {
+    m->addPlayer(0, "a" + std::to_string(i));
+    m->addPlayer(1, "b" + std::to_string(i));
+  }
+  m->start();
+  return m;
+}
+
+void dots(cricket::BowlingMatch& m, int n) {
+  for (int i = 0; i < n; ++i) m.bowl(kDot);
+}
+}  // namespace
+
+TEST(Bowlers, SetBowlerChecksInTheDocumentedOrder) {
+  EXPECT_TRUE(cricket::makeBowlingMatch(0) == nullptr);
+  auto fresh = cricket::makeBowlingMatch(5);
+  IS(fresh->setBowler("b1"), NotStarted);
+  auto m = startedBowling(5, 3);
+  IS(m->bowl(runs(7)), InvalidInput);
+  IS(m->bowl(kDot), NoBowler);
+  IS(m->setBowler("ghost"), UnknownPlayer);
+  IS(m->setBowler("a1"), WrongTeam);
+  IS(m->setBowler("b1"), Ok);
+  IS(m->setBowler("b2"), Ok);  // changed before the over's first delivery
+  IS(m->bowl(extra(Extra::Wide, 0)), Ok);
+  IS(m->setBowler("b1"), OverInProgress);
+  IS(m->setBowler("b2"), OverInProgress);
+  IS(m->setBowler("a2"), WrongTeam);
+  IS(m->setBowler("nobody"), UnknownPlayer);
+  dots(*m, 6);
+  EXPECT_EQ(m->bowler("b2").balls, 6);
+  EXPECT_EQ(m->bowler("b1").balls, 0);
+  IS(m->bowl(kDot), NoBowler);  // a new over has no bowler
+  IS(m->setBowler("b2"), ConsecutiveOvers);
+  IS(m->setBowler("b1"), Ok);
+  IS(m->bowl(kDot), Ok);
+}
+
+TEST(Bowlers, NoBowlerBowlsMoreThanAFifthOfTheOversRoundedUp) {
+  auto m = startedBowling(6, 4);  // limit 2
+  for (const char* who : {"b1", "b2", "b1", "b2"}) {
+    IS(m->setBowler(who), Ok);
+    dots(*m, 6);
+  }
+  IS(m->setBowler("b2"), ConsecutiveOvers);
+  IS(m->setBowler("b1"), OverLimit);
+  IS(m->setBowler("b3"), Ok);
+  dots(*m, 6);
+  IS(m->setBowler("b3"), ConsecutiveOvers);
+  IS(m->setBowler("b2"), OverLimit);
+  IS(m->setBowler("b4"), Ok);
+  dots(*m, 6);
+  EXPECT_EQ(m->score(0).balls, 36);
+  EXPECT_EQ(m->bowler("b1").maidens, 2);
+
+  auto one = startedBowling(1, 3);  // limit 1, and a 1-over innings ends after one over
+  IS(one->setBowler("b1"), Ok);
+  dots(*one, 6);
+  IS(one->setBowler("a1"), Ok);  // the second innings: team 0 bowls
+}
+
+TEST(Figures, ByesAreNotTheBowlersAndAMaidenIsAWholeOverWithoutRuns) {
+  auto m = startedBowling(10, 4);  // limit 2
+  IS(m->setBowler("b1"), Ok);
+  IS(m->bowl(kDot), Ok);
+  IS(m->bowl(extra(Extra::Bye, 4)), Ok);
+  IS(m->bowl(extra(Extra::LegBye, 1)), Ok);
+  IS(m->bowl(kOut), Ok);
+  dots(*m, 2);
+  const auto b1 = m->bowler("b1");
+  EXPECT_EQ(b1.balls, 6);
+  EXPECT_EQ(b1.runs, 0);
+  EXPECT_EQ(b1.wickets, 1);
+  EXPECT_EQ(b1.maidens, 1);  // byes and leg byes do not spoil a maiden
+  EXPECT_EQ(m->score(0).runs, 5);
+  IS(m->setBowler("b2"), Ok);
+  IS(m->bowl(extra(Extra::Wide, 0)), Ok);
+  IS(m->bowl(extra(Extra::NoBall, 2)), Ok);
+  IS(m->bowl(runs(4)), Ok);
+  dots(*m, 5);
+  const auto b2 = m->bowler("b2");
+  EXPECT_EQ(b2.balls, 6);
+  EXPECT_EQ(b2.runs, 1 + 3 + 4);
+  EXPECT_EQ(b2.maidens, 0);
+  IS(m->setBowler("b1"), Ok);
+  IS(m->bowl(extra(Extra::Wide, 0)), Ok);  // a wide alone spoils a maiden
+  dots(*m, 6);
+  EXPECT_EQ(m->bowler("b1").maidens, 1);
+  EXPECT_EQ(m->bowler("b1").runs, 1);
+  EXPECT_EQ(m->bowler("a1").balls + m->bowler("ghost").balls, 0);
+}
+
+TEST(Figures, AnUnfinishedOverIsNoMaidenAndTheNextInningsStartsWithoutABowler) {
+  auto m = startedBowling(5, 3);
+  IS(m->setBowler("b1"), Ok);
+  IS(m->bowl(kOut), Ok);
+  IS(m->bowl(kDot), Ok);
+  IS(m->bowl(kOut), Ok);  // all out after 3 balls, nothing conceded
+  const auto b1 = m->bowler("b1");
+  EXPECT_EQ(b1.balls, 3);
+  EXPECT_EQ(b1.wickets, 2);
+  EXPECT_EQ(b1.maidens, 0);
+  IS(m->bowl(kDot), NoBowler);
+  IS(m->setBowler("b2"), WrongTeam);
+  IS(m->setBowler("a1"), Ok);
+  IS(m->bowl(runs(1)), Ok);
+  EXPECT_EQ(m->bowler("a1").runs, 1);
+  EXPECT_EQ(m->result().outcome == cricket::Outcome::SecondTeamWon, true);
+  IS(m->setBowler("a2"), MatchOver);
+}
+1a:T13fd,#include <memory>
+#include <string>
+#include <vector>
+
+#include "api_storm2.h"
+#include "bp_test.h"
+
+namespace {
+using cricket::Ball;
+using cricket::Extra;
+using cricket::Status;
+
+#define IS(call, expected) EXPECT_TRUE((call) == Status::expected)
+
+const Ball kDot{0, Extra::None, false};
+const Ball kOut{0, Extra::None, true};
+Ball runs(int n) { return Ball{n, Extra::None, false}; }
+
+class Recorder : public cricket::ScoreListener {
+ public:
+  void onEvent(const cricket::Event& e) override {
+    static const char* kNames[] = {"Ball", "Wicket", "Over", "Innings", "Match", "Undo"};
+    log += (log.empty() ? "" : " ") + std::string(kNames[static_cast<int>(e.kind)]) + ":" + std::to_string(e.innings) + ":" +
+           std::to_string(e.runs) + "/" + std::to_string(e.wickets) + ":" + std::to_string(e.balls);
+  }
+  std::string log;
+};
+
+std::unique_ptr<cricket::CorrectableMatch> startedCorrectable(int overs, int players) {
+  auto m = cricket::makeCorrectableMatch(overs);
+  for (int i = 1; i <= players; ++i) {
+    m->addPlayer(0, "a" + std::to_string(i));
+    m->addPlayer(1, "b" + std::to_string(i));
+  }
+  m->start();
+  return m;
+}
+
+std::string ends(const cricket::Match& m) { return m.striker() + "|" + m.nonStriker(); }
+}  // namespace
+
+TEST(Undo, TakesBackTheBallButNotTheBowlerChosenBeforeIt) {
+  EXPECT_TRUE(cricket::makeCorrectableMatch(51) == nullptr);
+  auto fresh = cricket::makeCorrectableMatch(5);
+  IS(fresh->undoLastBall(), NotStarted);
+  auto m = startedCorrectable(5, 3);
+  IS(m->undoLastBall(), NothingToUndo);
+  IS(m->setBowler("b1"), Ok);
+  IS(m->undoLastBall(), NothingToUndo);
+  IS(m->bowl(runs(1)), Ok);
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  IS(m->undoLastBall(), Ok);
+  EXPECT_EQ(ends(*m), std::string("a1|a2"));
+  EXPECT_EQ(m->score(0).runs + m->score(0).balls, 0);
+  EXPECT_EQ(m->batter("a1").runs + m->batter("a1").balls, 0);
+  EXPECT_EQ(m->bowler("b1").balls + m->bowler("b1").runs, 0);
+  IS(m->undoLastBall(), NothingToUndo);
+  IS(m->setBowler("b2"), Ok);  // the over has no delivery again, so the choice may change
+  IS(m->setBowler("b1"), Ok);
+  IS(m->bowl(runs(2)), Ok);    // b1 is still chosen: no NoBowler
+  EXPECT_EQ(m->bowler("b1").runs, 2);
+}
+
+TEST(Undo, TakesBackAWicketAndTheBatterWhoCameIn) {
+  auto m = startedCorrectable(5, 4);
+  IS(m->setBowler("b1"), Ok);
+  IS(m->bowl(runs(3)), Ok);
+  IS(m->bowl(kOut), Ok);
+  EXPECT_EQ(ends(*m), std::string("a3|a1"));
+  IS(m->undoLastBall(), Ok);
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  EXPECT_EQ(m->batter("a2").out, false);
+  EXPECT_EQ(m->score(0).wickets, 0);
+  EXPECT_EQ(m->bowler("b1").wickets, 0);
+  IS(m->bowl(runs(1)), Ok);
+  EXPECT_EQ(m->batter("a2").runs, 1);
+  EXPECT_EQ(m->batter("a2").balls, 1);
+  EXPECT_EQ(m->score(0).runs, 4);
+}
+
+TEST(Undo, ReopensTheOverAndForgetsTheNextOversBowler) {
+  auto m = startedCorrectable(5, 3);
+  IS(m->setBowler("b1"), Ok);
+  for (int i = 0; i < 6; ++i) IS(m->bowl(kDot), Ok);
+  EXPECT_EQ(m->bowler("b1").maidens, 1);
+  EXPECT_EQ(ends(*m), std::string("a2|a1"));
+  IS(m->setBowler("b2"), Ok);
+  IS(m->undoLastBall(), Ok);
+  EXPECT_EQ(ends(*m), std::string("a1|a2"));
+  EXPECT_EQ(m->bowler("b1").maidens, 0);
+  EXPECT_EQ(m->bowler("b1").balls, 5);
+  IS(m->setBowler("b2"), OverInProgress);  // b1's over is open again
+  IS(m->bowl(runs(4)), Ok);
+  EXPECT_EQ(m->bowler("b1").runs, 4);
+  EXPECT_EQ(m->bowler("b2").balls, 0);
+  IS(m->bowl(kDot), NoBowler);  // the choice of b2 was made after the undone ball, so it is gone
+}
+
+TEST(Undo, ReopensAFinishedMatchAndWalksBackAcrossInnings) {
+  auto m = startedCorrectable(1, 2);
+  IS(m->setBowler("b1"), Ok);
+  IS(m->bowl(runs(2)), Ok);
+  IS(m->bowl(kOut), Ok);  // all out for 2
+  IS(m->setBowler("a1"), Ok);
+  IS(m->bowl(runs(4)), Ok);  // won
+  EXPECT_EQ(m->result().outcome == cricket::Outcome::SecondTeamWon, true);
+  IS(m->undoLastBall(), Ok);
+  EXPECT_EQ(m->result().outcome == cricket::Outcome::InProgress, true);
+  EXPECT_EQ(ends(*m), std::string("b1|b2"));
+  IS(m->bowl(kOut), Ok);  // a1 is still bowling; now the second innings is all out
+  EXPECT_EQ(m->result().outcome == cricket::Outcome::FirstTeamWon, true);
+  EXPECT_EQ(m->result().margin, 2);
+  IS(m->undoLastBall(), Ok);
+  IS(m->undoLastBall(), Ok);  // the ball that ended the first innings
+  EXPECT_EQ(ends(*m), std::string("a1|a2"));
+  EXPECT_EQ(m->score(0).wickets, 0);
+  EXPECT_EQ(m->score(0).runs, 2);
+  EXPECT_EQ(m->score(1).runs + m->score(1).balls, 0);
+  EXPECT_EQ(m->bowler("a1").balls, 0);
+  IS(m->bowl(runs(6)), Ok);
+  EXPECT_EQ(m->score(0).runs, 8);
+  EXPECT_EQ(m->bowler("b1").runs, 8);
+}
+
+TEST(Undo, ListenersHearOnlyTheUndoWithTheScoreAfterIt) {
+  auto m = startedCorrectable(1, 2);
+  auto rec = std::make_shared<Recorder>();
+  IS(m->subscribe(rec), Ok);
+  IS(m->setBowler("b1"), Ok);
+  IS(m->bowl(runs(2)), Ok);
+  IS(m->bowl(kOut), Ok);
+  rec->log.clear();
+  IS(m->undoLastBall(), Ok);
+  EXPECT_EQ(rec->log, std::string("Undo:0:2/0:1"));
+  rec->log.clear();
+  IS(m->undoLastBall(), Ok);
+  EXPECT_EQ(rec->log, std::string("Undo:0:0/0:0"));
+  rec->log.clear();
+  IS(m->bowl(runs(1)), Ok);
+  EXPECT_EQ(rec->log, std::string("Ball:0:1/0:1"));
+}
+1b:T534,#pragma once
+#include <string>
+#include <vector>
+
+#include "api.h"
+#include "match_state.h"
+
+// The scorer's record: every bowler choice and every delivery, in order. It is the source of truth that the match
+// state is rebuilt from when a ball is taken back.
+class ActionLog {
+ public:
+  void recordBall(const cricket::Ball& ball) { actions_.push_back(Action{true, ball, {}}); }
+  void recordBowler(const std::string& name) { actions_.push_back(Action{false, {}, name}); }
+
+  bool hasBall() const {
+    for (const auto& action : actions_) {
+      if (action.isBall) return true;
+    }
+    return false;
+  }
+
+  // Drops the last delivery and every action recorded after it (a bowler chosen for the next over).
+  void dropLastBall() {
+    while (!actions_.empty()) {
+      const bool wasBall = actions_.back().isBall;
+      actions_.pop_back();
+      if (wasBall) return;
+    }
+  }
+
+  // Replays every action into `state`; the events it returns are discarded on purpose.
+  void replay(MatchState& state) const {
+    for (const auto& action : actions_) {
+      if (action.isBall) {
+        state.apply(action.ball);
+      } else {
+        state.chooseBowler(action.bowler);
+      }
+    }
+  }
+
+ private:
+  struct Action {
+    bool isBall = false;
+    cricket::Ball ball;
+    std::string bowler;
+  };
+  std::vector<Action> actions_;
+};
+1c:T67e,#pragma once
+#include <string>
+
+#include "api_storm1.h"
+#include "match_state.h"
+
+// Who may bowl the next over: the fielding side, not the previous over's bowler, within the per-bowler limit.
+class BowlerRotation {
+ public:
+  explicit BowlerRotation(int overs) : maxOvers_((overs + kShareOfOvers - 1) / kShareOfOvers) {}
+
+  cricket::Status check(const MatchState& state, const std::string& name) const {
+    const int team = state.lineup().teamOf(name);
+    if (team < 0) return cricket::Status::UnknownPlayer;
+    if (team == state.inningsIndex()  /* team i bats in innings i */) return cricket::Status::WrongTeam;
+    const BowlingFigures& bowling = state.bowling();
+    if (bowling.overStarted()) return cricket::Status::OverInProgress;
+    if (bowling.previous() == name) return cricket::Status::ConsecutiveOvers;
+    if (bowling.completeOvers(name) >= maxOvers_) return cricket::Status::OverLimit;
+    return cricket::Status::Ok;
+  }
+
+ private:
+  static constexpr int kShareOfOvers = 5;  // no bowler bowls more than a fifth of the overs (rounded up)
+  int maxOvers_;
+};
+
+// Strategy: whether a delivery needs a chosen bowler. The base match does not track bowlers; the storm 1 match does.
+class BowlerRequirement {
+ public:
+  virtual ~BowlerRequirement() = default;
+  virtual bool allowsDelivery(const BowlingFigures& bowling) const = 0;
+};
+
+class NoBowlerNeeded : public BowlerRequirement {
+ public:
+  bool allowsDelivery(const BowlingFigures&) const override { return true; }
+};
+
+class ChosenBowlerNeeded : public BowlerRequirement {
+ public:
+  bool allowsDelivery(const BowlingFigures& bowling) const override { return !bowling.current().empty(); }
+};
+1d:T6ba,#pragma once
+#include <map>
+#include <string>
+
+#include "api_storm1.h"
+#include "delivery_rules.h"
+
+// Who is bowling the current over, who bowled the last one, and every bowler's figures. Only facts about bowling.
+class BowlingFigures {
+ public:
+  void choose(const std::string& name) { current_ = name; }
+  const std::string& current() const { return current_; }
+  const std::string& previous() const { return previous_; }
+  bool overStarted() const { return deliveriesThisOver_ > 0; }
+  int completeOvers(const std::string& name) const {
+    auto it = overs_.find(name);
+    return it == overs_.end() ? 0 : it->second;
+  }
+
+  void record(const cricket::Ball& ball) {
+    ++deliveriesThisOver_;
+    concededThisOver_ += DeliveryRules::bowlerRuns(ball);
+    if (current_.empty()) return;
+    cricket::BowlerCard& card = cards_[current_];
+    if (DeliveryRules::isLegal(ball)) ++card.balls;
+    card.runs += DeliveryRules::bowlerRuns(ball);
+    if (ball.wicket) ++card.wickets;
+  }
+
+  void endOver() {
+    if (!current_.empty()) {
+      if (concededThisOver_ == 0) ++cards_[current_].maidens;
+      ++overs_[current_];
+    }
+    previous_ = current_;
+    resetOver();
+  }
+
+  void endInnings() {
+    previous_.clear();
+    resetOver();
+  }
+
+  cricket::BowlerCard card(const std::string& name) const {
+    auto it = cards_.find(name);
+    return it == cards_.end() ? cricket::BowlerCard{} : it->second;
+  }
+
+ private:
+  void resetOver() {
+    current_.clear();
+    deliveriesThisOver_ = 0;
+    concededThisOver_ = 0;
+  }
+
+  std::string current_;
+  std::string previous_;
+  int deliveriesThisOver_ = 0;
+  int concededThisOver_ = 0;
+  std::map<std::string, int> overs_;
+  std::map<std::string, cricket::BowlerCard> cards_;
+};
+1e:T612,#pragma once
+#include "api.h"
+
+// The Laws as they apply to one delivery, as pure functions. Everything that adds up runs, balls or strike asks here.
+class DeliveryRules {
+ public:
+  static constexpr int kMaxRuns = 6;
+
+  static bool isValid(const cricket::Ball& ball) {
+    if (ball.runs < 0 || ball.runs > kMaxRuns) return false;
+    if (isBye(ball) && ball.runs == 0) return false;
+    return !ball.wicket || (ball.extra == cricket::Extra::None && ball.runs == 0);
+  }
+  static bool isLegal(const cricket::Ball& ball) { return ball.extra != cricket::Extra::Wide && ball.extra != cricket::Extra::NoBall; }
+  static bool isFaced(const cricket::Ball& ball) { return ball.extra != cricket::Extra::Wide; }
+  static int penalty(const cricket::Ball& ball) { return isLegal(ball) ? 0 : 1; }
+  static int teamRuns(const cricket::Ball& ball) { return ball.runs + penalty(ball); }
+  static int batterRuns(const cricket::Ball& ball) {
+    return ball.extra == cricket::Extra::None || ball.extra == cricket::Extra::NoBall ? ball.runs : 0;
+  }
+  static int extras(const cricket::Ball& ball) { return teamRuns(ball) - batterRuns(ball); }
+  static int bowlerRuns(const cricket::Ball& ball) { return isBye(ball) ? 0 : teamRuns(ball); }
+  // The penalty run of a wide or no-ball is not run, so only `runs` decides whether the batters crossed.
+  static bool crossed(const cricket::Ball& ball) { return ball.runs % 2 == 1; }
+
+ private:
+  static bool isBye(const cricket::Ball& ball) { return ball.extra == cricket::Extra::Bye || ball.extra == cricket::Extra::LegBye; }
+};
+1f:T686,#pragma once
+#include <algorithm>
+#include <memory>
+#include <vector>
+
+#include "api.h"
+
+// Observer subject. Holds listeners weakly: the match never keeps a listener alive, and a dropped one is skipped.
+class EventHub {
+ public:
+  cricket::Status subscribe(const std::shared_ptr<cricket::ScoreListener>& listener) {
+    if (!listener) return cricket::Status::InvalidInput;
+    prune();
+    if (find(listener) != listeners_.end()) return cricket::Status::AlreadySubscribed;
+    listeners_.push_back(listener);
+    return cricket::Status::Ok;
+  }
+
+  cricket::Status unsubscribe(const std::shared_ptr<cricket::ScoreListener>& listener) {
+    auto it = find(listener);
+    if (!listener || it == listeners_.end()) return cricket::Status::NotSubscribed;
+    listeners_.erase(it);
+    return cricket::Status::Ok;
+  }
+
+  // Each event reaches every listener before the next one is sent. Iterates a copy, so a listener may unsubscribe.
+  void publish(const std::vector<cricket::Event>& events) {
+    const auto targets = listeners_;
+    for (const auto& event : events) {
+      for (const auto& weak : targets) {
+        if (auto listener = weak.lock()) listener->onEvent(event);
+      }
+    }
+  }
+
+ private:
+  using Entry = std::weak_ptr<cricket::ScoreListener>;
+
+  std::vector<Entry>::iterator find(const std::shared_ptr<cricket::ScoreListener>& listener) {
+    return std::find_if(listeners_.begin(), listeners_.end(), [&](const Entry& e) { return e.lock() == listener; });
+  }
+  void prune() {
+    listeners_.erase(std::remove_if(listeners_.begin(), listeners_.end(), [](const Entry& e) { return e.expired(); }), listeners_.end());
+  }
+
+  std::vector<Entry> listeners_;
+};
+20:T87a,#pragma once
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "api.h"
+#include "delivery_rules.h"
+
+// One team's innings: the score, the batters' cards and who stands at which end. It applies a delivery and nothing
+// else: it does not know when the innings or the match ends.
+class Innings {
+ public:
+  explicit Innings(std::vector<std::string> order) : order_(std::move(order)) {
+    cards_[order_[0]];
+    cards_[order_[1]];
+  }
+
+  void apply(const cricket::Ball& ball) {
+    score_.runs += DeliveryRules::teamRuns(ball);
+    score_.extras += DeliveryRules::extras(ball);
+    if (DeliveryRules::isLegal(ball)) ++score_.balls;
+    cricket::BatterCard& card = cards_[order_[striker_]];
+    card.runs += DeliveryRules::batterRuns(ball);
+    if (DeliveryRules::isFaced(ball)) ++card.balls;
+    if (ball.wicket) dismissStriker();
+    if (DeliveryRules::crossed(ball)) std::swap(striker_, nonStriker_);
+    if (DeliveryRules::isLegal(ball) && completesOver()) std::swap(striker_, nonStriker_);
+  }
+
+  bool completesOver() const { return score_.balls > 0 && score_.balls % cricket::kBallsPerOver == 0; }
+  bool allOut() const { return score_.wickets >= static_cast<int>(order_.size()) - 1; }
+  const cricket::Score& score() const { return score_; }
+  std::string striker() const { return order_[striker_]; }
+  std::string nonStriker() const { return order_[nonStriker_]; }
+
+  bool hasBatted(const std::string& name) const { return cards_.count(name) != 0; }
+  cricket::BatterCard card(const std::string& name) const {
+    auto it = cards_.find(name);
+    return it == cards_.end() ? cricket::BatterCard{} : it->second;
+  }
+
+ private:
+  // The new batter comes in at the end the striker was dismissed from. All out leaves the last pair as it was.
+  void dismissStriker() {
+    cards_[order_[striker_]].out = true;
+    ++score_.wickets;
+    if (nextIn_ < order_.size()) {
+      striker_ = nextIn_++;
+      cards_[order_[striker_]];
+    }
+  }
+
+  std::vector<std::string> order_;
+  cricket::Score score_;
+  std::map<std::string, cricket::BatterCard> cards_;
+  std::size_t striker_ = 0;
+  std::size_t nonStriker_ = 1;
+  std::size_t nextIn_ = 2;
+};
+21:Td85,#pragma once
+#include <memory>
+#include <string>
+#include <utility>
+
+#include "action_log.h"
+#include "bowler_rules.h"
+#include "event_hub.h"
+#include "lineup.h"
+#include "match_readout.h"
+#include "match_state.h"
+
+// The write side of the facade: checks each call in the documented order, records it, applies it and publishes the
+// events. No cricket arithmetic of its own.
+class MatchImpl : public MatchReadout {
+ public:
+  MatchImpl(int overs, std::unique_ptr<BowlerRequirement> requirement)
+      : overs_(overs), requirement_(std::move(requirement)), rotation_(overs) {}
+
+  cricket::Status addPlayer(int team, const std::string& name) override {
+    if (state_) return cricket::Status::AlreadyStarted;
+    if (team < 0 || team >= Lineup::kTeams || !isValidName(name)) return cricket::Status::InvalidInput;
+    if (lineup_.contains(name)) return cricket::Status::DuplicatePlayer;
+    if (lineup_.isFull(team)) return cricket::Status::TeamFull;
+    lineup_.add(team, name);
+    return cricket::Status::Ok;
+  }
+
+  cricket::Status start() override {
+    if (state_) return cricket::Status::AlreadyStarted;
+    if (lineup_.size(0) < cricket::kMinPlayers || lineup_.size(1) < cricket::kMinPlayers) return cricket::Status::InvalidInput;
+    state_ = freshState();
+    return cricket::Status::Ok;
+  }
+
+  cricket::Status bowl(const cricket::Ball& ball) override {
+    if (!state_) return cricket::Status::NotStarted;
+    if (state_->finished()) return cricket::Status::MatchOver;
+    if (!DeliveryRules::isValid(ball)) return cricket::Status::InvalidInput;
+    if (!requirement_->allowsDelivery(state_->bowling())) return cricket::Status::NoBowler;
+    log_.recordBall(ball);
+    hub_.publish(state_->apply(ball));
+    return cricket::Status::Ok;
+  }
+
+  cricket::Status setBowler(const std::string& name) override {
+    if (!state_) return cricket::Status::NotStarted;
+    if (state_->finished()) return cricket::Status::MatchOver;
+    const cricket::Status verdict = rotation_.check(*state_, name);
+    if (verdict != cricket::Status::Ok) return verdict;
+    log_.recordBowler(name);
+    state_->chooseBowler(name);
+    return cricket::Status::Ok;
+  }
+
+  // Rebuilds the state from the log without the last ball; only the Undo event is published.
+  cricket::Status undoLastBall() override {
+    if (!state_) return cricket::Status::NotStarted;
+    if (!log_.hasBall()) return cricket::Status::NothingToUndo;
+    log_.dropLastBall();
+    state_ = freshState();
+    log_.replay(*state_);
+    hub_.publish({state_->snapshot(cricket::EventKind::Undo, "")});
+    return cricket::Status::Ok;
+  }
+
+  cricket::Status subscribe(const std::shared_ptr<cricket::ScoreListener>& listener) override { return hub_.subscribe(listener); }
+  cricket::Status unsubscribe(const std::shared_ptr<cricket::ScoreListener>& listener) override { return hub_.unsubscribe(listener); }
+
+ protected:
+  bool started() const override { return state_ != nullptr; }
+  const MatchState& state() const override { return *state_; }
+
+ private:
+  static constexpr std::size_t kMaxNameLength = 32;
+  static bool isValidName(const std::string& name) { return !name.empty() && name.size() <= kMaxNameLength; }
+  std::unique_ptr<MatchState> freshState() const { return std::make_unique<MatchState>(lineup_, overs_); }
+
+  int overs_;
+  std::unique_ptr<BowlerRequirement> requirement_;
+  BowlerRotation rotation_;
+  Lineup lineup_;
+  std::unique_ptr<MatchState> state_;
+  ActionLog log_;
+  EventHub hub_;
+};
+22:T4cd,#pragma once
+#include <string>
+
+#include "api_storm2.h"
+#include "match_state.h"
+
+// The read side of the facade: every query answers from the current MatchState (or zeros before the start).
+class MatchReadout : public cricket::CorrectableMatch {
+ public:
+  ~MatchReadout() override = default;
+  cricket::Score score(int innings) const override { return started() ? state().score(innings) : cricket::Score{}; }
+  cricket::BatterCard batter(const std::string& name) const override { return started() ? state().batter(name) : cricket::BatterCard{}; }
+  cricket::BowlerCard bowler(const std::string& name) const override { return started() ? state().bowling().card(name) : cricket::BowlerCard{}; }
+  cricket::Result result() const override { return started() ? MatchResult::of(state()) : cricket::Result{}; }
+  std::string striker() const override { return inPlay() ? state().current().striker() : std::string(); }
+  std::string nonStriker() const override { return inPlay() ? state().current().nonStriker() : std::string(); }
+
+ protected:
+  virtual bool started() const = 0;
+  virtual const MatchState& state() const = 0;  // only called once started() is true
+  bool inPlay() const { return started() && !state().finished(); }
+};
+23:Td5e,#pragma once
+#include <string>
+#include <vector>
+
+#include "api_storm1.h"
+#include "bowling_figures.h"
+#include "delivery_rules.h"
+#include "innings.h"
+#include "lineup.h"
+
+// The whole match as a fold over its actions: start, choose a bowler, bowl. apply() returns the events a delivery
+// caused instead of sending them, so the same code can replay history silently.
+class MatchState {
+ public:
+  MatchState(const Lineup& lineup, int overs) : lineup_(lineup), maxBalls_(overs * cricket::kBallsPerOver) {
+    innings_.emplace_back(lineup_.order(0));
+  }
+
+  std::vector<cricket::Event> apply(const cricket::Ball& ball) {
+    std::vector<cricket::Event> events;
+    const std::string facing = current().striker();
+    innings_.back().apply(ball);
+    bowling_.record(ball);
+    events.push_back(snapshot(cricket::EventKind::Ball, facing));
+    if (ball.wicket) events.push_back(snapshot(cricket::EventKind::Wicket, facing));
+    if (DeliveryRules::isLegal(ball) && current().completesOver()) {
+      events.push_back(snapshot(cricket::EventKind::OverEnd, ""));
+      bowling_.endOver();
+    }
+    if (inningsComplete()) closeInnings(events);
+    return events;
+  }
+
+  void chooseBowler(const std::string& name) { bowling_.choose(name); }
+
+  bool finished() const { return finished_; }
+  int inningsIndex() const { return static_cast<int>(innings_.size()) - 1; }
+  const Innings& current() const { return innings_.back(); }
+  const BowlingFigures& bowling() const { return bowling_; }
+  const Lineup& lineup() const { return lineup_; }
+
+  cricket::Score score(int innings) const {
+    if (innings < 0 || innings >= static_cast<int>(innings_.size())) return {};
+    return innings_[innings].score();
+  }
+
+  cricket::BatterCard batter(const std::string& name) const {
+    for (const auto& innings : innings_) {
+      if (innings.hasBatted(name)) return innings.card(name);
+    }
+    return {};
+  }
+
+  cricket::Event snapshot(cricket::EventKind kind, const std::string& batter) const {
+    const cricket::Score& s = current().score();
+    return cricket::Event{kind, inningsIndex(), s.runs, s.wickets, s.balls, batter};
+  }
+
+ private:
+  bool inningsComplete() const {
+    const cricket::Score& s = current().score();
+    const bool chased = inningsIndex() == 1 && s.runs > innings_[0].score().runs;
+    return current().allOut() || s.balls >= maxBalls_ || chased;
+  }
+
+  void closeInnings(std::vector<cricket::Event>& events) {
+    events.push_back(snapshot(cricket::EventKind::InningsEnd, ""));
+    bowling_.endInnings();
+    if (inningsIndex() == 0) {
+      innings_.emplace_back(lineup_.order(1));
+      return;
+    }
+    finished_ = true;
+    events.push_back(snapshot(cricket::EventKind::MatchEnd, ""));
+  }
+
+  const Lineup& lineup_;
+  int maxBalls_;
+  std::vector<Innings> innings_;
+  BowlingFigures bowling_;
+  bool finished_ = false;
+};
+
+// How a finished match is worded: the chasing side wins by the wickets it had in hand, the other side by runs.
+class MatchResult {
+ public:
+  static cricket::Result of(const MatchState& state) {
+    if (!state.finished()) return {};
+    const int first = state.score(0).runs;
+    const cricket::Score second = state.score(1);
+    if (second.runs > first) return {cricket::Outcome::SecondTeamWon, state.lineup().size(1) - 1 - second.wickets};
+    if (second.runs == first) return {cricket::Outcome::Tie, 0};
+    return {cricket::Outcome::FirstTeamWon, first - second.runs};
+  }
+};
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"bundle":{"id":"scoreboard","title":"Cricket scoreboard","level":"SDE2","parMinutes":75,"patterns":["Observer","Strategy","Command","Facade"],"requirements":[{"id":"R-scoring","text":"A normal ball: runs to the batter and team, legal, faced. A wide: team 1 + runs, not legal, not faced. A no-ball: team 1 + runs, the batter gets the runs, not legal but faced. Byes and leg byes (1 to 6): team only, legal, faced. Extras are wides (1 + runs), the no-ball penalty and byes.","phase":"base","hidden":true},{"id":"R-strike","text":"The batters cross when the runs on the ball are odd (the penalty run of a wide or no-ball is not run). After the sixth legal ball of an over they swap ends again.","phase":"base","hidden":true},{"id":"R-wicket","text":"A wicket is the striker, on a normal ball with no runs. The next batter in the order comes in at the end of the batter who is out. A side is all out when every player but one is out.","phase":"base","hidden":true},{"id":"R-innings","text":"An innings ends all out, with its legal balls used up, or in the second innings as soon as its runs pass the first. Second team wins by wickets in hand (players - 1 - wickets), first team by the runs difference, equal runs is a tie. Afterwards bowl is MatchOver and the ends are empty.","phase":"base","hidden":true},{"id":"R-events","text":"Per delivery: Ball, Wicket, OverEnd, InningsEnd, MatchEnd, each with the innings' score after the delivery; Ball and Wicket name the batter. Each event reaches every listener (subscription order) before the next. Listeners are held weakly; AlreadySubscribed, NotSubscribed, InvalidInput for null.","phase":"base","hidden":true},{"id":"R-setup","text":"1 to 50 overs. addPlayer checks AlreadyStarted, InvalidInput (team, name 1 to 32), DuplicatePlayer (either team), TeamFull (11). start needs 2 a side. bowl checks NotStarted, MatchOver, InvalidInput (runs 0 to 6, byes not 0, a wicket only on a normal ball with no runs). A refused call changes nothing.","phase":"base","hidden":true},{"id":"R-bowlers","text":"Each over needs a bowler from the fielding side, chosen before its first delivery (OverInProgress after). Check order UnknownPlayer, WrongTeam, OverInProgress, ConsecutiveOvers, OverLimit (a fifth of the overs, rounded up). bowl without one is NoBowler, after InvalidInput. Figures: legal balls, runs conceded (not byes), wickets, maidens (complete overs only).","phase":"storm1","hidden":true},{"id":"R-undo","text":"undoLastBall: NotStarted, NothingToUndo. Everything is as if the ball was never bowled (strike, cards, over, bowler, innings and match end), bowler choices after it are forgotten and choices before it stay; listeners hear exactly one Undo event with the score after it.","phase":"storm2","hidden":true}],"brief":"$13","editorial":"$14","clarify":[{"id":"q-extras","text":"How does each kind of delivery count: runs for the team, runs for the batter, a ball in the over, a ball faced?","answer":"A normal ball: runs to the batter and the team, one legal ball, faced. A wide: the team gets 1 + the runs, the batter nothing; not a legal ball and not faced. A no-ball: the team gets 1 + the runs, the batter gets the runs; not a legal ball, but faced. Byes and leg byes: the runs (1 to 6) go to the team only, as extras; a legal ball, faced. Extras are wides (1 + runs), the no-ball penalty and byes.","reveals":["R-scoring"],"quality":"essential"},{"id":"q-strike","text":"When do the batters change ends?","answer":"When the batters ran an odd number: the runs on the ball, not the penalty run of a wide or no-ball (a wide with no runs keeps the striker; a wide where they ran one swaps). And after the sixth legal ball of an over the next over comes from the other end, so they swap again. A single off the last ball therefore keeps the same batter on strike.","reveals":["R-strike"],"quality":"essential"},{"id":"q-wicket","text":"Who is out, where does the new batter come in, and when is a side all out?","answer":"A wicket here is always the striker, on a normal ball with no runs (bowled, caught, lbw). The next batter in the order comes in at the end of the batter who is out, so on strike, unless it was the last ball of the over, when the ends then change. A side is all out when every player but one is out.","reveals":["R-wicket"],"quality":"essential"},{"id":"q-innings","text":"When does an innings end, and how is the result decided?","answer":"All out, the overs used up (legal balls only), or in the second innings as soon as the runs pass the first innings. The second team then wins by the wickets it still had in hand (players - 1 - wickets lost); if it falls short the first team wins by the difference in runs; equal runs is a tie. Then the match is over and any further delivery is MatchOver.","reveals":["R-innings"],"quality":"essential"},{"id":"q-events","text":"What does a listener get told, in what order, and who owns the listener?","answer":"For each delivery: Ball, then Wicket if the striker was out, then OverEnd after the sixth legal ball, then InningsEnd and MatchEnd when they happen. Each event carries the innings and its score after the delivery; Ball and Wicket name the batter. Each event goes to every listener, in subscription order, before the next. The match must not keep a listener alive: when its owner drops it, it is simply skipped. Subscribing twice is AlreadySubscribed; unsubscribing a stranger is NotSubscribed.","reveals":["R-events"],"quality":"essential"},{"id":"q-errors","text":"What are the limits and which error wins when several apply? Does a refused call change anything?","answer":"1 to 50 overs (otherwise no match). Names are 1 to 32 characters; addPlayer checks AlreadyStarted, InvalidInput (team or name), DuplicatePlayer (either team), TeamFull (11). start needs 2 players a side. bowl checks NotStarted, MatchOver, then the ball: runs 0 to 6, byes never 0, a wicket only on a normal ball with no runs. A refused call changes nothing.","reveals":["R-setup"],"quality":"essential"},{"id":"q-bowlers","text":"Will bowlers matter? Who may bowl, and what goes in their figures?","answer":"Plan for it (a follow-up). Each over needs a bowler from the fielding side, chosen before its first delivery. Nobody bowls two overs in a row, or more than a fifth of the overs rounded up. Figures: legal balls, runs conceded (byes and leg byes are not the bowler's; wides and no-balls are), wickets, and maidens (complete overs that conceded nothing).","reveals":["R-bowlers"],"quality":"useful"},{"id":"q-maiden","text":"Is an over with only byes a maiden? What about an over cut short by the end of the innings?","answer":"Byes do not count against the bowler, so yes, it is a maiden. A maiden must be a complete over of six legal balls, so an over cut short by an all out or a chase is never one. A wide or no-ball spoils it.","reveals":["R-bowlers"],"quality":"useful"},{"id":"q-undo","text":"What if the umpires overturn a decision after the scorer has entered it?","answer":"Plan for it (a follow-up). The scorer takes back the last ball, repeatedly if needed, even if it ended the innings or the match. Everything must be as if that ball had never been bowled, including strike, the over and its bowler; a bowler chosen after that ball is forgotten too. Listeners are told one Undo event with the score after it, and nothing else.","reveals":["R-undo"],"quality":"useful"},{"id":"q-dismissals","text":"Do I need run outs, stumpings off a wide, retired hurt, free hits or the follow-on?","answer":"No. Every wicket is the striker's, on a normal ball with no runs. Say how a run out (either batter, runs completed first) would change the Ball and the Innings, but the tests use none of it.","reveals":[],"quality":"noise"},{"id":"q-threads","text":"Will several scorers record balls at the same time? Do the listeners run on other threads?","answer":"No: single-threaded and deterministic, listeners are called synchronously. Say what you would change for a slow listener (a queue per subscriber) and why one scorer per match is the usual answer.","reveals":[],"quality":"noise"},{"id":"q-formats","text":"Do Tests, DLS targets or super overs come into it?","answer":"No. One innings each, a fixed number of overs, no rain rules. Say where a different target rule would go (the check that ends the second innings).","reveals":[],"quality":"noise"},{"id":"q-persist","text":"Do I need to save the match or send it over the network?","answer":"No. Everything is in memory. Say what the scorer's record would look like on disk if you kept it (it is the same list of deliveries a replay needs).","reveals":[],"quality":"noise"}],"rubric":[{"id":"res-facade","text":"Exposes the public calls, checks them in the documented order and sequences the collaborators; no cricket arithmetic of its own","phase":"base","owners":["MatchImpl","Scoreboard","MatchService","MatchFacade","ScoringService","CricketMatch"]},{"id":"res-rules","text":"Knows, for one delivery, what it is worth to the team, the batter and the bowler, whether it is a legal ball, whether it was faced and whether the batters crossed","phase":"base","owners":["DeliveryRules","BallRules","Laws","ScoringRules","DeliveryScorer","BallScorer"]},{"id":"res-lineup","text":"Owns the two teams and their batting orders, and which team a player is in","phase":"base","owners":["Lineup","Teams","Roster","Squad","TeamSheet","PlayerRegistry"]},{"id":"res-innings","text":"Keeps one innings: its score, the batters' cards, who is at which end, and who comes in next","phase":"base","owners":["Innings","InningsState","BattingInnings","InningsScore","InningsCard","BattingCard"]},{"id":"res-state","text":"Folds deliveries into the match (innings changes, all out, chase, result) and RETURNS the events they caused instead of sending them","phase":"base","owners":["MatchState","MatchEngine","MatchProgress","MatchReducer","ScoreState","MatchModel"]},{"id":"res-hub","text":"The Observer subject: subscribes and unsubscribes listeners, holds them weakly, sends each event to every listener in order","phase":"base","owners":["EventHub","EventBus","Publisher","ScoreFeed","ListenerRegistry","Broadcaster"]},{"id":"res-bowling","text":"Records who bowls the current and previous over and every bowler's figures (balls, runs conceded, wickets, maidens)","phase":"storm1","owners":["BowlingFigures","BowlingCard","BowlerFigures","BowlingStats","BowlingRecord","BowlerBook"]},{"id":"res-rotation","text":"Decides who may bowl the next over (fielding side, not twice in a row, the over limit) as one rule object","phase":"storm1","owners":["BowlerRotation","BowlerRules","BowlingRules","BowlerPolicy","BowlerSelector","OverRules"]},{"id":"res-log","text":"Keeps what the scorer recorded (bowler choices and deliveries) as the source of truth, drops the last ball and replays the rest without telling the listeners","phase":"storm2","owners":["ActionLog","ScorerLog","BallLog","DeliveryLog","MatchLog","ScoreJournal"]}],"followups":[{"level":"SDE2","question":"Why does a no-ball count as a ball faced but not as a ball of the over, and a wide as neither?","answer":"They answer different questions. The over counts the deliveries the bowler owes (six legal ones), so neither a wide nor a no-ball counts. Balls faced count the deliveries the batter could play: a no-ball can be hit (the runs are the batter's), a wide by definition is out of reach. Keeping these as separate small predicates (isLegal, isFaced) instead of one 'counts' flag is what lets each card add up correctly."},{"level":"SDE2","question":"Why is a scoreboard a good fit for Observer, and what goes wrong if the match calls the screens directly?","answer":"The match is the one thing that knows what happened; the TV graphic, the ticker and the commentary feed only react. If the match calls each screen, every new screen edits the match and the match depends on display code. With Observer the match depends only on a ScoreListener interface; a new screen is a new class that subscribes. The price is that order and timing become part of the contract (which event first, before or after the score changes), so they must be written down and tested, as here."},{"level":"SDE2","question":"Why does the match hold its listeners as weak_ptr?","answer":"The match is not the owner of a screen. Holding a shared_ptr would keep a closed screen alive and still receiving events, which is a leak and a source of strange bugs; holding a raw pointer would call into freed memory once the screen is gone. weak_ptr says exactly 'tell it if it still exists': lock() before each call, skip and prune the expired ones. The other honest option is an explicit unsubscribe contract with a raw pointer, which is cheaper but puts the burden on every caller."},{"level":"Senior","question":"Why does MatchState return the events of a delivery instead of publishing them itself?","answer":"So the same fold can run silently. Undo rebuilds the state by replaying the log, and nobody must hear that replay; a later 'load a saved match' or 'catch up a new screen' needs the same thing. Returning events also makes the state trivial to test (apply a ball, compare the list) and leaves the decision of when and to whom to send them in one place, the facade."},{"level":"Senior","question":"How else could you implement undo, and why did you rebuild from the log?","answer":"Options: a Memento (snapshot the whole state before each ball and restore it), a Command with an inverse for each delivery, or rebuild by replaying everything but the last ball. Inverse commands are where bugs live: the wicket brought a new batter in, the last ball of the over swapped ends and closed the bowler's over and maybe a maiden, the ball ended the innings. Snapshots are correct but cost memory per ball. Replay costs O(balls) per undo, which for at most a few hundred deliveries is nothing, and it is correct by construction because there is only one code path that changes the state."},{"level":"Senior","question":"Where would a run out go, given that it can dismiss either batter after runs were completed?","answer":"In the Ball (who is out, and that the runs were completed first) and in Innings (dismiss a named batter, not always the striker; the new batter takes the end of the batter who is out, which after the runs may be either end). DeliveryRules decides whether the bowler is credited (not for a run out). The fold, the events and undo do not change, which is the test of the design: a new dismissal touches the rules and the innings, nothing else."},{"level":"Staff","question":"Millions of viewers follow a match live. How do the score updates reach them?","answer":"The scorer's record is the source of truth: an append-only list of deliveries per match with a sequence number. A service folds it into the current state and publishes events to a broker; edge servers keep the latest state per match and push events to clients over long-lived connections (or clients poll a CDN-cached snapshot every few seconds, which is far cheaper and good enough for most viewers). A client that missed events reconnects with its last sequence number and gets either the missing events or a fresh snapshot. An undo is an event too (a correction with the new snapshot), so clients never need to replay."},{"level":"Staff","question":"Two scorers (home and away) record the same match and sometimes disagree. How would you design for that?","answer":"Make one of them authoritative and the other a check, rather than merging: in-ground scoring already works this way. The system compares the two streams by sequence number and flags the first disagreement for a human; the official stream wins and corrections flow through the same undo-and-replay path. Trying to merge two concurrent logs automatically is a consensus problem with no good answer for 'what really happened on ball 3', so the design should not pretend to solve it."}],"apiHeader":"$15","phaseApis":{"storm1":"$16","storm2":"$17"},"phases":["base","storm1","storm2"],"tests":{"base":[{"path":"cricket_base.cpp","content":"$18"}],"storm1":[{"path":"cricket_storm1.cpp","content":"$19"}],"storm2":[{"path":"cricket_storm2.cpp","content":"$1a"}]},"reference":[{"path":"action_log.h","content":"$1b"},{"path":"bowler_rules.h","content":"$1c"},{"path":"bowling_figures.h","content":"$1d"},{"path":"delivery_rules.h","content":"$1e"},{"path":"event_hub.h","content":"$1f"},{"path":"innings.h","content":"$20"},{"path":"lineup.h","content":"#pragma once\n#include <array>\n#include <string>\n#include <vector>\n\n#include \"api.h\"\n\n// The two teams and their batting orders. Frozen once the match starts.\nclass Lineup {\n public:\n  static constexpr int kTeams = 2;\n\n  bool contains(const std::string& name) const { return teamOf(name) >= 0; }\n\n  int teamOf(const std::string& name) const {\n    for (int team = 0; team < kTeams; ++team) {\n      for (const auto& player : teams_[team]) {\n        if (player == name) return team;\n      }\n    }\n    return -1;\n  }\n\n  int size(int team) const { return static_cast<int>(teams_[team].size()); }\n  bool isFull(int team) const { return size(team) >= cricket::kMaxPlayers; }\n  void add(int team, const std::string& name) { teams_[team].push_back(name); }\n  const std::vector<std::string>& order(int team) const { return teams_[team]; }\n\n private:\n  std::array<std::vector<std::string>, kTeams> teams_;\n};\n"},{"path":"match_impl.h","content":"$21"},{"path":"match_readout.h","content":"$22"},{"path":"match_state.h","content":"$23"},{"path":"service.cpp","content":"#include \"match_impl.h\"\n\nnamespace {\nconstexpr int kMaxOvers = 50;\nbool validOvers(int overs) { return overs >= 1 && overs <= kMaxOvers; }\n}  // namespace\n\nstd::unique_ptr<cricket::Match> cricket::makeMatch(int oversPerInnings) {\n  if (!validOvers(oversPerInnings)) return nullptr;\n  return std::make_unique<MatchImpl>(oversPerInnings, std::make_unique<NoBowlerNeeded>());\n}\n\nstd::unique_ptr<cricket::BowlingMatch> cricket::makeBowlingMatch(int oversPerInnings) {\n  if (!validOvers(oversPerInnings)) return nullptr;\n  return std::make_unique<MatchImpl>(oversPerInnings, std::make_unique<ChosenBowlerNeeded>());\n}\n\nstd::unique_ptr<cricket::CorrectableMatch> cricket::makeCorrectableMatch(int oversPerInnings) {\n  if (!validOvers(oversPerInnings)) return nullptr;\n  return std::make_unique<MatchImpl>(oversPerInnings, std::make_unique<ChosenBowlerNeeded>());\n}\n"}],"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}],["$L24","$L25"],"$L26"]}],"p":"$@27","v":null,"s":"$9"}}]]
+d:[["children",{"s":{"n":"id","t":"d","k":"scoreboard","s":[]},"h":65632,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@e","v":"$c","s":"$9"},"c":"$Qf"}]]
+a:[["children",{"s":"workshop","h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":131152,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L29",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L2b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$2c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Cricket scoreboard: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L2d","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@2e","v":null,"s":"$9"}},"a":"$@2f","u":"$@30","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+31:I[97367,["$2"],"OutletBoundary"]
+24:["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/2q9qzwzujh2my.js","async":true}]
+25:["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true}]
+26:["$","$L31",null,{"children":["$","$2c",null,{"name":"Next.MetadataOutlet","children":"$@32"}]}]
+9:300
+32:null
+30:true
+9:C
+2f:0
+e:"$undefined"
+b:"$undefined"
+8:"$undefined"
+2e:"$undefined"
+27:"$undefined"

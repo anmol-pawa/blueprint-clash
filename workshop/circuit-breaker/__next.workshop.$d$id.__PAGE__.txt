@@ -1,0 +1,887 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+10:"/blueprint-clash/_next/static/chunks/2q9qzwzujh2my.js"
+11:"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js"
+12:I[65612,["$2","$10","$11"],"WorkshopClient"]
+23:"ViewportBoundary"
+24:I[97367,["$2"],"$23"]
+25:"MetadataBoundary"
+26:I[97367,["$2"],"$25"]
+27:"$Sreact.suspense"
+28:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","style"]
+9:X
+c:X
+c:C
+13:T416,# Circuit breaker library
+
+One of your services calls a payment provider that sometimes falls over for a few minutes. When it does, every request thread waits for a timeout, the thread pool fills up and your whole service goes down with it. You are writing the small in-process library that stops calling a dependency that is clearly failing, and checks now and then whether it has recovered.
+
+What you know so far:
+
+- Before each call the caller asks the breaker for permission; after the call it reports whether it worked.
+- After enough failures the breaker stops letting calls through for a while, then lets a few test calls through to see whether the dependency is back.
+- The library must not read the system clock itself: time arrives through a `Clock` the caller supplies.
+
+Your task: design and implement it behind the `cb::CircuitBreaker` interface in `api.h`. The hidden tests call only that interface. Ask the interviewer questions first: "which reports count, and when exactly does the state change?" is where first drafts go wrong.
+14:T1b99,# Editorial: Circuit breaker library
+
+## Requirements
+Functional: `acquire()` returns a `Permit` (`allowed`, `ticket`, `retryAfter`); the caller reports the call with `onSuccess(ticket)` or `onFailure(ticket)`; `state()` reads the state. Closed lets everything through and opens when a run of consecutive failures reaches `failureThreshold`; a success ends the run. Open refuses with the exact ticks left and becomes half-open at `opened + openTicks` by time alone. Half-open lets `halfOpenTrials` probes through, closes when all succeed and reopens at once, for a full period from the failure, when one fails. Hidden until asked: the lazy, clock-driven move to half-open; the trial cap and `kUnknown`; and the ticket rule, which ignores late, unknown and repeated reports and never reuses a number. Non-goals: thread safety, trial timeouts, error classification, fallbacks, shared state across instances (all in the follow-ups).
+
+**Change Storm 1, a failure rate:** `makeRateBreaker` opens on the share of failures among the last `windowCalls` outcomes of the closed period, once at least `minimumCalls` are in the window. Revealable by asking whether consecutive failures are the only trigger.
+
+**Change Storm 2, growing open periods:** `makeBackoffBreaker` doubles the open period each time a trial fails, capped, and forgets the history on close. Revealable by asking whether the breaker should probe at the same interval forever.
+
+## Reference design
+- `BreakerPhase` is the State: `ClosedPhase`, `OpenPhase` and `HalfOpenPhase` each answer `admit(now)` and `onOutcome(failed)`. A phase never switches itself; it returns `Transition::Stay`, `Trip` or `Close`, and the context performs it. Only `OpenPhase` expires with time.
+- `BreakerImpl` is the context: it reads the clock once per call, calls `settle(now)` (an expired open phase becomes half-open), turns admissions into tickets and applies transitions. `state()` is `const` and derives HalfOpen from the clock without changing anything.
+- `TicketBook` issues numbers from a counter that never restarts, redeems each ticket once, and `voidAll()` on every transition. That one call is the whole late-report rule: a report from an earlier period finds nothing to redeem. Memory is bounded by the calls in flight in the current period.
+- `TripPolicy` (Strategy) answers "should a closed breaker open?" from the outcomes it is given, and `reset()` is called on entering Closed. `ConsecutiveFailures` is the base policy.
+- `OpenDuration` (Strategy) answers "how long does this opening last?" and is reset on close. `FixedOpenDuration` is the base one.
+
+**Storm 1 in the reference:** one new class, `FailureRateWindow` (a deque of the last N outcomes, a failure counter and an integer percentage test), and one factory. The context, the phases and the tickets are untouched.
+
+**Storm 2 in the reference:** one new class, `DoublingOpenDuration` (returns the current period, then doubles it without overflowing past the cap), and one factory. `retryAfter` and the half-open time both come from the one `until` the open phase holds, so they cannot disagree.
+
+## Alternatives
+- **One class with an enum and a switch in every method** is the usual first answer and is fine for three states. It passes the base phase; each storm then adds fields and branches to the same class, and the reset rules (run, window, period) end up scattered across transition code. The State version costs four small classes and puts each state's rules in one place. In an interview either is acceptable if the transitions are correct; say why you chose.
+- **A transition table** (state × event → state) is compact and easy to draw, but the events carry data (the clock, the trial count) and guards, so the table needs guard functions and ends up as code anyway.
+- **Generation counters instead of voiding tickets:** stamp each ticket with the period it came from and compare on report. Equivalent, but outstanding tickets must then be stored or the repeated-report rule cannot be checked; voiding the set gives both rules in one structure.
+- **No tickets at all** (`onSuccess()` with no argument) is what many libraries do. It is simpler for callers and gets the late-report rule wrong: a slow call from before the trip can close a half-open breaker. Libraries that skip tickets usually live with it or count in-flight calls instead.
+- **A timer that flips Open to HalfOpen** needs a thread or a scheduler per breaker and makes tests depend on real time. Deriving the state from the clock on read is deterministic and free.
+- **Time-based rate windows** (failures in the last 60 s) instead of count-based ones behave better at low traffic and need buckets per second; slot in as another `TripPolicy`.
+
+## Trade-offs
+Tickets make the API slightly heavier (the caller must carry a number) and buy correctness for slow calls, which are exactly what a failing dependency produces. Lazy transitions make every operation O(1) and the breaker deterministic, at the cost of `state()` and `acquire()` both having to know about expiry. Consecutive failures react fast and need no memory, but at high volume a large failure rate rarely shows up as a long run; the rate policy fixes that and needs a minimum number of calls, without which a quiet service flaps. More half-open trials give more confidence and put more load on a sick dependency. Doubling open periods cut probe load during long outages and slow recovery detection after them; the cap bounds that cost.
+
+## What breaks at 10x
+At 10x the instances, every instance discovers the outage on its own and every instance probes: 10x the trial load on the sick dependency at the same moment. Add jitter to open periods so probes spread out, and consider per-host outlier ejection in the load balancer. At 10x the call rate the single mutex you would add for threads becomes contended; the critical section is tiny, so shard by dependency, not inside one breaker. At 10x the dependencies, one breaker per dependency (and per host or per endpoint for big ones) in a registry keyed by name, with configuration per entry. At 10x the latency of the dependency, the problem shifts from failures to slow calls: add a slow-call rate as another `TripPolicy`, and give trials deadlines so a hung probe cannot wedge the breaker.
+
+## Level signals
+- **SDE2:** the three states with correct transitions; consecutive-failure counting with a reset on success; an injected clock; `retryAfter` while open.
+- **Senior:** asks what happens to late and repeated reports before coding and has an answer (tickets voided on transition); derives half-open from the clock instead of a timer; caps the trials; resets counters on close; separates the trip rule and the open duration so both storms are new classes; names the hung-trial problem and the locking scope.
+- **Staff:** discusses consecutive vs rate vs slow-call triggers with numbers; local vs shared breaker state across a fleet, probe storms and jitter; how breakers, retries, budgets, timeouts and load shedding combine; ramped recovery after closing.
+15:Tbf7,#pragma once
+// Public API for the Circuit breaker library problem. The hidden tests only use what is declared here.
+// You implement cb::makeBreaker() (in any of your .cpp files); everything behind it is your design.
+#include <memory>
+
+namespace cb {
+
+// A source of time in whole ticks (think milliseconds). It never goes backwards.
+// The breaker must read time only through this interface, never from the system clock.
+class Clock {
+ public:
+  virtual ~Clock() = default;
+  virtual long long now() const = 0;
+};
+
+enum class State { Closed, Open, HalfOpen };
+
+// The answer to "may I call the dependency now?".
+//   allowed     true when the call may go ahead. The caller must then report how it went with `ticket`.
+//   ticket      a positive number when allowed, 0 when refused. Every permit gets a ticket never used before.
+//   retryAfter  0 when allowed. When refused while Open: the exact number of ticks until the breaker lets a
+//               trial call through. When refused because every trial call of the half-open state is already out:
+//               kUnknown (it depends on how those trials end).
+struct Permit {
+  static constexpr long long kUnknown = -1;
+  bool allowed = false;
+  long long ticket = 0;
+  long long retryAfter = 0;
+};
+
+// failureThreshold  consecutive failed calls that open a closed breaker.
+// openTicks         how long the breaker stays open before it lets trial calls through.
+// halfOpenTrials    how many trial calls the half-open state lets through; all of them must succeed to close.
+struct Config {
+  int failureThreshold = 0;
+  long long openTicks = 0;
+  int halfOpenTrials = 0;
+};
+
+// Protects callers from a failing dependency.
+//
+// Closed: every call is allowed. Each reported failure adds one to a run of consecutive failures and each reported
+//   success ends the run. When the run reaches failureThreshold the breaker opens at that tick.
+// Open: every call is refused. Once openTicks have passed since it opened (at tick opened + openTicks exactly) the
+//   breaker is half-open, whether or not anybody called in between: state() says so too.
+// HalfOpen: the first halfOpenTrials calls are allowed as trials and later ones are refused. When every trial has
+//   succeeded the breaker closes with a fresh run of zero. A failed trial reopens it at once for another openTicks.
+//
+// A report counts only for the state period (one stretch of Closed, Open or HalfOpen) whose permit it carries:
+// a call admitted before the breaker changed state is reported into nothing, and so is an unknown ticket, a ticket
+// of 0 or a ticket reported a second time.
+class CircuitBreaker {
+ public:
+  virtual ~CircuitBreaker() = default;
+  virtual Permit acquire() = 0;
+  virtual void onSuccess(long long ticket) = 0;
+  virtual void onFailure(long long ticket) = 0;
+  virtual State state() const = 0;
+};
+
+// Returns nullptr when the clock is null or failureThreshold <= 0, openTicks <= 0 or halfOpenTrials <= 0.
+std::unique_ptr<CircuitBreaker> makeBreaker(std::shared_ptr<Clock> clock, Config config);
+
+}  // namespace cb
+16:T43d,#pragma once
+// Change Storm 1 adds a second way to decide when to open. Everything from api.h still holds.
+#include "api.h"
+
+namespace cb {
+
+// Opens on the failure rate of recent calls instead of a run of consecutive failures.
+// While Closed, the breaker keeps the outcomes of the last `windowCalls` reported calls of this closed period (older
+// ones drop out). After each report it opens if the window holds at least `minimumCalls` outcomes and
+// failures * 100 >= failurePercent * outcomes in the window. Entering Closed starts with an empty window.
+// Open and HalfOpen behave exactly as in api.h.
+struct RateConfig {
+  int windowCalls = 0;
+  int minimumCalls = 0;
+  int failurePercent = 0;
+  long long openTicks = 0;
+  int halfOpenTrials = 0;
+};
+
+// Returns nullptr when the clock is null, windowCalls <= 0, minimumCalls <= 0 or minimumCalls > windowCalls,
+// failurePercent outside 1..100, openTicks <= 0 or halfOpenTrials <= 0. makeBreaker() is unchanged.
+std::unique_ptr<CircuitBreaker> makeRateBreaker(std::shared_ptr<Clock> clock, RateConfig config);
+
+}  // namespace cb
+17:T1931,#include <memory>
+#include <set>
+#include <vector>
+
+#include "api.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public cb::Clock {
+ public:
+  long long now() const override { return now_; }
+  void advance(long long ticks) { now_ += ticks; }
+
+ private:
+  long long now_ = 1000;
+};
+
+struct Fixture {
+  explicit Fixture(cb::Config config) : breaker(cb::makeBreaker(clock, config)) {}
+  std::shared_ptr<FakeClock> clock = std::make_shared<FakeClock>();
+  std::unique_ptr<cb::CircuitBreaker> breaker;
+
+  long long call() { return breaker->acquire().ticket; }
+  void fail(int times = 1) {
+    for (int i = 0; i < times; ++i) breaker->onFailure(call());
+  }
+  void succeed(int times = 1) {
+    for (int i = 0; i < times; ++i) breaker->onSuccess(call());
+  }
+  bool closed() const { return breaker->state() == cb::State::Closed; }
+  bool open() const { return breaker->state() == cb::State::Open; }
+  bool halfOpen() const { return breaker->state() == cb::State::HalfOpen; }
+};
+}  // namespace
+
+TEST(Factory, RejectsABadConfig) {
+  auto clock = std::make_shared<FakeClock>();
+  EXPECT_TRUE(cb::makeBreaker(nullptr, {3, 50, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeBreaker(clock, {0, 50, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeBreaker(clock, {3, 0, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeBreaker(clock, {3, 50, 0}) == nullptr);
+  EXPECT_TRUE(cb::makeBreaker(clock, {3, 50, 1}) != nullptr);
+}
+
+TEST(Closed, AllowsEveryCallWithAFreshTicket) {
+  Fixture f({3, 50, 1});
+  std::set<long long> seen;
+  for (int i = 0; i < 5; ++i) {
+    const cb::Permit p = f.breaker->acquire();
+    EXPECT_TRUE(p.allowed);
+    EXPECT_GT(p.ticket, 0);
+    EXPECT_EQ(p.retryAfter, 0);
+    seen.insert(p.ticket);
+  }
+  EXPECT_EQ(seen.size(), 5u);
+  EXPECT_TRUE(f.closed());
+}
+
+TEST(Closed, OpensWhenTheRunOfFailuresReachesTheThreshold) {
+  Fixture f({3, 50, 1});
+  f.fail(2);
+  EXPECT_TRUE(f.closed());
+  f.fail();
+  EXPECT_TRUE(f.open());
+  const cb::Permit p = f.breaker->acquire();
+  EXPECT_FALSE(p.allowed);
+  EXPECT_EQ(p.ticket, 0);
+}
+
+TEST(Closed, ASuccessEndsTheRunOfFailures) {
+  Fixture f({3, 50, 1});
+  f.fail(2);
+  f.succeed();
+  f.fail(2);
+  EXPECT_TRUE(f.closed());
+  f.fail();
+  EXPECT_TRUE(f.open());
+}
+
+TEST(Open, RefusesWithTheExactWait) {
+  Fixture f({1, 50, 1});
+  f.fail();
+  EXPECT_EQ(f.breaker->acquire().retryAfter, 50);
+  f.clock->advance(20);
+  EXPECT_EQ(f.breaker->acquire().retryAfter, 30);
+  f.clock->advance(29);
+  const cb::Permit early = f.breaker->acquire();
+  EXPECT_FALSE(early.allowed);
+  EXPECT_EQ(early.retryAfter, 1);
+  f.clock->advance(1);
+  EXPECT_TRUE(f.breaker->acquire().allowed);
+}
+
+TEST(Open, BecomesHalfOpenOnTimeWithoutAnyCall) {
+  Fixture f({1, 50, 1});
+  f.fail();
+  f.clock->advance(49);
+  EXPECT_TRUE(f.open());
+  f.clock->advance(1);
+  EXPECT_TRUE(f.halfOpen());
+}
+
+TEST(HalfOpen, LetsOnlyTheTrialsThrough) {
+  Fixture f({1, 50, 2});
+  f.fail();
+  f.clock->advance(50);
+  EXPECT_TRUE(f.breaker->acquire().allowed);
+  EXPECT_TRUE(f.breaker->acquire().allowed);
+  const cb::Permit third = f.breaker->acquire();
+  EXPECT_FALSE(third.allowed);
+  EXPECT_EQ(third.ticket, 0);
+  EXPECT_EQ(third.retryAfter, cb::Permit::kUnknown);
+  EXPECT_TRUE(f.halfOpen());
+}
+
+TEST(HalfOpen, ClosesWhenEveryTrialSucceeds) {
+  Fixture f({3, 50, 2});
+  f.fail(3);
+  f.clock->advance(50);
+  const long long first = f.call();
+  const long long second = f.call();
+  f.breaker->onSuccess(first);
+  EXPECT_TRUE(f.halfOpen());
+  EXPECT_FALSE(f.breaker->acquire().allowed);
+  f.breaker->onSuccess(second);
+  EXPECT_TRUE(f.closed());
+  // A fresh run: two failures are not enough to open again.
+  f.fail(2);
+  EXPECT_TRUE(f.closed());
+  f.fail();
+  EXPECT_TRUE(f.open());
+}
+
+TEST(HalfOpen, AFailedTrialReopensAtOnceForAFullPeriod) {
+  Fixture f({1, 50, 2});
+  f.fail();
+  f.clock->advance(50);
+  const long long trial = f.call();
+  f.clock->advance(7);
+  f.breaker->onFailure(trial);
+  EXPECT_TRUE(f.open());
+  EXPECT_EQ(f.breaker->acquire().retryAfter, 50);
+  f.clock->advance(49);
+  EXPECT_TRUE(f.open());
+  f.clock->advance(1);
+  EXPECT_TRUE(f.halfOpen());
+}
+
+TEST(Reports, AReportFromBeforeTheTripIsIgnored) {
+  Fixture f({2, 50, 1});
+  const long long a = f.call();
+  const long long b = f.call();
+  const long long c = f.call();
+  const long long d = f.call();
+  f.breaker->onFailure(a);
+  f.breaker->onFailure(b);
+  EXPECT_TRUE(f.open());
+  f.clock->advance(10);
+  f.breaker->onFailure(c);  // late: must not restart the open period
+  EXPECT_EQ(f.breaker->acquire().retryAfter, 40);
+  f.clock->advance(40);
+  EXPECT_TRUE(f.halfOpen());
+  f.breaker->onSuccess(d);  // late: not a trial
+  EXPECT_TRUE(f.halfOpen());
+  EXPECT_TRUE(f.breaker->acquire().allowed);
+}
+
+TEST(Reports, AClosedPeriodFailureDoesNotReopenAHalfOpenBreaker) {
+  Fixture f({1, 50, 1});
+  const long long late = f.call();
+  f.fail();
+  f.clock->advance(50);
+  f.breaker->onFailure(late);
+  EXPECT_TRUE(f.halfOpen());
+  f.succeed();
+  EXPECT_TRUE(f.closed());
+}
+
+TEST(Reports, UnknownZeroAndRepeatedTicketsAreIgnored) {
+  Fixture f({2, 50, 1});
+  const long long t = f.call();
+  f.breaker->onFailure(t);
+  f.breaker->onFailure(t);
+  f.breaker->onFailure(0);
+  f.breaker->onFailure(-5);
+  f.breaker->onFailure(t + 1000);
+  EXPECT_TRUE(f.closed());
+  f.fail();
+  EXPECT_TRUE(f.open());
+}
+
+TEST(Reports, ATrialReportedTwiceCountsOnce) {
+  Fixture f({1, 50, 2});
+  f.fail();
+  f.clock->advance(50);
+  const long long trial = f.call();
+  f.breaker->onSuccess(trial);
+  f.breaker->onSuccess(trial);
+  EXPECT_TRUE(f.halfOpen());
+}
+
+TEST(Reports, ATrialFromAnEarlierHalfOpenPeriodIsIgnored) {
+  Fixture f({1, 50, 2});
+  f.fail();
+  f.clock->advance(50);
+  const long long failing = f.call();
+  const long long slow = f.call();
+  f.breaker->onFailure(failing);
+  f.clock->advance(50);
+  EXPECT_TRUE(f.halfOpen());
+  f.breaker->onSuccess(slow);  // belongs to the previous half-open period
+  f.succeed();
+  EXPECT_TRUE(f.halfOpen());
+  f.succeed();
+  EXPECT_TRUE(f.closed());
+}
+
+TEST(Reports, TicketsAreNeverReused) {
+  Fixture f({1, 50, 2});
+  std::vector<long long> tickets{f.call(), f.call()};
+  f.breaker->onFailure(tickets[0]);
+  f.clock->advance(50);
+  tickets.push_back(f.call());
+  tickets.push_back(f.call());
+  const std::set<long long> unique(tickets.begin(), tickets.end());
+  EXPECT_EQ(unique.size(), tickets.size());
+  f.breaker->onSuccess(tickets[1]);  // an old closed-period ticket: must not count as a trial
+  f.breaker->onSuccess(tickets[2]);
+  EXPECT_TRUE(f.halfOpen());
+}
+18:Td20,#include <memory>
+
+#include "api_storm1.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public cb::Clock {
+ public:
+  long long now() const override { return now_; }
+  void advance(long long ticks) { now_ += ticks; }
+
+ private:
+  long long now_ = 1000;
+};
+
+struct RateFixture {
+  explicit RateFixture(cb::RateConfig config) : breaker(cb::makeRateBreaker(clock, config)) {}
+  std::shared_ptr<FakeClock> clock = std::make_shared<FakeClock>();
+  std::unique_ptr<cb::CircuitBreaker> breaker;
+
+  // 'F' reports a failure, 'S' a success, each on a fresh permit.
+  void play(const char* outcomes) {
+    for (const char* c = outcomes; *c != '\0'; ++c) {
+      const long long ticket = breaker->acquire().ticket;
+      if (*c == 'F') breaker->onFailure(ticket);
+      else breaker->onSuccess(ticket);
+    }
+  }
+  bool closed() const { return breaker->state() == cb::State::Closed; }
+  bool open() const { return breaker->state() == cb::State::Open; }
+};
+}  // namespace
+
+TEST(Rate, FactoryRejectsABadConfig) {
+  auto clock = std::make_shared<FakeClock>();
+  EXPECT_TRUE(cb::makeRateBreaker(nullptr, {10, 5, 50, 100, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeRateBreaker(clock, {0, 0, 50, 100, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeRateBreaker(clock, {10, 0, 50, 100, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeRateBreaker(clock, {10, 11, 50, 100, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeRateBreaker(clock, {10, 5, 0, 100, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeRateBreaker(clock, {10, 5, 101, 100, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeRateBreaker(clock, {10, 5, 50, 0, 1}) == nullptr);
+  EXPECT_TRUE(cb::makeRateBreaker(clock, {10, 5, 50, 100, 0}) == nullptr);
+  EXPECT_TRUE(cb::makeRateBreaker(clock, {10, 10, 100, 100, 1}) != nullptr);
+}
+
+TEST(Rate, WaitsForTheMinimumNumberOfCalls) {
+  RateFixture f({10, 5, 50, 100, 1});
+  f.play("FFFF");
+  EXPECT_TRUE(f.closed());
+  f.play("F");
+  EXPECT_TRUE(f.open());
+}
+
+TEST(Rate, OpensAtExactlyThePercentage) {
+  RateFixture at({4, 4, 50, 100, 1});
+  at.play("SSF");
+  EXPECT_TRUE(at.closed());
+  at.play("F");
+  EXPECT_TRUE(at.open());
+  RateFixture below({5, 5, 50, 100, 1});
+  below.play("SSSFF");
+  EXPECT_TRUE(below.closed());
+}
+
+TEST(Rate, ASuccessDoesNotWipeEarlierFailures) {
+  RateFixture f({4, 4, 50, 100, 1});
+  f.play("FSF");
+  EXPECT_TRUE(f.closed());
+  f.play("S");
+  EXPECT_TRUE(f.open());
+}
+
+TEST(Rate, OldOutcomesLeaveTheWindow) {
+  RateFixture f({4, 4, 75, 100, 1});
+  f.play("FFSS");
+  EXPECT_TRUE(f.closed());
+  f.play("SFF");  // window S S F F: 50 %
+  EXPECT_TRUE(f.closed());
+  f.play("F");  // window S F F F: 75 %, though only 5 of the 8 calls failed
+  EXPECT_TRUE(f.open());
+}
+
+TEST(Rate, ClosingStartsWithAnEmptyWindow) {
+  RateFixture f({4, 4, 50, 100, 1});
+  f.play("FFFF");
+  EXPECT_TRUE(f.open());
+  f.clock->advance(100);
+  f.play("S");  // the trial
+  EXPECT_TRUE(f.closed());
+  f.play("FFF");  // three outcomes: below the minimum of four
+  EXPECT_TRUE(f.closed());
+  f.play("F");
+  EXPECT_TRUE(f.open());
+}
+
+TEST(Rate, LateReportsDoNotEnterTheWindow) {
+  RateFixture f({4, 2, 50, 100, 1});
+  const long long late = f.breaker->acquire().ticket;
+  f.play("FF");
+  EXPECT_TRUE(f.open());
+  f.clock->advance(100);
+  f.play("S");
+  EXPECT_TRUE(f.closed());
+  f.breaker->onFailure(late);
+  f.play("S");  // the window holds one success, not a failure and a success
+  EXPECT_TRUE(f.closed());
+}
+19:Tb88,#include <memory>
+#include <utility>
+
+#include "api_storm2.h"
+#include "bp_test.h"
+
+namespace {
+class FakeClock : public cb::Clock {
+ public:
+  long long now() const override { return now_; }
+  void advance(long long ticks) { now_ += ticks; }
+
+ private:
+  long long now_ = 1000;
+};
+
+struct Fixture {
+  explicit Fixture(std::unique_ptr<cb::CircuitBreaker> made) : breaker(std::move(made)) {}
+  std::unique_ptr<cb::CircuitBreaker> breaker;
+
+  void fail() { breaker->onFailure(breaker->acquire().ticket); }
+  void succeed() { breaker->onSuccess(breaker->acquire().ticket); }
+  long long wait() { return breaker->acquire().retryAfter; }
+};
+}  // namespace
+
+TEST(Backoff, FactoryRejectsABadConfig) {
+  auto clock = std::make_shared<FakeClock>();
+  EXPECT_TRUE(cb::makeBackoffBreaker(nullptr, {1, 10, 1}, 100) == nullptr);
+  EXPECT_TRUE(cb::makeBackoffBreaker(clock, {0, 10, 1}, 100) == nullptr);
+  EXPECT_TRUE(cb::makeBackoffBreaker(clock, {1, 0, 1}, 100) == nullptr);
+  EXPECT_TRUE(cb::makeBackoffBreaker(clock, {1, 10, 0}, 100) == nullptr);
+  EXPECT_TRUE(cb::makeBackoffBreaker(clock, {1, 10, 1}, 9) == nullptr);
+  EXPECT_TRUE(cb::makeBackoffBreaker(clock, {1, 10, 1}, 10) != nullptr);
+}
+
+TEST(Backoff, EachFailedTrialDoublesTheOpenPeriod) {
+  auto clock = std::make_shared<FakeClock>();
+  Fixture f(cb::makeBackoffBreaker(clock, {1, 10, 1}, 1000));
+  f.fail();
+  EXPECT_EQ(f.wait(), 10);
+  clock->advance(10);
+  f.fail();
+  EXPECT_EQ(f.wait(), 20);
+  clock->advance(20);
+  f.fail();
+  EXPECT_EQ(f.wait(), 40);
+  clock->advance(40);
+  f.fail();
+  EXPECT_EQ(f.wait(), 80);
+}
+
+TEST(Backoff, TheOpenPeriodIsCapped) {
+  auto clock = std::make_shared<FakeClock>();
+  Fixture f(cb::makeBackoffBreaker(clock, {1, 10, 1}, 30));
+  f.fail();
+  EXPECT_EQ(f.wait(), 10);
+  clock->advance(10);
+  f.fail();
+  EXPECT_EQ(f.wait(), 20);
+  clock->advance(20);
+  f.fail();
+  EXPECT_EQ(f.wait(), 30);
+  clock->advance(30);
+  f.fail();
+  EXPECT_EQ(f.wait(), 30);
+}
+
+TEST(Backoff, TheBreakerWaitsOutTheLongerPeriodWithoutAnyCall) {
+  auto clock = std::make_shared<FakeClock>();
+  Fixture f(cb::makeBackoffBreaker(clock, {1, 10, 1}, 1000));
+  f.fail();
+  clock->advance(10);
+  f.fail();
+  clock->advance(19);
+  EXPECT_TRUE(f.breaker->state() == cb::State::Open);
+  clock->advance(1);
+  EXPECT_TRUE(f.breaker->state() == cb::State::HalfOpen);
+}
+
+TEST(Backoff, ClosingForgetsTheHistory) {
+  auto clock = std::make_shared<FakeClock>();
+  Fixture f(cb::makeBackoffBreaker(clock, {1, 10, 1}, 1000));
+  f.fail();
+  clock->advance(10);
+  f.fail();
+  EXPECT_EQ(f.wait(), 20);
+  clock->advance(20);
+  f.succeed();
+  EXPECT_TRUE(f.breaker->state() == cb::State::Closed);
+  f.fail();
+  EXPECT_EQ(f.wait(), 10);
+}
+
+TEST(Backoff, ThePlainBreakerDoesNotGrow) {
+  auto clock = std::make_shared<FakeClock>();
+  Fixture f(cb::makeBreaker(clock, {1, 10, 1}));
+  f.fail();
+  clock->advance(10);
+  f.fail();
+  EXPECT_EQ(f.wait(), 10);
+  clock->advance(10);
+  f.fail();
+  EXPECT_EQ(f.wait(), 10);
+}
+1a:T720,#include <memory>
+#include <utility>
+
+#include "breaker_impl.h"
+
+namespace {
+bool valid(const cb::Config& config) {
+  return config.failureThreshold > 0 && config.openTicks > 0 && config.halfOpenTrials > 0;
+}
+}  // namespace
+
+std::unique_ptr<cb::CircuitBreaker> cb::makeBreaker(std::shared_ptr<Clock> clock, Config config) {
+  if (clock == nullptr || !valid(config)) return nullptr;
+  return std::make_unique<BreakerImpl>(std::move(clock), std::make_unique<ConsecutiveFailures>(config.failureThreshold),
+                                       std::make_unique<FixedOpenDuration>(config.openTicks), config.halfOpenTrials);
+}
+
+std::unique_ptr<cb::CircuitBreaker> cb::makeRateBreaker(std::shared_ptr<Clock> clock, RateConfig config) {
+  const bool window = config.windowCalls > 0 && config.minimumCalls > 0 && config.minimumCalls <= config.windowCalls;
+  const bool percent = config.failurePercent >= 1 && config.failurePercent <= 100;
+  if (clock == nullptr || !window || !percent || config.openTicks <= 0 || config.halfOpenTrials <= 0) return nullptr;
+  return std::make_unique<BreakerImpl>(
+      std::move(clock), std::make_unique<FailureRateWindow>(config.windowCalls, config.minimumCalls, config.failurePercent),
+      std::make_unique<FixedOpenDuration>(config.openTicks), config.halfOpenTrials);
+}
+
+std::unique_ptr<cb::CircuitBreaker> cb::makeBackoffBreaker(std::shared_ptr<Clock> clock, Config config, long long maxOpenTicks) {
+  if (clock == nullptr || !valid(config) || maxOpenTicks < config.openTicks) return nullptr;
+  return std::make_unique<BreakerImpl>(std::move(clock), std::make_unique<ConsecutiveFailures>(config.failureThreshold),
+                                       std::make_unique<DoublingOpenDuration>(config.openTicks, maxOpenTicks),
+                                       config.halfOpenTrials);
+}
+1b:T919,#pragma once
+#include <memory>
+#include <utility>
+
+#include "breaker_phase.h"
+#include "open_duration.h"
+#include "ticket_book.h"
+
+// The context of the State pattern. It reads the clock, lets time move an open breaker to half-open, turns permits
+// into tickets and performs the transitions the phases ask for. Which rule opens it (TripPolicy) and how long it
+// stays open (OpenDuration) are injected, so neither storm touches this class.
+class BreakerImpl : public cb::CircuitBreaker {
+ public:
+  BreakerImpl(std::shared_ptr<cb::Clock> clock, std::unique_ptr<TripPolicy> policy, std::unique_ptr<OpenDuration> durations,
+              int halfOpenTrials)
+      : clock_(std::move(clock)), policy_(std::move(policy)), durations_(std::move(durations)), trials_(halfOpenTrials) {
+    phase_ = std::make_unique<ClosedPhase>(*policy_);
+  }
+
+  cb::Permit acquire() override {
+    const long long now = clock_->now();
+    settle(now);
+    const Verdict verdict = phase_->admit(now);
+    if (!verdict.allowed) return {false, 0, verdict.retryAfter};
+    return {true, tickets_.issue(), 0};
+  }
+
+  void onSuccess(long long ticket) override { report(ticket, false); }
+  void onFailure(long long ticket) override { report(ticket, true); }
+
+  cb::State state() const override {
+    return phase_->expired(clock_->now()) ? cb::State::HalfOpen : phase_->state();
+  }
+
+ private:
+  void report(long long ticket, bool failed) {
+    const long long now = clock_->now();
+    settle(now);
+    if (!tickets_.redeem(ticket)) return;  // unknown, repeated, or from an earlier period
+    switch (phase_->onOutcome(failed)) {
+      case Transition::Trip: enter(std::make_unique<OpenPhase>(now + durations_->next())); break;
+      case Transition::Close:
+        policy_->reset();
+        durations_->reset();
+        enter(std::make_unique<ClosedPhase>(*policy_));
+        break;
+      case Transition::Stay: break;
+    }
+  }
+
+  void settle(long long now) {
+    if (phase_->expired(now)) enter(std::make_unique<HalfOpenPhase>(trials_));
+  }
+
+  void enter(std::unique_ptr<BreakerPhase> next) {
+    tickets_.voidAll();
+    phase_ = std::move(next);
+  }
+
+  std::shared_ptr<cb::Clock> clock_;
+  std::unique_ptr<TripPolicy> policy_;
+  std::unique_ptr<OpenDuration> durations_;
+  int trials_;
+  TicketBook tickets_;
+  std::unique_ptr<BreakerPhase> phase_;
+};
+1c:T912,#pragma once
+#include "api_storm2.h"
+#include "trip_policy.h"
+
+// What a reported outcome asks the breaker to do next.
+enum class Transition { Stay, Trip, Close };
+
+struct Verdict {
+  bool allowed = false;
+  long long retryAfter = 0;
+};
+
+// The State pattern: each state of the breaker answers admission and outcomes its own way. Transitions are not
+// made here; a phase only says which one it wants, and the breaker (the context) performs it.
+class BreakerPhase {
+ public:
+  virtual ~BreakerPhase() = default;
+  virtual cb::State state() const = 0;
+  virtual Verdict admit(long long now) = 0;
+  virtual Transition onOutcome(bool failed) = 0;
+  // An open breaker turns half-open with time alone; the others never expire.
+  virtual bool expired(long long /*now*/) const { return false; }
+};
+
+class ClosedPhase : public BreakerPhase {
+ public:
+  explicit ClosedPhase(TripPolicy& policy) : policy_(policy) {}
+  cb::State state() const override { return cb::State::Closed; }
+  Verdict admit(long long /*now*/) override { return {true, 0}; }
+  Transition onOutcome(bool failed) override {
+    policy_.record(failed);
+    return policy_.shouldTrip() ? Transition::Trip : Transition::Stay;
+  }
+
+ private:
+  TripPolicy& policy_;
+};
+
+class OpenPhase : public BreakerPhase {
+ public:
+  explicit OpenPhase(long long until) : until_(until) {}
+  cb::State state() const override { return cb::State::Open; }
+  Verdict admit(long long now) override { return {false, until_ - now}; }
+  // No permit is issued while open, so no report can arrive for this period.
+  Transition onOutcome(bool /*failed*/) override { return Transition::Stay; }
+  bool expired(long long now) const override { return now >= until_; }
+
+ private:
+  long long until_;
+};
+
+class HalfOpenPhase : public BreakerPhase {
+ public:
+  explicit HalfOpenPhase(int trials) : trials_(trials) {}
+  cb::State state() const override { return cb::State::HalfOpen; }
+  Verdict admit(long long /*now*/) override {
+    if (admitted_ == trials_) return {false, cb::Permit::kUnknown};
+    ++admitted_;
+    return {true, 0};
+  }
+  Transition onOutcome(bool failed) override {
+    if (failed) return Transition::Trip;
+    ++succeeded_;
+    return succeeded_ == trials_ ? Transition::Close : Transition::Stay;
+  }
+
+ private:
+  int trials_;
+  int admitted_ = 0;
+  int succeeded_ = 0;
+};
+1d:T422,#pragma once
+#include <algorithm>
+
+// How long each opening lasts. The breaker asks once per opening; reset() is called when it closes.
+class OpenDuration {
+ public:
+  virtual ~OpenDuration() = default;
+  virtual long long next() = 0;
+  virtual void reset() = 0;
+};
+
+class FixedOpenDuration : public OpenDuration {
+ public:
+  explicit FixedOpenDuration(long long ticks) : ticks_(ticks) {}
+  long long next() override { return ticks_; }
+  void reset() override {}
+
+ private:
+  long long ticks_;
+};
+
+// Doubles after every opening until the cap. The first opening after a reset lasts `base`.
+class DoublingOpenDuration : public OpenDuration {
+ public:
+  DoublingOpenDuration(long long base, long long cap) : base_(base), cap_(cap), current_(base) {}
+
+  long long next() override {
+    const long long now = current_;
+    current_ = current_ > cap_ / 2 ? cap_ : std::min(cap_, current_ * 2);  // no overflow near the cap
+    return now;
+  }
+
+  void reset() override { current_ = base_; }
+
+ private:
+  long long base_;
+  long long cap_;
+  long long current_;
+};
+1e:T80a,#pragma once
+#include <deque>
+
+// Decides when a closed breaker should open, from the outcomes reported while it was closed. This is the seam the
+// failure-rate storm plugs into: the breaker only ever asks "record this" and "should I open now?".
+class TripPolicy {
+ public:
+  virtual ~TripPolicy() = default;
+  virtual void record(bool failed) = 0;
+  virtual bool shouldTrip() const = 0;
+  // Called when the breaker enters Closed: a new closed period remembers nothing of the last one.
+  virtual void reset() = 0;
+};
+
+// Opens after `threshold` failures in a row; any success ends the run.
+class ConsecutiveFailures : public TripPolicy {
+ public:
+  explicit ConsecutiveFailures(int threshold) : threshold_(threshold) {}
+
+  void record(bool failed) override { run_ = failed ? run_ + 1 : 0; }
+  bool shouldTrip() const override { return run_ >= threshold_; }
+  void reset() override { run_ = 0; }
+
+ private:
+  int threshold_;
+  int run_ = 0;
+};
+
+// Opens when the last `windowCalls` outcomes hold at least `minimumCalls` and the failure share reaches the percentage.
+// Integer arithmetic (failures * 100 >= percent * calls), so "exactly 50 %" means the same thing on every machine.
+class FailureRateWindow : public TripPolicy {
+ public:
+  FailureRateWindow(int windowCalls, int minimumCalls, int failurePercent)
+      : windowCalls_(windowCalls), minimumCalls_(minimumCalls), failurePercent_(failurePercent) {}
+
+  void record(bool failed) override {
+    outcomes_.push_back(failed);
+    if (failed) ++failures_;
+    if (static_cast<int>(outcomes_.size()) > windowCalls_) {
+      if (outcomes_.front()) --failures_;
+      outcomes_.pop_front();
+    }
+  }
+
+  bool shouldTrip() const override {
+    const long long calls = static_cast<long long>(outcomes_.size());
+    return calls >= minimumCalls_ && failures_ * 100LL >= failurePercent_ * calls;
+  }
+
+  void reset() override {
+    outcomes_.clear();
+    failures_ = 0;
+  }
+
+ private:
+  int windowCalls_;
+  int minimumCalls_;
+  int failurePercent_;
+  std::deque<bool> outcomes_;
+  long long failures_ = 0;
+};
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"bundle":{"id":"circuit-breaker","title":"Circuit breaker library","level":"Senior","parMinutes":50,"patterns":["State","Strategy"],"requirements":[{"id":"R-closed","text":"Closed: every call is allowed with a fresh positive ticket. Reported failures form a run of consecutive failures and a success ends the run; when the run reaches failureThreshold the breaker opens at that tick. makeBreaker() returns nullptr for a null clock or a non-positive threshold, open period or trial count.","phase":"base","hidden":false},{"id":"R-open","text":"Open: every call is refused with ticket 0 and retryAfter equal to the exact ticks left (one tick early is still refused). At opened + openTicks the breaker is half-open with time alone: state() says HalfOpen even if nobody called in between.","phase":"base","hidden":true},{"id":"R-half","text":"HalfOpen: only the first halfOpenTrials calls are let through; later ones are refused with retryAfter kUnknown. When every trial has succeeded the breaker closes with a fresh run of zero. A failed trial reopens it at once for a full open period measured from the failure.","phase":"base","hidden":true},{"id":"R-tickets","text":"A report counts only for the state period that issued its ticket. Reports of calls admitted before a state change, unknown tickets, ticket 0 and repeated reports are ignored. Ticket numbers are never reused.","phase":"base","hidden":true},{"id":"R-rate","text":"Storm 1: makeRateBreaker() opens on the failure rate of the last windowCalls outcomes of the current closed period, once at least minimumCalls are in the window, when failures * 100 >= failurePercent * outcomes. Successes do not wipe failures; old outcomes leave the window; entering Closed starts an empty window; late reports never enter it. makeBreaker() is unchanged.","phase":"storm1","hidden":true},{"id":"R-backoff","text":"Storm 2: makeBackoffBreaker(): opening from Closed lasts openTicks; each failed trial reopens for twice the previous period, capped at maxOpenTicks; closing forgets the history. retryAfter and the move to half-open follow the current period. nullptr when maxOpenTicks < openTicks.","phase":"storm2","hidden":true}],"brief":"$13","editorial":"$14","clarify":[{"id":"q-open","text":"Once the breaker is open, how long does it stay open, and what does a refused caller get back? Does the state change only when somebody calls?","answer":"It stays open for openTicks from the tick it opened. A refused permit has ticket 0 and retryAfter equal to the exact ticks left; one tick early is still refused. At opened + openTicks it is half-open with time alone: state() must say HalfOpen even if nobody called in between.","reveals":["R-open"],"quality":"essential"},{"id":"q-half","text":"In the half-open state, how many calls go through, and what decides whether it closes or opens again?","answer":"Only the first halfOpenTrials calls are let through; later ones are refused with retryAfter Permit::kUnknown, because the answer depends on the trials. Every trial must succeed to close, and closing starts a fresh run of zero failures. One failed trial reopens the breaker at once, for a full openTicks counted from the failure.","reveals":["R-half"],"quality":"essential"},{"id":"q-late","text":"Calls can be slow. What if a call admitted while closed reports after the breaker has opened, or a report arrives twice?","answer":"A report counts only for the state period (one stretch of Closed, Open or HalfOpen) that issued its ticket. Late reports, unknown tickets, ticket 0 and repeated reports are ignored. Ticket numbers are never reused.","reveals":["R-tickets"],"quality":"essential"},{"id":"q-rate","text":"Is a run of consecutive failures the only trigger we will need? Busy services often prefer a failure rate.","answer":"A busy service wants exactly that next: open on the share of recent calls that failed, with a minimum number of calls. Details arrive with the change.","reveals":["R-rate"],"quality":"essential"},{"id":"q-backoff","text":"If the dependency stays down, should the breaker keep probing at the same interval forever?","answer":"No: the team wants the open period to grow while trials keep failing, up to a cap. Details arrive with the change.","reveals":["R-backoff"],"quality":"essential"},{"id":"q-success","text":"Does a success while closed undo earlier failures?","answer":"Yes: the trigger is a run of consecutive failures, and a success ends the run.","reveals":["R-closed"],"quality":"useful"},{"id":"q-timeout","text":"Does the breaker time out the call itself?","answer":"No. The caller enforces its own timeout and reports a timeout as a failure. Mention what you would do about a trial that never reports (it would hold its half-open slot forever) but do not build it.","reveals":[],"quality":"useful"},{"id":"q-thread","text":"Is the breaker shared by many threads?","answer":"The tests are single-threaded. Say what you would lock (one mutex around state and tickets is fine; the critical section is tiny) but do not build it.","reveals":[],"quality":"useful"},{"id":"q-errors","text":"Do all errors count as failures? A 404 is not the dependency being down.","answer":"The caller decides what to report. Classifying errors is a good extension (see the follow-ups), not a requirement.","reveals":[],"quality":"useful"},{"id":"q-fallback","text":"Should the breaker return a cached or default response when it refuses?","answer":"No. Fallbacks belong to the caller; the breaker only says yes or no and when to come back.","reveals":[],"quality":"noise"},{"id":"q-dist","text":"Should all the instances of our service share one breaker state through Redis?","answer":"No; this is the in-process building block. Each instance keeps its own breaker, which is the usual choice.","reveals":[],"quality":"noise"},{"id":"q-metrics","text":"Do we need to export metrics to Prometheus?","answer":"No. state() is enough for now.","reveals":[],"quality":"noise"}],"rubric":[{"id":"res-context","text":"Reads the clock, lets time move an open breaker to half-open, turns permits into tickets and performs the transitions; no rule of its own about when to open or for how long","phase":"base","owners":["BreakerImpl","CircuitBreakerImpl","Breaker","BreakerContext"]},{"id":"res-states","text":"One class per state that answers admission and outcomes its own way and asks for a transition instead of making it (State pattern)","phase":"base","owners":["BreakerPhase","BreakerState","StateBehaviour","Phase"]},{"id":"res-half","text":"Counts the trial calls of one half-open period: how many were let through, how many succeeded","phase":"base","owners":["HalfOpenPhase","HalfOpenState","TrialGate"]},{"id":"res-tickets","text":"Issues tickets that are never reused, redeems each once, and voids them all on a transition so late reports count for nothing","phase":"base","owners":["TicketBook","TicketLedger","Tickets","PermitBook"]},{"id":"res-trip","text":"A common abstraction for 'should a closed breaker open now', with a reset hook for each new closed period","phase":"base","owners":["TripPolicy","TripRule","FailurePolicy","TripStrategy"]},{"id":"res-rate","text":"Owns the failure-rate window: the last N outcomes, the minimum and the integer percentage test","phase":"storm1","owners":["FailureRateWindow","FailureRatePolicy","RateWindow","SlidingOutcomeWindow"]},{"id":"res-duration","text":"Decides how long each opening lasts and forgets the history on close (fixed, or doubling with a cap)","phase":"storm2","owners":["OpenDuration","OpenPeriodPolicy","BackoffPolicy","DoublingOpenDuration"]}],"followups":[{"level":"SDE2","question":"Why have a half-open state at all? Why not close the breaker when the open period ends?","answer":"Closing on a timer sends the whole backlog of waiting callers to a dependency that may still be down, so it fails again, possibly harder (a thundering herd). Half-open sends a few probes and decides from evidence: all succeed, close; one fails, open again. The number of trials is a confidence knob: one probe is cheap but a lucky success can fool it, several cost more load on a sick service."},{"level":"SDE2","question":"How does a circuit breaker differ from retries with back-off, and how do they combine?","answer":"Retries help a single request survive a transient error; a breaker protects the caller (threads, latency) and the dependency (load) when the error is not transient. Combined naively they multiply: three retries behind every call turn an outage into four times the load. Put the breaker outside the retry loop, count the final outcome of the call, and refuse fast when open; inside, use a retry budget so retries are at most a small share of traffic."},{"level":"Senior","question":"A trial call hangs and never reports. What happens, and how would you fix it?","answer":"Its half-open slot is held forever, and once every trial is out, the breaker refuses everything indefinitely: a stuck breaker. Fixes: give each trial a deadline and treat a trial not reported by then as failed (the breaker reads the clock on every call, so it can expire tickets lazily); or make the caller's own timeout mandatory and report timeouts as failures. The ticket book already knows when each trial was issued if you store it, so the fix is local to it."},{"level":"Senior","question":"Make the breaker thread-safe. What exactly must be atomic?","answer":"acquire() must decide and issue its ticket atomically with the state (two threads must not both take the last trial slot), and a report must redeem its ticket and apply the transition atomically (two late failures must not both trip). One mutex around the breaker is fine: the critical section is a few comparisons and no I/O, and the dependency call happens outside it. Read the clock before taking the lock. Lock-free versions pack state and counters into an atomic word and CAS, which is worth it only at very high call rates."},{"level":"Senior","question":"Consecutive failures or failure rate: which would you ship, and with which numbers?","answer":"Consecutive failures react fast and need no memory, but at high volume a 30 % failure rate rarely produces ten in a row, so it may never trip; at low volume it is reasonable. A rate over a count window (or a time window) with a minimum number of calls matches 'the dependency is mostly failing' at any volume; the minimum stops one failure in a quiet minute from looking like 100 %. Typical starting points are a window of 50 to 100 calls, a minimum of 10 to 20 and 50 %, tuned against the dependency's normal error rate so normal noise never trips it. Many production breakers also open on slow calls, since a slow dependency exhausts threads just as a failing one does."},{"level":"Senior","question":"Not every error means the dependency is down. How would you classify outcomes?","answer":"Add an outcome kind: failure (timeouts, connection errors, 5xx, overload), ignored (client errors such as 400 or 404, cancellations by the caller) and success. Ignored outcomes redeem their ticket and free a half-open slot but do not move any counter; a half-open trial that ends ignored is neither proof of recovery nor of failure, so the slot simply reopens. The classification belongs to the caller or a small classifier Strategy, not the breaker's state machine."},{"level":"Staff","question":"You run 300 instances of a service, each with its own breaker for the same dependency. Should they share state?","answer":"Usually no. Local breakers need no coordination, react to what each instance actually sees (a network partition may affect only some instances) and keep working when a shared store is down. The costs: each instance must discover the outage itself (300 × threshold failures), and probes multiply (300 × trials per period). Mitigate with jittered open periods so probes spread out, and smaller thresholds. Shared state (a central store or gossip) gives one decision but adds a dependency on the critical path and can open the breaker everywhere because of a problem in one zone. A middle ground is a service mesh or client-side load balancer that ejects one bad host (outlier detection) rather than opening for the whole dependency."},{"level":"Staff","question":"The dependency recovers but at half capacity. How do you avoid knocking it over again when the breaker closes?","answer":"Closing sends 100 % of traffic at once. Ramp instead: after closing, admit a growing fraction of calls (10 %, 25 %, 50 %, 100 % over a few periods), shedding or failing fast the rest, and reopen if failures return. That is a fourth state (recovering) or a rate limiter whose rate the breaker raises. Combine with adaptive concurrency limits on the caller side so the load matches what the dependency actually serves, and with load shedding on the dependency's side so it protects itself instead of relying on every caller to behave."}],"apiHeader":"$15","phaseApis":{"storm1":"$16","storm2":"#pragma once\n// Change Storm 2 makes a dependency that keeps failing wait longer. Everything from api.h and api_storm1.h still holds.\n#include \"api_storm1.h\"\n\nnamespace cb {\n\n// Like makeBreaker(), but the open period grows while trials keep failing. Opening from Closed lasts openTicks.\n// Each time a failed trial reopens the breaker, the open period is twice the previous one, capped at maxOpenTicks.\n// Closing (every trial succeeded) forgets the history, so the next opening from Closed lasts openTicks again.\n// retryAfter while Open is measured against the current period.\n// Returns nullptr when makeBreaker() would, or when maxOpenTicks < openTicks.\nstd::unique_ptr<CircuitBreaker> makeBackoffBreaker(std::shared_ptr<Clock> clock, Config config, long long maxOpenTicks);\n\n}  // namespace cb\n"},"phases":["base","storm1","storm2"],"tests":{"base":[{"path":"cb_base.cpp","content":"$17"}],"storm1":[{"path":"cb_storm1.cpp","content":"$18"}],"storm2":[{"path":"cb_storm2.cpp","content":"$19"}]},"reference":[{"path":"breaker.cpp","content":"$1a"},{"path":"breaker_impl.h","content":"$1b"},{"path":"breaker_phase.h","content":"$1c"},{"path":"open_duration.h","content":"$1d"},{"path":"ticket_book.h","content":"#pragma once\n#include <set>\n\n// The permits that may still report. A ticket is good for one report, and only in the state period that issued it:\n// voidAll() on every transition is what turns a late report into nothing. Numbers are never reused, so an old\n// ticket can never be mistaken for a new one. Memory stays bounded by the calls in flight in the current period.\nclass TicketBook {\n public:\n  long long issue() {\n    outstanding_.insert(next_);\n    return next_++;\n  }\n\n  // True once for a ticket issued in the current period; false for anything else.\n  bool redeem(long long ticket) { return outstanding_.erase(ticket) == 1; }\n\n  void voidAll() { outstanding_.clear(); }\n\n private:\n  long long next_ = 1;\n  std::set<long long> outstanding_;\n};\n"},{"path":"trip_policy.h","content":"$1e"}],"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}],["$L1f","$L20"],"$L21"]}],"p":"$@22","v":null,"s":"$9"}}]]
+d:[["children",{"s":{"n":"id","t":"d","k":"circuit-breaker","s":[]},"h":65632,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@e","v":"$c","s":"$9"},"c":"$Qf"}]]
+a:[["children",{"s":"workshop","h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":131152,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/33104r_1k3g29.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L24",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L26",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$27",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Circuit breaker library: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L28","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@29","v":null,"s":"$9"}},"a":"$@2a","u":"$@2b","b":"t-6fRmnnZvCDd8UtZ_ZFa"}
+2c:I[97367,["$2"],"OutletBoundary"]
+1f:["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/2q9qzwzujh2my.js","async":true}]
+20:["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/3ekffglb_cgyp.js","async":true}]
+21:["$","$L2c",null,{"children":["$","$27",null,{"name":"Next.MetadataOutlet","children":"$@2d"}]}]
+9:300
+2d:null
+2b:true
+9:C
+2a:0
+e:"$undefined"
+b:"$undefined"
+8:"$undefined"
+29:"$undefined"
+22:"$undefined"
