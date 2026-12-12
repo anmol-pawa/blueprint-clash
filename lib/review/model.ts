@@ -31,6 +31,8 @@ export interface MethodInfo {
   returnsVoid: boolean;
   /** Returns a pointer or reference that is not `const`: a deliberate mutable accessor, not a getter. */
   returnsMutableIndirect: boolean;
+  /** The declared return type names the enclosing class (e.g. `static Config& instance()`). */
+  returnsOwnType: boolean;
   /** Lines of the body when defined in the class; 0 for declarations. */
   bodyLines: number;
 }

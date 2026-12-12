@@ -171,6 +171,19 @@ describe("dynamic-cast-chain", () => {
   });
 });
 
+describe("singleton-instance", () => {
+  it("flags a static accessor returning a mutable reference or pointer to its own class", () => {
+    expect(has("class Config { public: static Config& instance() { static Config c; return c; } private: Config() = default; };", "singleton-instance")).toBe(true);
+    expect(has("class Registry { public: static Registry* get(); };", "singleton-instance")).toBe(true);
+  });
+  it("accepts factories by value, const accessors and other static members", () => {
+    expect(has("class Money { public: static Money cents(long v) { return Money(); } };", "singleton-instance")).toBe(false);
+    expect(has("class Config { public: static const Config& defaults(); };", "singleton-instance")).toBe(false);
+    expect(has("class Pool { public: static int& counter(); };", "singleton-instance")).toBe(false);
+    expect(has("class Node { public: Node& next(); };", "singleton-instance")).toBe(false);
+  });
+});
+
 describe("parser robustness", () => {
   it("handles templates, nested classes, namespaces, init lists, lambdas and std::function members", () => {
     const src = `
