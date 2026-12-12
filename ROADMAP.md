@@ -203,6 +203,8 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] C13c. Legacy modules 2-3: the `OrderProcessor` god class (extract collaborators), copy-paste report generators (Template Method).
   - [x] C13d. Legacy modules 4-5: the singleton-riddled config (inject dependencies), the notification inheritance explosion (Decorator/Bridge).
   - [ ] C13e. Legacy modules 6-8 (raw-new ownership to RAII, dynamic_cast chain to Visitor, boolean-flag methods to Command/State).
+    - [ ] C13e1. Modules 6-7: raw-new ownership to RAII (`unique_ptr` canvas, move-only), dynamic_cast chain to Visitor (document export).
+    - [ ] C13e2. Module 8: boolean-flag methods to Command/State, plus a new Senior Review rule for boolean flag parameters.
   - [ ] C13f. Legacy modules 9-12 (long-function extraction, primitive obsession to value types, feature envy, a callback tangle to Observer).
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
 
