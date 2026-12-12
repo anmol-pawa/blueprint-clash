@@ -267,6 +267,7 @@ export function parseFile(file: string, src: string): FileModel {
       params: parseParams(paren, close),
       returnsVoid: ret.length === 1 && ret[0] === "void",
       returnsMutableIndirect: (ret.includes("&") || ret.includes("&&") || ret.includes("*")) && !ret.includes("const"),
+      returnsOwnType: ret.includes(cls.name),
       bodyLines: st.bodyStart >= 0 ? T[st.bodyEnd].line - T[st.bodyStart].line + 1 : 0,
     };
   };

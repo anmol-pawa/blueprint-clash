@@ -342,4 +342,22 @@ export const unclearNames: Rule = (m) => {
   return out;
 };
 
-export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, nonConstGetter, magicNumbers, unclearNames];
+/** A static accessor handing out a mutable reference or pointer to its own class is a global variable with a nicer name: every caller that reaches for it depends on it invisibly, and tests cannot swap it. */
+export const singletonInstance: Rule = (m) =>
+  m.classes.flatMap((c) =>
+    c.methods
+      .filter((x) => x.isStatic && x.returnsMutableIndirect && x.returnsOwnType && !x.isCtor && !x.isDeleted)
+      .map((x) => ({
+        rule: "singleton-instance",
+        // A minor: a Meyers singleton wired in at the composition root is sometimes the right call (CUR L3); the smell is reaching it from everywhere.
+        severity: "minor" as const,
+        file: c.file,
+        line: x.line,
+        subject: c.name,
+        message: `${c.name}::${x.name}() hands out one mutable global ${c.name}. Every caller depends on it without saying so, state leaks between tests, and no test can substitute a fake.`,
+        fix: "Create the object once at the composition root and pass it (or an interface it implements) through constructors; read-only settings can be passed by value or const reference.",
+        lesson: "CUR L3 · Singleton and dependency injection",
+      })),
+  );
+
+export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, nonConstGetter, magicNumbers, unclearNames];
