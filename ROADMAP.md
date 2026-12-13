@@ -206,6 +206,9 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
     - [x] C13e1. Modules 6-7: raw-new ownership to RAII (`unique_ptr` canvas, move-only), dynamic_cast chain to Visitor (document export).
     - [x] C13e2. Module 8: boolean-flag methods to Command/State, plus a new Senior Review rule for boolean flag parameters (`article-workflow`: named transitions + State; Command covered in the editorial).
   - [ ] C13f. Legacy modules 9-12 (long-function extraction, primitive obsession to value types, feature envy, a callback tangle to Observer).
+    - [ ] C13f1. Module 9: long-function extraction (`shipping-quote`: one 60-line `quote` to named, separately tested steps; target `long-function`).
+    - [ ] C13f2. Module 10: primitive obsession to value types, plus a Senior Review rule for easily swappable same-type parameters.
+    - [ ] C13f3. Modules 11-12: feature envy (move behaviour to the data), a callback tangle to Observer.
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
 
 ## Phase D: HLD engine
