@@ -9,6 +9,7 @@ import { meta as notifierExplosion } from "./notifier-explosion/meta";
 import { meta as orderGodClass } from "./order-god-class/meta";
 import { meta as paymentSwitch } from "./payment-switch/meta";
 import { meta as reportTemplate } from "./report-template/meta";
+import { meta as shippingQuote } from "./shipping-quote/meta";
 
 export const REFACTOR_REGISTRY: Record<string, RefactorMeta> = {
   [paymentSwitch.id]: paymentSwitch,
@@ -19,4 +20,5 @@ export const REFACTOR_REGISTRY: Record<string, RefactorMeta> = {
   [canvasOwnership.id]: canvasOwnership,
   [exportVisitor.id]: exportVisitor,
   [articleWorkflow.id]: articleWorkflow,
+  [shippingQuote.id]: shippingQuote,
 };
