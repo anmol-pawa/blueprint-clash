@@ -184,6 +184,26 @@ describe("singleton-instance", () => {
   });
 });
 
+describe("boolean-flag-param", () => {
+  it("flags bool parameters on methods and free functions, once per function", () => {
+    expect(has("class Article { public: bool review(bool approve, const std::string& note); };", "boolean-flag-param")).toBe(true);
+    expect(has("class Doc { public: void save(const std::string& path, const bool overwrite) { (void)path; (void)overwrite; } };", "boolean-flag-param")).toBe(true);
+    expect(has("void render(int width, bool dryRun) { (void)width; (void)dryRun; }", "boolean-flag-param")).toBe(true);
+    const r = reviewFiles([{ path: "a.h", content: "class P { public: void go(bool a, bool b); };" }]).findings.filter((f) => f.rule === "boolean-flag-param");
+    expect(r).toHaveLength(1);
+    expect(r[0].message).toContain("2 `bool` flags");
+    expect(r[0].severity).toBe("minor");
+  });
+  it("exempts setters, constructors, overrides, operators, references and other types", () => {
+    expect(has("class W { public: void setVisible(bool visible); };", "boolean-flag-param")).toBe(false);
+    expect(has("class W { public: explicit W(bool visible); };", "boolean-flag-param")).toBe(false);
+    expect(has("class B { public: virtual ~B() = default; virtual void f(bool x) = 0; }; class D : public B { public: void f(bool x) override; };", "boolean-flag-param")).toBe(true);
+    expect(rules("class B { public: virtual ~B() = default; virtual void f(bool x) = 0; }; class D : public B { public: void f(bool x) override; };").filter((x) => x === "boolean-flag-param")).toHaveLength(1);
+    expect(has("class V { public: bool operator==(const V& o) const; void read(bool& out); void name(boolean_t b); };", "boolean-flag-param")).toBe(false);
+    expect(has("class Q { public: bool isEmpty() const; void add(int n); };", "boolean-flag-param")).toBe(false);
+  });
+});
+
 describe("parser robustness", () => {
   it("handles templates, nested classes, namespaces, init lists, lambdas and std::function members", () => {
     const src = `

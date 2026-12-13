@@ -360,4 +360,37 @@ export const singletonInstance: Rule = (m) =>
       })),
   );
 
-export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, nonConstGetter, magicNumbers, unclearNames];
+/** A `bool` parameter makes the call site unreadable (`insert(3, "x", false)`) and usually means the function does two jobs, chosen by the caller. Setters are exempt (`setVisible(bool)` is the value, not a mode); overrides are judged at their base. */
+const SETTER = /^set[A-Z_]/;
+export const booleanFlagParam: Rule = (m) => {
+  const out: Finding[] = [];
+  const flagged = (ps: { type: string; byValue: boolean }[]) => ps.filter((p) => p.byValue && p.type === "bool").length;
+  const add = (file: string, line: number, subject: string | undefined, name: string, n: number) =>
+    out.push({
+      rule: "boolean-flag-param",
+      severity: "minor",
+      file,
+      line,
+      subject,
+      message: `${name} takes ${n === 1 ? "a `bool` flag" : `${n} \`bool\` flags`}. A call such as \`${name.split("::").pop()}(..., true)\` cannot be read without the declaration, and the flag usually selects between two behaviours in one body.`,
+      fix: "Split it into two well-named functions, or turn the choice into an object: a Command per action (with its own undo), a State per mode, or a small enum when it really is one behaviour with an option.",
+      lesson: "CUR L4 · Command and State (flag arguments)",
+    });
+  for (const c of m.classes) {
+    for (const x of c.methods) {
+      if (x.isCtor || x.isDtor || x.isOperator || x.isOverride || x.isDeleted || SETTER.test(x.name)) continue;
+      const n = flagged(x.params);
+      if (n > 0) add(c.file, x.line, c.name, `${c.name}::${x.name}`, n);
+    }
+  }
+  for (const f of m.files) {
+    for (const fn of f.functions) {
+      if (fn.owner || SETTER.test(fn.name)) continue;
+      const n = flagged(fn.params);
+      if (n > 0) add(f.file, fn.line, undefined, fn.name, n);
+    }
+  }
+  return out;
+};
+
+export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, booleanFlagParam, nonConstGetter, magicNumbers, unclearNames];
