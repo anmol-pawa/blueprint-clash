@@ -396,3 +396,29 @@ describe("swappable-params", () => {
     expect(rules("class S { public: void go(int a, int b, int c); };\nvoid S::go(int a, int b, int c) { (void)a; (void)b; (void)c; }").filter((x) => x === "swappable-params")).toHaveLength(1);
   });
 });
+
+describe("feature-envy", () => {
+  const hits = (src: string) => reviewFiles([{ path: "a.h", content: src }]).findings.filter((f) => f.rule === "feature-envy");
+  const rental = "class Rental { public: int days() const { return d_; } int rate() const { return r_; } int tier() const { return t_; } bool late() const { return l_; } int deposit() const { return p_; } private: int d_ = 0; int r_ = 0; int t_ = 0; bool l_ = false; int p_ = 0; };";
+  it("flags a method that reads many members of a parameter and few of its own", () => {
+    const src = rental + " class Desk { public: int fee(const Rental& r) const { int c = r.days() * r.rate(); if (r.late()) c += r.deposit(); return c - r.tier(); } };";
+    const r = hits(src);
+    expect(r).toHaveLength(1);
+    expect(r[0].subject).toBe("Desk");
+    expect(r[0].message).toContain("`r` (Rental) 5 times for 5 members");
+    expect(r[0].severity).toBe("minor");
+    // Out-of-class definitions and pointer parameters count too.
+    expect(hits(rental + " class Desk { public: int fee(Rental* r) const; }; int Desk::fee(Rental* r) const { return r->days() + r->rate() + r->tier() + r->deposit(); }")).toHaveLength(1);
+  });
+  it("leaves methods that mostly use their own state, few members, constructors, overrides and same-class parameters", () => {
+    const own = rental + " class Desk { public: int fee(const Rental& r) const { return base_ + extra_ + cap_ + r.days() + r.rate() + r.tier() + r.deposit(); } private: int base_ = 0; int extra_ = 0; int cap_ = 0; };";
+    expect(hits(own)).toHaveLength(0);
+    expect(hits(rental + " class Desk { public: int fee(const Rental& r) const { return r.days() * r.rate() + r.days() * r.tier(); } };")).toHaveLength(0);
+    expect(hits(rental + " class Desk { public: explicit Desk(const Rental& r) : a_(r.days() + r.rate() + r.tier() + r.deposit()) {} private: int a_; };")).toHaveLength(0);
+    const visitor = rental + " class V { public: virtual ~V() = default; virtual int visit(const Rental& r) = 0; }; class Sum final : public V { public: int visit(const Rental& r) override { return r.days() + r.rate() + r.tier() + r.deposit(); } };";
+    expect(hits(visitor)).toHaveLength(0);
+    expect(hits("class P { public: int dist(const P& o) const { return o.a() + o.b() + o.c() + o.d(); } int a() const; int b() const; int c() const; int d() const; };")).toHaveLength(0);
+    // Unknown (library) types are not judged.
+    expect(hits("class W { public: int n(const std::string& s) const { return s.size() + s.length() + s.capacity() + s.empty(); } };")).toHaveLength(0);
+  });
+});

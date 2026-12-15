@@ -10,6 +10,10 @@ export interface ParamInfo {
   byValue: boolean;
   /** Simple type name when passed by value or by `const` lvalue reference (`const std::string&` -> "string"); empty otherwise. */
   valueType: string;
+  /** Parameter name, or empty when unnamed. */
+  name: string;
+  /** Simple type name whatever the passing mode (`const Rental&` -> "Rental"); empty when it has template arguments. */
+  baseType: string;
 }
 
 export interface MethodInfo {
@@ -86,6 +90,12 @@ export interface BodyInfo {
   mutates: boolean;
   /** Numeric literals other than 0, 1 and 2 used outside a `const`/`constexpr` declaration or `case` label. */
   magicNumbers: { line: number; text: string }[];
+  /** The function's parameters (what `feature-envy` checks the body's member accesses against). */
+  params: ParamInfo[];
+  /** Member names reached through each root identifier (`rental.days()` -> rental: ["days"]), one entry per access. */
+  reaches: Record<string, string[]>;
+  /** Uses of identifiers that are not themselves members of something (`rate_`, `total()`, `this`), counted per name. */
+  bareIds: Record<string, number>;
 }
 
 export interface NewExpr {

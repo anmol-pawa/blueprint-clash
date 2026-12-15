@@ -445,4 +445,39 @@ export const swappableParams: Rule = (m) => {
   return out;
 };
 
-export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, booleanFlagParam, swappableParams, nonConstGetter, magicNumbers, unclearNames];
+/** Distinct members of one other class a method must reach for before it counts as envious (ATFD in Lanza and Marinescu's detection strategy). */
+export const FEATURE_ENVY_MEMBERS = 4;
+
+/** A method that reads a parameter's members far more than its own class's (`fee(const Rental& r)` asking `r` for its days, rate, tier and due date) is behaviour sitting in the wrong class: every change to the data's rules is made away from the data. Reported when a member function reaches at least 4 distinct members of one parameter whose type is a class in the reviewed files, and those accesses are more than twice its uses of its own members and `this` (locality below one third). Constructors, operators, overrides and functions taking two parameters of the envied type are exempt: a constructor copying from a config, a comparator `better(a, b)` and a Visitor's `visit` read another object by design. */
+export const featureEnvy: Rule = (m) => {
+  const out: Finding[] = [];
+  for (const b of m.files.flatMap((f) => f.bodies)) {
+    const own = b.owner ? m.classes.find((c) => c.name === b.owner) : undefined;
+    if (!own || b.name === own.name || b.name.startsWith("operator") || b.name.startsWith("~")) continue;
+    if (own.methods.some((x) => x.name === b.name && (x.isOverride || x.isOperator))) continue;
+    const ownNames = new Set([...own.fields.map((x) => x.name), ...own.methods.filter((x) => !x.isCtor && !x.isDtor).map((x) => x.name), "this"]);
+    const ownUses = Object.entries(b.bareIds).reduce((n, [id, k]) => n + (ownNames.has(id) ? k : 0), 0);
+    let worst: { param: string; type: string; reads: number; members: string[] } | undefined;
+    for (const p of b.params) {
+      if (!p.name || !p.baseType || p.baseType === own.name || !m.classes.some((c) => c.name === p.baseType)) continue;
+      if (b.params.filter((q) => q.baseType === p.baseType).length > 1) continue; // a comparison or relation (`better(a, b)`) reads both sides by design
+      const reads = b.reaches[p.name] ?? [];
+      const members = [...new Set(reads)];
+      if (members.length >= FEATURE_ENVY_MEMBERS && reads.length > 2 * ownUses && (!worst || reads.length > worst.reads)) worst = { param: p.name, type: p.baseType, reads: reads.length, members };
+    }
+    if (!worst) continue;
+    out.push({
+      rule: "feature-envy",
+      severity: "minor",
+      file: b.file,
+      line: b.line,
+      subject: own.name,
+      message: `${own.name}::${b.name} reaches into \`${worst.param}\` (${worst.type}) ${worst.reads} times for ${worst.members.length} members (${worst.members.slice(0, 5).map((x) => `\`${x}\``).join(", ")}${worst.members.length > 5 ? ", ..." : ""}) and uses its own class ${ownUses} time${ownUses === 1 ? "" : "s"}. The rule lives away from the data it reads, so ${worst.type} cannot keep it consistent.`,
+      fix: `Move the computation onto ${worst.type} (tell it what you need instead of asking for its parts), and keep in ${own.name} only the part that needs ${own.name}'s own state, passed in as an argument. Fine as is when ${own.name} is a deliberate outside view: a Visitor, a serializer, or a policy that must vary independently of the data.`,
+      lesson: "CUR L2 · Feature envy (tell, don't ask)",
+    });
+  }
+  return out;
+};
+
+export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, booleanFlagParam, swappableParams, featureEnvy, nonConstGetter, magicNumbers, unclearNames];
