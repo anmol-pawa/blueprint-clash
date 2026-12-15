@@ -368,3 +368,31 @@ describe("unclear-name (minor)", () => {
     expect(has("class Money { public: bool operator==(const Money&) const; };", "unclear-name")).toBe(false);
   });
 });
+
+describe("swappable-params", () => {
+  const hits = (src: string) => reviewFiles([{ path: "a.h", content: src }]).findings.filter((f) => f.rule === "swappable-params");
+  it("flags three or more adjacent parameters of one primitive type, by value or const reference", () => {
+    expect(has("class Ledger { public: bool transfer(const std::string& from, const std::string& to, const std::string& currency, long long cents); };", "swappable-params")).toBe(true);
+    expect(has("class Scheduler { public: int book(int room, int start, int end); };", "swappable-params")).toBe(true);
+    expect(has("class Box { public: Box(double w, double h, double d) {} };", "swappable-params")).toBe(true);
+    expect(has("void draw(std::string_view a, std::string_view b, std::string_view c) { (void)a; (void)b; (void)c; }", "swappable-params")).toBe(true);
+    const r = hits("class P { public: void line(int x1, int y1, int x2, int y2); };");
+    expect(r).toHaveLength(1);
+    expect(r[0].message).toContain("4 adjacent `int` parameters");
+    expect(r[0].severity).toBe("minor");
+  });
+  it("ignores pairs, mixed types, value types, mutable references, overrides and operators", () => {
+    expect(has("class Kv { public: void set(const std::string& key, const std::string& value); };", "swappable-params")).toBe(false);
+    expect(has("class L { public: bool transfer(AccountId from, AccountId to, Money amount); };", "swappable-params")).toBe(false);
+    expect(has("class M { public: void f(int a, double b, int c, std::string d); };", "swappable-params")).toBe(false);
+    expect(has("class R { public: void read(int& a, int& b, int& c); };", "swappable-params")).toBe(false);
+    expect(has("class V { public: void put(std::vector<int> a, std::vector<int> b, std::vector<int> c); };", "swappable-params")).toBe(false);
+    expect(has("class F { public: void flags(bool a, bool b, bool c); };", "swappable-params")).toBe(false);
+    const base = "class B { public: virtual ~B() = default; virtual void f(int a, int b, int c) = 0; }; class D : public B { public: void f(int a, int b, int c) override; };";
+    expect(rules(base).filter((x) => x === "swappable-params")).toHaveLength(1);
+    expect(has("struct C { int operator()(int a, int b, int c) const; };", "swappable-params")).toBe(false);
+  });
+  it("judges out-of-class definitions at their declaration", () => {
+    expect(rules("class S { public: void go(int a, int b, int c); };\nvoid S::go(int a, int b, int c) { (void)a; (void)b; (void)c; }").filter((x) => x === "swappable-params")).toHaveLength(1);
+  });
+});

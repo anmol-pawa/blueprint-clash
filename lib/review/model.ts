@@ -8,6 +8,8 @@ export interface ParamInfo {
   /** Simple type name, or empty when the type has template arguments or is a pointer/reference. */
   type: string;
   byValue: boolean;
+  /** Simple type name when passed by value or by `const` lvalue reference (`const std::string&` -> "string"); empty otherwise. */
+  valueType: string;
 }
 
 export interface MethodInfo {

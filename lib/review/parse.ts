@@ -126,7 +126,10 @@ export function parseFile(file: string, src: string): FileModel {
       // `Shape s` -> ids [Shape, s]; an unnamed `Shape` -> [Shape]. Qualified names keep the last segment before the name.
       const named = ids.length >= 2 && T[T.indexOf(ids[ids.length - 1]) - 1]?.t !== "::";
       const typeTok = named ? ids[ids.length - 2] : ids[ids.length - 1];
-      out.push({ type: ptrOrRef || !typeTok ? "" : typeTok.t, byValue: !ptrOrRef });
+      const isConst = cur.some((x) => x.t === "const");
+      const constRef = isConst && cur.some((x) => x.t === "&") && !cur.some((x) => x.t === "*" || x.t === "&&" || x.t === "[" || x.t === "<" || x.t === "...");
+      const plain = !typeTok ? "" : typeTok.t;
+      out.push({ type: ptrOrRef ? "" : plain, byValue: !ptrOrRef, valueType: !ptrOrRef || constRef ? plain : "" });
       cur = [];
       skipDefault = false;
     };

@@ -393,4 +393,56 @@ export const booleanFlagParam: Rule = (m) => {
   return out;
 };
 
-export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, booleanFlagParam, nonConstGetter, magicNumbers, unclearNames];
+/** Shortest run that is reported. Pairs are left alone: (key, value), (x, y) and (from, to) are so common, and so often conventional, that flagging them buries the real cases; three adjacent ints or strings rarely have an order anyone remembers. */
+export const SWAPPABLE_RUN = 3;
+
+/** Built-in scalars and plain strings: two adjacent parameters of one of these types compile in either order. `bool` is left to `boolean-flag-param`. */
+const SWAPPABLE_TYPES = new Set([
+  "int", "long", "short", "unsigned", "double", "float", "char", "size_t", "ptrdiff_t",
+  "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", "uint16_t", "uint32_t", "uint64_t", "string", "string_view",
+]);
+
+/** Longest run of adjacent parameters sharing one swappable type, with that type. */
+export function swappableRun(params: { valueType: string }[]): { length: number; type: string } {
+  let best = { length: 0, type: "" };
+  let run = 0;
+  for (let i = 0; i < params.length; i++) {
+    const t = params[i].valueType;
+    run = SWAPPABLE_TYPES.has(t) && i > 0 && params[i - 1].valueType === t ? run + 1 : SWAPPABLE_TYPES.has(t) ? 1 : 0;
+    if (run >= 2 && run > best.length) best = { length: run, type: t };
+  }
+  return best;
+}
+
+/** Adjacent parameters of the same primitive type (`transfer(std::string from, std::string to, long long cents)`) can be passed in the wrong order and still compile (C++ Core Guidelines I.24); it is the visible symptom of primitive obsession. Overrides are judged at their base, out-of-class definitions at their declaration. */
+export const swappableParams: Rule = (m) => {
+  const out: Finding[] = [];
+  const add = (file: string, line: number, subject: string | undefined, name: string, run: { length: number; type: string }) =>
+    out.push({
+      rule: "swappable-params",
+      severity: "minor",
+      file,
+      line,
+      subject,
+      message: `${name} takes ${run.length} adjacent \`${run.type}\` parameters. Swapping two of them at a call site still compiles and silently does the wrong thing, and every caller must re-check what each raw value means.`,
+      fix: "Give the values types that carry their meaning and their rules (an `AccountId`, a `Money` with its currency, a `Percent`), validated once when they are made; or pass a small named struct. Fine as is when the order is a strong convention (x, y) or the operation is symmetric.",
+      lesson: "CUR L2 · Value types (primitive obsession)",
+    });
+  for (const c of m.classes) {
+    for (const x of c.methods) {
+      if (x.isDtor || x.isOperator || x.isOverride || x.isDeleted) continue;
+      const run = swappableRun(x.params);
+      if (run.length >= SWAPPABLE_RUN) add(c.file, x.line, c.name, x.isCtor ? `The ${c.name} constructor` : `${c.name}::${x.name}`, run);
+    }
+  }
+  for (const f of m.files) {
+    for (const fn of f.functions) {
+      if (fn.owner) continue;
+      const run = swappableRun(fn.params);
+      if (run.length >= SWAPPABLE_RUN) add(f.file, fn.line, undefined, fn.name, run);
+    }
+  }
+  return out;
+};
+
+export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, booleanFlagParam, swappableParams, nonConstGetter, magicNumbers, unclearNames];

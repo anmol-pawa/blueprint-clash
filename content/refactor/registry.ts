@@ -10,6 +10,7 @@ import { meta as orderGodClass } from "./order-god-class/meta";
 import { meta as paymentSwitch } from "./payment-switch/meta";
 import { meta as reportTemplate } from "./report-template/meta";
 import { meta as shippingQuote } from "./shipping-quote/meta";
+import { meta as walletTransfer } from "./wallet-transfer/meta";
 
 export const REFACTOR_REGISTRY: Record<string, RefactorMeta> = {
   [paymentSwitch.id]: paymentSwitch,
@@ -21,4 +22,5 @@ export const REFACTOR_REGISTRY: Record<string, RefactorMeta> = {
   [exportVisitor.id]: exportVisitor,
   [articleWorkflow.id]: articleWorkflow,
   [shippingQuote.id]: shippingQuote,
+  [walletTransfer.id]: walletTransfer,
 };
