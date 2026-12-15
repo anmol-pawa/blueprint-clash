@@ -209,6 +209,8 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
     - [x] C13f1. Module 9: long-function extraction (`shipping-quote`: one 71-line `quote` to named, separately tested steps; target `long-function`).
     - [x] C13f2. Module 10: primitive obsession to value types, plus a Senior Review rule for easily swappable same-type parameters.
     - [ ] C13f3. Modules 11-12: feature envy (move behaviour to the data), a callback tangle to Observer.
+      - [x] C13f3a. Module 11: feature envy (`rental-desk`: desk rules moved to `Rental` and `Member`), plus a `feature-envy` Senior Review rule.
+      - [ ] C13f3b. Module 12: a callback tangle to Observer.
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
 
 ## Phase D: HLD engine

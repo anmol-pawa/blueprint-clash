@@ -129,7 +129,8 @@ export function parseFile(file: string, src: string): FileModel {
       const isConst = cur.some((x) => x.t === "const");
       const constRef = isConst && cur.some((x) => x.t === "&") && !cur.some((x) => x.t === "*" || x.t === "&&" || x.t === "[" || x.t === "<" || x.t === "...");
       const plain = !typeTok ? "" : typeTok.t;
-      out.push({ type: ptrOrRef ? "" : plain, byValue: !ptrOrRef, valueType: !ptrOrRef || constRef ? plain : "" });
+      const templated = cur.some((x) => x.t === "<");
+      out.push({ type: ptrOrRef ? "" : plain, byValue: !ptrOrRef, valueType: !ptrOrRef || constRef ? plain : "", name: named ? ids[ids.length - 1].t : "", baseType: templated ? "" : plain });
       cur = [];
       skipDefault = false;
     };
@@ -172,11 +173,17 @@ export function parseFile(file: string, src: string): FileModel {
   };
 
   /** Scans one function body for `dynamic_cast` and `switch` statements. */
-  const analyseBody = (open: number, close: number, owner: string | undefined, name: string): void => {
-    const body: BodyInfo = { file, owner, name, line: T[open].line, bodyLines: T[close].line - T[open].line + 1, dynamicCasts: [], switches: [], mutates: false, magicNumbers: [] };
+  const analyseBody = (open: number, close: number, owner: string | undefined, name: string, params: ParamInfo[]): void => {
+    const body: BodyInfo = { file, owner, name, line: T[open].line, bodyLines: T[close].line - T[open].line + 1, dynamicCasts: [], switches: [], mutates: false, magicNumbers: [], params, reaches: {}, bareIds: {} };
     const seenNumbers = new Set<string>();
     for (let k = open + 1; k < close; k++) {
       const tk = T[k];
+      const before = T[k - 1]?.t;
+      if ((tk.kind === "id" || tk.t === "this") && before !== "." && before !== "->" && before !== "::" && T[k + 1]?.t !== "::") {
+        const via = T[k + 1]?.t;
+        if ((via === "." || via === "->") && T[k + 2]?.kind === "id") (body.reaches[tk.t] ??= []).push(T[k + 2].t);
+        body.bareIds[tk.t] = (body.bareIds[tk.t] ?? 0) + 1;
+      }
       if (ASSIGN_OPS.has(tk.t)) body.mutates = true;
       else if (tk.t === "=" && (T[k - 1]?.t === "]" || (T[k - 1]?.kind === "id" && (T[k - 2] === undefined || STATEMENT_LEAD.has(T[k - 2].t))))) body.mutates = true;
       else if (MUTATING_CALLS.has(tk.t) && T[k + 1]?.t === "(" && (T[k - 1]?.t === "." || T[k - 1]?.t === "->")) body.mutates = true;
@@ -422,14 +429,15 @@ export function parseFile(file: string, src: string): FileModel {
           const m = parseMethod(st, cls, access);
           if (m) {
             cls.methods.push(m);
-            if (st.bodyStart >= 0) analyseBody(st.bodyStart, st.bodyEnd, cls.name, m.name);
+            if (st.bodyStart >= 0) analyseBody(st.bodyStart, st.bodyEnd, cls.name, m.name, m.params);
           }
         } else if (st.bodyStart >= 0) {
           const nameIdx = st.paren - 1;
           if (T[nameIdx]?.kind === "id") {
             const owner = T[nameIdx - 1]?.t === "::" && T[nameIdx - 2]?.kind === "id" ? T[nameIdx - 2].t : undefined;
-            functions.push({ file, owner, name: T[nameIdx].t, line: T[st.s].line, endLine: T[st.bodyEnd].line, params: parseParams(st.paren, matching(st.paren)) });
-            analyseBody(st.bodyStart, st.bodyEnd, owner, T[nameIdx].t);
+            const params = parseParams(st.paren, matching(st.paren));
+            functions.push({ file, owner, name: T[nameIdx].t, line: T[st.s].line, endLine: T[st.bodyEnd].line, params });
+            analyseBody(st.bodyStart, st.bodyEnd, owner, T[nameIdx].t, params);
           }
         }
       } else if (cls && st.e > st.s) {
