@@ -306,6 +306,9 @@ export function parseFile(file: string, src: string): FileModel {
     const constIdx = first.lastIndexOf("const");
     const isImmutable = first.includes("constexpr") || first.includes("&") || (constIdx >= 0 && constIdx > lastPtr) || first.includes("static") && first.includes("const");
     const isStatic = first.includes("static");
+    // The outermost type is `std::function<...>` (qualifiers and `std::` skipped): a single-listener callback slot.
+    const typeHead = first.filter((t) => !["static", "mutable", "const", "inline", "std", "::"].includes(t));
+    const isCallback = typeHead[0] === "function" && typeHead[1] === "<";
     const out: FieldInfo[] = [];
     for (const part of parts) {
       let nameTok: Token | undefined;
@@ -314,7 +317,7 @@ export function parseFile(file: string, src: string): FileModel {
         if (tk.t === "=" || tk.t === "{" || tk.t === "[" || tk.t === ":") break;
         if (tk.kind === "id" && !["const", "static", "mutable", "constexpr", "volatile", "inline", "unsigned", "signed"].includes(tk.t)) nameTok = tk;
       }
-      if (nameTok) out.push({ name: nameTok.t, line: nameTok.line, access, isStatic, isImmutable });
+      if (nameTok) out.push({ name: nameTok.t, line: nameTok.line, access, isStatic, isImmutable, isCallback });
     }
     return out;
   };

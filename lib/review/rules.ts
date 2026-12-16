@@ -480,4 +480,27 @@ export const featureEnvy: Rule = (m) => {
   return out;
 };
 
-export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, booleanFlagParam, swappableParams, featureEnvy, nonConstGetter, magicNumbers, unclearNames];
+/** Callback slots in one class before it reads as hand-wired events rather than one injected function. */
+export const CALLBACK_SLOTS = 3;
+
+/** A class that announces its events through several `std::function` members (`onLow`, `onOut`, `onBack`) gives each event exactly one listener: a second subscriber silently replaces the first, so the wiring code grows into lambdas that call several objects, check flags and capture `this`. One or two injected functions (a clock, a comparator) are ordinary dependency injection and are not reported; containers of callbacks are already subscriber lists. */
+export const callbackSlots: Rule = (m) => {
+  const out: Finding[] = [];
+  for (const c of m.classes) {
+    const slots = c.fields.filter((f) => f.isCallback && !f.isStatic);
+    if (slots.length < CALLBACK_SLOTS) continue;
+    out.push({
+      rule: "callback-slots",
+      severity: "minor",
+      file: c.file,
+      line: slots[0].line,
+      subject: c.name,
+      message: `${c.name} announces its events through ${slots.length} single \`std::function\` slots (${slots.slice(0, 4).map((f) => `\`${f.name}\``).join(", ")}${slots.length > 4 ? ", ..." : ""}). Each event can have one listener: assigning a second silently replaces the first, so every new reaction is another edit to the wiring lambdas.`,
+      fix: `Give ${c.name} a subscriber list (Observer): an interface with a virtual destructor and one notification taking an event value, subscribe/unsubscribe, delivery in subscription order, and a copy of the list while notifying so a listener may leave. Keep a single \`std::function\` when there really is one collaborator (a clock, a policy).`,
+      lesson: "CUR L5 · Observer (callback tangles)",
+    });
+  }
+  return out;
+};
+
+export const RULES: Rule[] = [virtualDestructor, rawNew, publicMutableFields, objectSlicing, missingOverride, godClass, deepInheritance, longFunction, typeTagSwitch, dynamicCastChain, singletonInstance, booleanFlagParam, swappableParams, featureEnvy, callbackSlots, nonConstGetter, magicNumbers, unclearNames];

@@ -50,6 +50,8 @@ export interface FieldInfo {
   isStatic: boolean;
   /** `constexpr`, a `const` object, or a reference member: cannot be reassigned after construction. */
   isImmutable: boolean;
+  /** Declared as a `std::function<...>` (not a container of them): one slot that holds one callback. */
+  isCallback: boolean;
 }
 
 export interface ClassInfo {

@@ -1,0 +1,20 @@
+import type { RefactorMeta } from "@/lib/refactor/types";
+
+export const meta: RefactorMeta = {
+  id: "stock-alerts",
+  title: "The callback tangle: one room, many listeners",
+  goal: "`StockRoom` announces changes through four single `std::function` slots, and `Shop` wires them to the planner, the board and the audit log with lambdas that check a mute flag. Replace the slots with Observer: a `LevelChange` event that classifies itself (`ranOut`, `becameLow`, `cameBack`), a `StockObserver` interface, and `subscribe`/`unsubscribe` on the room, delivered in subscription order. The planner, board and log each decide what they care about; muting the board means unsubscribing it. Every console answer stays the same.",
+  concepts: ["Observer", "callback slots", "event values", "subscription lifetime", "re-entrant notification", "composition root"],
+  targets: ["callback-slots"],
+  hints: [
+    "Ask what happens when a fourth system (a dashboard) needs to hear about low stock. With one `onLow` slot, it must be added inside the existing lambda in `Shop::wire`, because assigning `room_.onLow` again would silently replace the planner and the board. That edit-the-wiring-for-every-listener pressure is the smell.",
+    "Make the classification a value: `struct LevelChange { sku, before, after, threshold, wasStocked; bool ranOut() const; bool becameLow() const; bool cameBack() const; }`, with the `if / else if` chain from `StockRoom::change` moved into the three predicates unchanged (out wins over low). Then one interface, `StockObserver::onLevelChanged(const LevelChange&)`, with a virtual destructor, and let `AuditLog`, `ReorderPlanner` and `AlertBoard` implement it.",
+    "In `StockRoom`, keep a `std::vector<StockObserver*>` (not owning), make `subscribe` ignore a listener that is already there, and notify from a copy of the vector, skipping anyone who left meanwhile, so a listener may unsubscribe while it is being told. `Shop` subscribes audit, planner and board in its constructor; `mute()` unsubscribes the board and `unmute()` subscribes it again. Delete the `muted_` flag, the lambdas and every slot; declare the room after the listeners and delete `Shop`'s copy operations.",
+  ],
+  wrong: [
+    { dir: "low_on_every_pick", fails: "behaviour", failingTests: ["Alerts.LowIsPostedOnceWhenCrossing"], reason: "Writes `becameLow` as `after <= threshold`, dropping the `before > threshold` half of the crossing. Every pick below the threshold now posts another LOW and re-requests the reorder, and a restock that stays low counts too. An event describes a transition, not a state: the legacy `else if` chain compared before and after, and the predicate must keep both sides." },
+    { dir: "subscribes_twice", fails: "behaviour", failingTests: ["Mute.UnmutingTwiceStillPostsOnce"], reason: "`subscribe` pushes the listener without checking, so `unmute` twice puts the board in the list twice and every alert is posted twice. The flag version was idempotent for free; the subscription version must be made idempotent on purpose (or return a handle that can only be subscribed once)." },
+    { dir: "skips_after_leave", fails: "goal", failingTests: ["Goal.AListenerMayLeaveDuringANotification"], reason: "Notifies with an index loop over the live vector. When a listener unsubscribes itself inside `onLevelChanged`, the next listener slides into its slot, the loop's `++i` steps over it, and it never hears that event. With a range-for over the live vector the same code is undefined behaviour. Notify from a snapshot, and skip anyone who left meanwhile." },
+    { dir: "half_migrated", fails: "goal", failingTests: ["Goal.TheRoomHasNoCallbackSlots"], reason: "Adds the observer list but keeps the `onChange` slot for the audit log (\"it only has one listener anyway\"). The console is unchanged, but the room now has two notification mechanisms with different ordering and lifetime rules, and the next listener on changes will be wired into the lambda again. Migrations end with the old mechanism deleted." },
+  ],
+};
