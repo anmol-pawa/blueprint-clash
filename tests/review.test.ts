@@ -422,3 +422,28 @@ describe("feature-envy", () => {
     expect(hits("class W { public: int n(const std::string& s) const { return s.size() + s.length() + s.capacity() + s.empty(); } };")).toHaveLength(0);
   });
 });
+
+describe("callback-slots", () => {
+  const hits = (src: string) => reviewFiles([{ path: "a.h", content: src }]).findings.filter((f) => f.rule === "callback-slots");
+  it("flags a class announcing events through three or more std::function slots", () => {
+    const src = `#include <functional>
+class Room {
+ public:
+  std::function<void(const std::string&, int, int)> onChange;
+  std::function<void(const std::string&)> onOut;
+  mutable std::function<void()> onBack;
+  void pick(int n);
+};`;
+    const found = hits(src);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ severity: "minor", subject: "Room", line: 4 });
+    expect(found[0].message).toContain("`onChange`, `onOut`, `onBack`");
+    expect(rules(src.replace("std::function<void()> onBack", "std::function<void()> onBack, onAgain"), "a.h")).toContain("callback-slots");
+  });
+  it("leaves injected functions, subscriber lists, static slots and non-function members alone", () => {
+    expect(hits("class Clock { public: explicit Clock(std::function<int()> now) : now_(std::move(now)) {} private: std::function<int()> now_; std::function<bool(int, int)> less_; };")).toEqual([]);
+    expect(hits("class Bus { std::vector<std::function<void()>> a_; std::vector<std::function<void()>> b_; std::map<int, std::function<void()>> c_; };")).toEqual([]);
+    expect(hits("class Hooks { static std::function<void()> a; static std::function<void()> b; static std::function<void()> c; };")).toEqual([]);
+    expect(hits("class Plain { int function; int a_; std::string b_; };")).toEqual([]);
+  });
+});

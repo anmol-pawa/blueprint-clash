@@ -197,7 +197,7 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] C12ag. Circuit breaker library (State pattern with phases that ask for transitions, clock-derived half-open, tickets voided on every transition so late and repeated reports count for nothing; two storms: a failure-rate window as a TripPolicy, doubling open periods with a cap as an OpenDuration).
   - [x] C12ah. Connection pool (RAII leases holding the pool weakly so they may outlive it, idle stack lent most recent first with liveness fall-through, one RetirePolicy for idle time and lifetime at lend, give-back and maintenance; two storms: a fair waiting queue with timeouts and re-entrant callbacks, a warm floor that bends only the idle rule).
   - [x] C12ai. Workflow engine (immutable DAG validated with Kahn's algorithm so diamonds are not cycles, pull-based run with parents-left counters, due-time then definition-order hand-out, attempt numbers as fencing tokens, failures that skip only their downstream; two storms: clock-derived attempt timeouts settled at their own deadline, a saga that stops going forward and undoes in reverse order of success).
-- [ ] C13. **Refactor Arena** (L9): the mode, plus 12 legacy modules (split across runs).
+- [x] C13. **Refactor Arena** (L9): the mode, plus 12 legacy modules (split across runs).
   - [x] C13a. Pure `lib/refactor/` (package model, Node loader, structural validator, line-diff size, star scorer: behaviour green, goal tests met, targeted Senior Review findings removed, diff within par) with tests; `content:verify` for refactor packages; the first legacy module (`payment-switch`: a type-switch payment processor to Strategy).
   - [x] C13b. `/refactor` and `/refactor/[id]` pages: legacy code in the editor, run the green suite and the goal tests in the browser judge, live diff size and Senior Review delta, stars saved; desktop + iPhone 14 screenshots.
   - [x] C13c. Legacy modules 2-3: the `OrderProcessor` god class (extract collaborators), copy-paste report generators (Template Method).
@@ -205,12 +205,12 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] C13e. Legacy modules 6-8 (raw-new ownership to RAII, dynamic_cast chain to Visitor, boolean-flag methods to Command/State).
     - [x] C13e1. Modules 6-7: raw-new ownership to RAII (`unique_ptr` canvas, move-only), dynamic_cast chain to Visitor (document export).
     - [x] C13e2. Module 8: boolean-flag methods to Command/State, plus a new Senior Review rule for boolean flag parameters (`article-workflow`: named transitions + State; Command covered in the editorial).
-  - [ ] C13f. Legacy modules 9-12 (long-function extraction, primitive obsession to value types, feature envy, a callback tangle to Observer).
+  - [x] C13f. Legacy modules 9-12 (long-function extraction, primitive obsession to value types, feature envy, a callback tangle to Observer).
     - [x] C13f1. Module 9: long-function extraction (`shipping-quote`: one 71-line `quote` to named, separately tested steps; target `long-function`).
     - [x] C13f2. Module 10: primitive obsession to value types, plus a Senior Review rule for easily swappable same-type parameters.
-    - [ ] C13f3. Modules 11-12: feature envy (move behaviour to the data), a callback tangle to Observer.
+    - [x] C13f3. Modules 11-12: feature envy (move behaviour to the data), a callback tangle to Observer.
       - [x] C13f3a. Module 11: feature envy (`rental-desk`: desk rules moved to `Rental` and `Member`), plus a `feature-envy` Senior Review rule.
-      - [ ] C13f3b. Module 12: a callback tangle to Observer.
+      - [x] C13f3b. Module 12: a callback tangle to Observer (`stock-alerts`), plus a `callback-slots` Senior Review rule.
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
 
 ## Phase D: HLD engine

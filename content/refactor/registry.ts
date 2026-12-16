@@ -11,6 +11,7 @@ import { meta as paymentSwitch } from "./payment-switch/meta";
 import { meta as rentalDesk } from "./rental-desk/meta";
 import { meta as reportTemplate } from "./report-template/meta";
 import { meta as shippingQuote } from "./shipping-quote/meta";
+import { meta as stockAlerts } from "./stock-alerts/meta";
 import { meta as walletTransfer } from "./wallet-transfer/meta";
 
 export const REFACTOR_REGISTRY: Record<string, RefactorMeta> = {
@@ -25,4 +26,5 @@ export const REFACTOR_REGISTRY: Record<string, RefactorMeta> = {
   [shippingQuote.id]: shippingQuote,
   [walletTransfer.id]: walletTransfer,
   [rentalDesk.id]: rentalDesk,
+  [stockAlerts.id]: stockAlerts,
 };
