@@ -213,7 +213,7 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
       - [x] C13f3b. Module 12: a callback tangle to Observer (`stock-alerts`), plus a `callback-slots` Senior Review rule.
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
   - [x] C14a. Pure `lib/mock/` model: Interview-mode config (90 min budget, no hints, hidden-only test summary, first two storms; workshops with fewer than two storms are not eligible), review-question selection (probes driven by the player's Senior Review findings, storm failures, low OCP and failing tests, plus workshop questions across dimensions and levels), the five-dimension scorecard with level signals and a hire outcome; a generic probe bank and review banks for `lru-lfu-cache` and `rate-limiter`, each claim checked against the reference by a test.
-  - [ ] C14b. `/mock` and `/mock/[id]` pages: the Workshop in Interview mode with the 90-minute clock, the review conversation and the scorecard; desktop + iPhone 14 screenshots.
+  - [x] C14b. `/mock` and `/mock/[id]` pages: the Workshop in Interview mode with the 90-minute clock, the review conversation and the scorecard; desktop + iPhone 14 screenshots.
   - [ ] C14c. Review banks for the remaining eligible workshops (split across runs).
 
 ## Phase D: HLD engine
