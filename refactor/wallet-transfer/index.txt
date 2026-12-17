@@ -1,0 +1,700 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3rh1ocbn_m_3l.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/0t_vx2g-1qk4_.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"wallet-transfer","s":[]},"h":66048,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"refactor","h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","refactor","wallet-transfer",""],"q":"","i":false,"t":{"t":{"s":"","h":131600,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"De2hd23r9htHtt8H2wi5K"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"Strings all the way down: give money and ids their own types: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/3rh1ocbn_m_3l.js"
+19:"/blueprint-clash/_next/static/chunks/0t_vx2g-1qk4_.js"
+1a:I[7668,["$2","$18","$19"],"RefactorClient"]
+1b:Ta71,# Strings all the way down
+
+`Wallet` holds multi-currency accounts and moves money between them for a fee. It works, and its tests are green. But every method takes ids, currency codes and amounts as `std::string` and `long long`, so each one checks the same formats again, and `transfer(from, to, currency, cents)` has three strings in a row that the compiler will happily accept in any order. Finance now wants per-currency fees and the mobile team wants to call the wallet directly instead of through the console. Before anyone adds a fourth string parameter, the values need types.
+
+**Your goal:** introduce these value types and make `Wallet` speak them.
+
+```cpp
+class AccountId {  // "AC-" then 4 digits
+ public:
+  static std::optional<AccountId> parse(std::string_view text);  // the only way to make one
+  const std::string& str() const;
+};                 // plus == and <
+class Currency {   // 3 upper-case letters
+ public:
+  static std::optional<Currency> parse(std::string_view code);
+  const std::string& code() const;
+};                 // plus == and <
+class Money {      // minor units (1250 is 12.50) that know their currency
+ public:
+  Money(long long cents, Currency currency);
+  static Money zero(Currency currency);
+  static std::optional<Money> parse(std::string_view amount, const Currency& currency);  // "12.5", "7", "0.05"
+  long long cents() const;
+  const Currency& currency() const;
+  std::string str() const;  // "12.50 EUR"
+};                 // plus +, -, < and == (same currency only)
+Money transferFee(const Money& amount);  // 0.5%, rounded up to the cent, at least 0.10
+
+// Wallet: open(const AccountId&, const std::string& owner, const Currency&), deposit(const AccountId&, const Money&),
+//         transfer(const AccountId& from, const AccountId& to, const Money&) all still return "ok" or "error: ...";
+//         std::optional<Money> balance(const AccountId&) const; Money feesCollected(const Currency&) const.
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) drives everything through `applyLine` and must stay green: every answer and every error message, in the same order of checks.
+- Hidden goal tests check that the raw-value signatures are gone, that no raw string or number converts silently into a value type, and that the parsers, `Money` arithmetic, the fee and the new `Wallet` signatures behave.
+- Keep the file name `wallet.h`, the class name `Wallet` and the free function `applyLine`.
+- You are scored on the suite staying green, the goal tests, the `swappable-params` finding removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+1c:T1ac1,# Editorial: strings all the way down
+
+## The smell
+An account id, a currency code and an owner's name are all `std::string` in this wallet, and an amount is a bare `long long`. The type system therefore knows nothing about them, so the code has to: `validId` and `validCurrency` run in the console and again in every method, `balance` signals "missing" with `-1`, and `formatCents` needs the currency passed next to the number because the number forgot it. Worst, `transfer(from, to, currency, cents)` has three strings in a row. `transfer(to, from, currency, cents)` and `transfer(from, currency, to, cents)` both compile; the first moves money the wrong way, and the second fails only at run time, if a format check happens to be in its path. This is *primitive obsession*: domain concepts with rules (a format, a unit, "only add equal currencies") carried as raw values, so the rules are re-checked everywhere or nowhere.
+
+## The safe sequence
+1. Run the green suite. It drives everything through `applyLine`, so it pins the exact error text and the order of checks, which is the part a refactor most easily changes.
+2. Introduce `AccountId` and `Currency` with a private constructor and a `parse` factory that returns `std::optional`. Move the body of `validId`/`validCurrency` into `parse` unchanged. Nothing uses them yet; the suite stays green.
+3. Make the console parse each word and map a failed parse to the old message (`"error: bad account id"`, `"error: bad currency"`), in the old order: ids, currency, then the amount's format. Then change the `Wallet` signatures to take the types and delete the format checks inside. Because the console is the only door, no check is lost: an `AccountId` cannot exist unless `parse` accepted it.
+4. Introduce `Money` with the cents *and* the currency. Move `parseCents` into `Money::parse` and `formatCents` into `str()` character for character. Give it `+`, `-`, `<` and `==` that only work on one currency. Now `Account` holds a `Money` balance, `deposit` and `transfer` take a `Money`, and the "currency mismatch" checks compare `currency()`.
+5. Pull the fee rule into `transferFee(const Money&)`, with its literals named. Keep `(cents * 50 + 9999) / 10000`: the `+ 9999` is the round-up, and the suite has a case that notices.
+6. Read the wallet: no method checks a format any more, and each answers a business question (enough funds? same currency?).
+
+## Design notes and trade-offs
+- **Parse, don't validate.** A `bool validId(std::string)` gives you a fact about a string that the next line can forget; `std::optional<AccountId> parse(std::string_view)` gives you a value that carries the fact with it. The cost is one `if (!x) return ...` per word at the edge, which is where untrusted text arrives anyway. In code that uses exceptions, a throwing constructor is the usual alternative; `optional` (or `std::expected` in C++23) keeps failure visible in the signature and works with `-fno-exceptions`, as this arena compiles.
+- **`explicit` or private, never converting.** A value type with a public `AccountId(std::string)` constructor is a type alias with extra steps: every function that takes an `AccountId` silently accepts any string again. Make single-argument constructors `explicit`, or private behind a factory when the value has a format to check.
+- **What types do not fix.** `transfer(const AccountId& from, const AccountId& to, const Money&)` still has two ids in a row, and swapping them compiles. Distinct types catch "an amount where an id goes" and "euros into a dollar account"; they cannot tell two values of the same kind apart. For that you name the roles: a `Transfer{.from = a, .to = b, .amount = m}` struct with designated initializers, or a fluent `from(a).to(b)`. That is a reasonable next step; this module stops at the types because the wallet's own call site is one line in the console.
+- **Money is integer minor units plus a currency.** `double` cannot hold 0.10 exactly, so sums drift and rounding rules become accidents. A `long long` of cents with the currency attached makes "which unit?" impossible to lose. Real systems also need the currency's exponent (JPY has no minor unit, some currencies have three) and an explicit rounding mode per rule; both belong on `Currency` and the fee policy, not in callers.
+- **Mismatched currencies are a programming error here, not an input error.** The wallet checks currencies before it adds, so `operator+` can `assert`. If amounts from different currencies could legitimately meet (a cart in mixed currencies), the operation should return `std::optional<Money>` or go through an explicit `convert(Money, Currency, Rate)` instead.
+- **How far to go.** `owner` stays a `std::string`: the wallet applies no rule to it beyond "not empty". A type earns its place when the value has a format, a unit, an invariant or a set of operations; wrapping every string adds ceremony (and a review finding nobody acts on) without catching a bug.
+
+## Over-applying it
+Wrapping every `int` and `std::string` in its own class makes code long and conversions noisy (`Count(static_cast<int>(Index(...).value()))`). Coordinates in a conventional `(x, y)` order, a key and a value, and maths on plain numbers are fine as primitives. Introduce a value type when there is a rule to enforce once (a format, a currency, a non-negative quantity), a unit to keep (cents vs euros, milliseconds vs seconds), or a real chance of a mix-up at call sites, which is what `swappable-params` looks for when three same-type parameters sit together.
+
+## Interview signal
+SDE II: wraps the strings in types and keeps the suite green. Senior: makes illegal values unrepresentable (private constructor plus `parse`, `explicit` everywhere), keeps the error text and the order of checks, puts money in integer minor units with its currency, and says honestly that `from`/`to` can still be swapped. Staff: talks about where parsing belongs in a service (at the API boundary and in the persistence mapper, nowhere else), migrating a large codebase type by type behind adapters, currency exponents and rounding policy as configuration, and how a typed `Money` changes the ledger schema (amount and currency stored together, never a bare number).
+
+## Follow-ups
+1. A transfer is called as `transfer(b, a, m)` by mistake. How would you make the roles impossible to swap, and what does each option cost at the call site?
+2. Add JPY, which has no minor unit, and BHD, which has three. What changes in `Currency`, `Money::parse` and `str()`?
+3. Fees become per currency and per customer tier. Where does that rule live now, and what does `transferFee` take?
+4. The mobile team calls the wallet directly with JSON. Where do you parse, and what do they get back on a malformed id?
+5. Two years later someone adds `Money::fromDouble(double)`. What do you say in review?
+1d:T176e,#pragma once
+#include <cctype>
+#include <map>
+#include <sstream>
+#include <string>
+
+// A small multi-currency wallet. Account ids, currency codes and amounts travel through every method as raw
+// strings and integers, so each method checks them again, and nothing stops a caller from mixing them up.
+class Wallet {
+ public:
+  // id: "AC-" then 4 digits. currency: 3 upper-case letters, fixed when the account opens.
+  std::string open(const std::string& id, const std::string& owner, const std::string& currency) {
+    if (!validId(id)) return "error: bad account id";
+    if (!validCurrency(currency)) return "error: bad currency";
+    if (owner.empty()) return "error: missing owner";
+    if (accounts_.count(id) > 0) return "error: account exists";
+    accounts_[id] = Account{owner, currency, 0};
+    return "ok";
+  }
+
+  // cents: the amount in minor units (1250 is 12.50).
+  std::string deposit(const std::string& id, long long cents, const std::string& currency) {
+    if (!validId(id)) return "error: bad account id";
+    if (!validCurrency(currency)) return "error: bad currency";
+    if (cents <= 0) return "error: bad amount";
+    auto it = accounts_.find(id);
+    if (it == accounts_.end()) return "error: no such account";
+    if (it->second.currency != currency) return "error: currency mismatch";
+    it->second.cents += cents;
+    return "ok";
+  }
+
+  // The sender pays a fee of 0.5% of the amount, rounded up to the cent, and never less than 0.10.
+  std::string transfer(const std::string& from, const std::string& to, const std::string& currency, long long cents) {
+    if (!validId(from) || !validId(to)) return "error: bad account id";
+    if (!validCurrency(currency)) return "error: bad currency";
+    if (cents <= 0) return "error: bad amount";
+    if (from == to) return "error: same account";
+    auto src = accounts_.find(from);
+    auto dst = accounts_.find(to);
+    if (src == accounts_.end() || dst == accounts_.end()) return "error: no such account";
+    if (src->second.currency != currency || dst->second.currency != currency) return "error: currency mismatch";
+    long long fee = (cents * 50 + 9999) / 10000;
+    if (fee < 10) fee = 10;
+    if (src->second.cents < cents + fee) return "error: insufficient funds";
+    src->second.cents -= cents + fee;
+    dst->second.cents += cents;
+    fees_[currency] += fee;
+    return "ok";
+  }
+
+  // -1 when there is no such account.
+  long long balance(const std::string& id) const {
+    auto it = accounts_.find(id);
+    return it == accounts_.end() ? -1 : it->second.cents;
+  }
+
+  std::string currencyOf(const std::string& id) const {
+    auto it = accounts_.find(id);
+    return it == accounts_.end() ? "" : it->second.currency;
+  }
+
+  long long feesCollected(const std::string& currency) const {
+    auto it = fees_.find(currency);
+    return it == fees_.end() ? 0 : it->second;
+  }
+
+  static bool validId(const std::string& id) {
+    if (id.size() != 7 || id.compare(0, 3, "AC-") != 0) return false;
+    for (std::size_t i = 3; i < id.size(); ++i)
+      if (!std::isdigit(static_cast<unsigned char>(id[i]))) return false;
+    return true;
+  }
+
+  static bool validCurrency(const std::string& code) {
+    if (code.size() != 3) return false;
+    for (char c : code)
+      if (c < 'A' || c > 'Z') return false;
+    return true;
+  }
+
+ private:
+  struct Account {
+    std::string owner;
+    std::string currency;
+    long long cents = 0;
+  };
+  std::map<std::string, Account> accounts_;
+  std::map<std::string, long long> fees_;
+};
+
+// "12.50" -> 1250, "7" -> 700, "0.5" -> 50. Digits, then optionally a point and one or two digits; no sign.
+inline bool parseCents(const std::string& text, long long& cents) {
+  const std::size_t point = text.find('.');
+  const std::string whole = text.substr(0, point);
+  const std::string frac = point == std::string::npos ? "" : text.substr(point + 1);
+  if (whole.empty() || whole.size() > 12) return false;
+  if (point != std::string::npos && (frac.empty() || frac.size() > 2)) return false;
+  for (char c : whole + frac)
+    if (!std::isdigit(static_cast<unsigned char>(c))) return false;
+  cents = std::stoll(whole) * 100 + (frac.empty() ? 0 : std::stoll(frac) * (frac.size() == 1 ? 10 : 1));
+  return true;
+}
+
+inline std::string formatCents(long long cents, const std::string& currency) {
+  const long long rest = cents % 100;
+  return std::to_string(cents / 100) + "." + (rest < 10 ? "0" : "") + std::to_string(rest) + " " + currency;
+}
+
+// The console: "open AC-1001 Ana EUR", "deposit AC-1001 12.50 EUR", "transfer AC-1001 AC-1002 5 EUR",
+// "balance AC-1001", "fees EUR". Returns "ok", a value, or "error: ...".
+inline std::string applyLine(Wallet& wallet, const std::string& line) {
+  std::istringstream in(line);
+  std::string verb;
+  in >> verb;
+  if (verb == "open") {
+    std::string id, owner, currency;
+    in >> id >> owner >> currency;
+    return wallet.open(id, owner, currency);
+  }
+  if (verb == "deposit" || verb == "transfer") {
+    std::string from, to, amount, currency;
+    in >> from;
+    if (verb == "transfer") in >> to;
+    in >> amount >> currency;
+    long long cents = 0;
+    if (!Wallet::validId(from) || (verb == "transfer" && !Wallet::validId(to))) return "error: bad account id";
+    if (!Wallet::validCurrency(currency)) return "error: bad currency";
+    if (!parseCents(amount, cents)) return "error: bad amount";
+    return verb == "deposit" ? wallet.deposit(from, cents, currency) : wallet.transfer(from, to, currency, cents);
+  }
+  if (verb == "balance") {
+    std::string id;
+    in >> id;
+    if (!Wallet::validId(id)) return "error: bad account id";
+    const long long cents = wallet.balance(id);
+    return cents < 0 ? "error: no such account" : formatCents(cents, wallet.currencyOf(id));
+  }
+  if (verb == "fees") {
+    std::string currency;
+    in >> currency;
+    if (!Wallet::validCurrency(currency)) return "error: bad currency";
+    return formatCents(wallet.feesCollected(currency), currency);
+  }
+  return "error: unknown command";
+}
+1e:T25c9,#pragma once
+#include <cassert>
+#include <cctype>
+#include <map>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace detail {
+inline bool allDigits(std::string_view text) {
+  for (char c : text)
+    if (!std::isdigit(static_cast<unsigned char>(c))) return false;
+  return true;
+}
+}  // namespace detail
+
+// "AC-" then 4 digits. The only way to make one is parse(), so every AccountId in the program is well formed.
+class AccountId {
+ public:
+  static std::optional<AccountId> parse(std::string_view text) {
+    constexpr std::string_view kPrefix = "AC-";
+    constexpr std::size_t kDigits = 4;
+    if (text.size() != kPrefix.size() + kDigits || text.substr(0, kPrefix.size()) != kPrefix) return std::nullopt;
+    if (!detail::allDigits(text.substr(kPrefix.size()))) return std::nullopt;
+    return AccountId(std::string(text));
+  }
+  const std::string& str() const { return text_; }
+  friend bool operator==(const AccountId& a, const AccountId& b) { return a.text_ == b.text_; }
+  friend bool operator<(const AccountId& a, const AccountId& b) { return a.text_ < b.text_; }
+
+ private:
+  explicit AccountId(std::string text) : text_(std::move(text)) {}
+  std::string text_;
+};
+
+// An ISO-style code: exactly 3 upper-case letters.
+class Currency {
+ public:
+  static std::optional<Currency> parse(std::string_view code) {
+    constexpr std::size_t kLetters = 3;
+    if (code.size() != kLetters) return std::nullopt;
+    for (char c : code)
+      if (c < 'A' || c > 'Z') return std::nullopt;
+    return Currency(std::string(code));
+  }
+  const std::string& code() const { return code_; }
+  friend bool operator==(const Currency& a, const Currency& b) { return a.code_ == b.code_; }
+  friend bool operator<(const Currency& a, const Currency& b) { return a.code_ < b.code_; }
+
+ private:
+  explicit Currency(std::string code) : code_(std::move(code)) {}
+  std::string code_;
+};
+
+// An amount in minor units (1250 is 12.50) that always knows its currency. Arithmetic only mixes equal currencies.
+class Money {
+ public:
+  static constexpr long long kMinorPerMajor = 100;
+
+  Money(long long cents, Currency currency) : cents_(cents), currency_(std::move(currency)) {}
+  static Money zero(Currency currency) { return Money(0, std::move(currency)); }
+
+  // "12.50", "7", "0.5": digits, then optionally a point and one or two digits. No sign, no exponent.
+  static std::optional<Money> parse(std::string_view amount, const Currency& currency) {
+    constexpr std::size_t kMaxWholeDigits = 12;
+    const std::size_t point = amount.find('.');
+    const std::string_view whole = amount.substr(0, point);
+    const std::string_view frac = point == std::string_view::npos ? std::string_view() : amount.substr(point + 1);
+    if (whole.empty() || whole.size() > kMaxWholeDigits || !detail::allDigits(whole)) return std::nullopt;
+    if (point != std::string_view::npos && (frac.empty() || frac.size() > 2 || !detail::allDigits(frac))) return std::nullopt;
+    std::string fraction(frac);
+    fraction.resize(2, '0');  // "5" -> "50", "" -> "00"
+    return Money(std::stoll(std::string(whole)) * kMinorPerMajor + std::stoll(fraction), currency);
+  }
+
+  long long cents() const { return cents_; }
+  const Currency& currency() const { return currency_; }
+  bool isPositive() const { return cents_ > 0; }
+
+  friend Money operator+(const Money& a, const Money& b) {
+    assert(a.currency_ == b.currency_);
+    return Money(a.cents_ + b.cents_, a.currency_);
+  }
+  friend Money operator-(const Money& a, const Money& b) {
+    assert(a.currency_ == b.currency_);
+    return Money(a.cents_ - b.cents_, a.currency_);
+  }
+  friend bool operator<(const Money& a, const Money& b) {
+    assert(a.currency_ == b.currency_);
+    return a.cents_ < b.cents_;
+  }
+  friend bool operator==(const Money& a, const Money& b) { return a.cents_ == b.cents_ && a.currency_ == b.currency_; }
+
+  // "12.50 EUR"
+  std::string str() const {
+    std::string fraction = std::to_string(cents_ % kMinorPerMajor);
+    if (fraction.size() < 2) fraction.insert(0, "0");
+    return std::to_string(cents_ / kMinorPerMajor) + "." + fraction + " " + currency_.code();
+  }
+
+ private:
+  long long cents_;
+  Currency currency_;
+};
+
+// The sender pays 0.5% of the amount (50 basis points), rounded up to the cent, and never less than 0.10.
+inline Money transferFee(const Money& amount) {
+  constexpr long long kFeeBasisPoints = 50;
+  constexpr long long kBasisPointsPerWhole = 10000;
+  constexpr long long kMinimumFeeCents = 10;
+  const long long fee = (amount.cents() * kFeeBasisPoints + kBasisPointsPerWhole - 1) / kBasisPointsPerWhole;
+  return Money(fee < kMinimumFeeCents ? kMinimumFeeCents : fee, amount.currency());
+}
+
+// The wallet only ever sees well-formed ids, currencies and amounts: the console parses them once, at the edge.
+class Wallet {
+ public:
+  std::string open(const AccountId& id, const std::string& owner, const Currency& currency) {
+    if (owner.empty()) return "error: missing owner";
+    if (accounts_.count(id) > 0) return "error: account exists";
+    accounts_.emplace(id, Account{owner, Money::zero(currency)});
+    return "ok";
+  }
+
+  std::string deposit(const AccountId& id, const Money& amount) {
+    if (!amount.isPositive()) return "error: bad amount";
+    auto it = accounts_.find(id);
+    if (it == accounts_.end()) return "error: no such account";
+    if (!(it->second.balance.currency() == amount.currency())) return "error: currency mismatch";
+    it->second.balance = it->second.balance + amount;
+    return "ok";
+  }
+
+  std::string transfer(const AccountId& from, const AccountId& to, const Money& amount) {
+    if (!amount.isPositive()) return "error: bad amount";
+    if (from == to) return "error: same account";
+    auto src = accounts_.find(from);
+    auto dst = accounts_.find(to);
+    if (src == accounts_.end() || dst == accounts_.end()) return "error: no such account";
+    Money& source = src->second.balance;
+    Money& target = dst->second.balance;
+    if (!(source.currency() == amount.currency()) || !(target.currency() == amount.currency())) return "error: currency mismatch";
+    const Money fee = transferFee(amount);
+    if (source < amount + fee) return "error: insufficient funds";
+    source = source - (amount + fee);
+    target = target + amount;
+    collect(fee);
+    return "ok";
+  }
+
+  std::optional<Money> balance(const AccountId& id) const {
+    auto it = accounts_.find(id);
+    if (it == accounts_.end()) return std::nullopt;
+    return it->second.balance;
+  }
+
+  Money feesCollected(const Currency& currency) const {
+    auto it = fees_.find(currency);
+    return it == fees_.end() ? Money::zero(currency) : it->second;
+  }
+
+ private:
+  struct Account {
+    std::string owner;
+    Money balance;
+  };
+
+  void collect(const Money& fee) {
+    auto it = fees_.find(fee.currency());
+    if (it == fees_.end()) fees_.emplace(fee.currency(), fee);
+    else it->second = it->second + fee;
+  }
+
+  std::map<AccountId, Account> accounts_;
+  std::map<Currency, Money> fees_;
+};
+
+// The console: "open AC-1001 Ana EUR", "deposit AC-1001 12.50 EUR", "transfer AC-1001 AC-1002 5 EUR",
+// "balance AC-1001", "fees EUR". Raw words become value types here, in the same order the old checks ran.
+namespace console {
+inline std::string open(Wallet& wallet, std::istringstream& in) {
+  std::string id, owner, currency;
+  in >> id >> owner >> currency;
+  const auto account = AccountId::parse(id);
+  if (!account) return "error: bad account id";
+  const auto code = Currency::parse(currency);
+  if (!code) return "error: bad currency";
+  return wallet.open(*account, owner, *code);
+}
+
+inline std::string deposit(Wallet& wallet, std::istringstream& in) {
+  std::string id, amount, currency;
+  in >> id >> amount >> currency;
+  const auto account = AccountId::parse(id);
+  if (!account) return "error: bad account id";
+  const auto code = Currency::parse(currency);
+  if (!code) return "error: bad currency";
+  const auto money = Money::parse(amount, *code);
+  if (!money) return "error: bad amount";
+  return wallet.deposit(*account, *money);
+}
+
+inline std::string transfer(Wallet& wallet, std::istringstream& in) {
+  std::string from, to, amount, currency;
+  in >> from >> to >> amount >> currency;
+  const auto source = AccountId::parse(from);
+  const auto target = AccountId::parse(to);
+  if (!source || !target) return "error: bad account id";
+  const auto code = Currency::parse(currency);
+  if (!code) return "error: bad currency";
+  const auto money = Money::parse(amount, *code);
+  if (!money) return "error: bad amount";
+  return wallet.transfer(*source, *target, *money);
+}
+
+inline std::string balance(const Wallet& wallet, std::istringstream& in) {
+  std::string id;
+  in >> id;
+  const auto account = AccountId::parse(id);
+  if (!account) return "error: bad account id";
+  const auto money = wallet.balance(*account);
+  return money ? money->str() : "error: no such account";
+}
+
+inline std::string fees(const Wallet& wallet, std::istringstream& in) {
+  std::string currency;
+  in >> currency;
+  const auto code = Currency::parse(currency);
+  return code ? wallet.feesCollected(*code).str() : "error: bad currency";
+}
+}  // namespace console
+
+inline std::string applyLine(Wallet& wallet, const std::string& line) {
+  std::istringstream in(line);
+  std::string verb;
+  in >> verb;
+  if (verb == "open") return console::open(wallet, in);
+  if (verb == "deposit") return console::deposit(wallet, in);
+  if (verb == "transfer") return console::transfer(wallet, in);
+  if (verb == "balance") return console::balance(wallet, in);
+  if (verb == "fees") return console::fees(wallet, in);
+  return "error: unknown command";
+}
+1f:T1683,#include <initializer_list>
+#include <string>
+#include "bp_test.h"
+#include "wallet.h"
+
+namespace {
+// Runs console lines and returns the last answer.
+std::string run(Wallet& wallet, std::initializer_list<const char*> lines) {
+  std::string last;
+  for (const char* line : lines) last = applyLine(wallet, line);
+  return last;
+}
+
+// Two EUR accounts and one USD account, Ana holding 100.00 EUR.
+void seed(Wallet& wallet) {
+  run(wallet, {"open AC-1001 Ana EUR", "open AC-1002 Ben EUR", "open AC-2001 Cai USD", "deposit AC-1001 100 EUR"});
+}
+}  // namespace
+
+TEST(Open, ChecksIdCurrencyOwnerAndDuplicates) {
+  Wallet w;
+  EXPECT_EQ(applyLine(w, "open AC-1001 Ana EUR"), std::string("ok"));
+  EXPECT_EQ(applyLine(w, "open AC-1001 Ana EUR"), std::string("error: account exists"));
+  EXPECT_EQ(applyLine(w, "open AC-12 Ana EUR"), std::string("error: bad account id"));
+  EXPECT_EQ(applyLine(w, "open ac-1003 Ana EUR"), std::string("error: bad account id"));
+  EXPECT_EQ(applyLine(w, "open AC-10x3 Ana EUR"), std::string("error: bad account id"));
+  EXPECT_EQ(applyLine(w, "open AC-1003 Ana eur"), std::string("error: bad currency"));
+  EXPECT_EQ(applyLine(w, "open AC-1003 Ana EURO"), std::string("error: bad currency"));
+  EXPECT_EQ(applyLine(w, "open AC-1003 Ana"), std::string("error: bad currency"));
+  EXPECT_EQ(applyLine(w, "open AC-1003 Bo GBP"), std::string("ok"));
+  EXPECT_EQ(applyLine(w, "balance AC-1003"), std::string("0.00 GBP"));
+}
+
+TEST(Deposit, ParsesAmountsToTheCent) {
+  Wallet w;
+  seed(w);
+  EXPECT_EQ(applyLine(w, "balance AC-1001"), std::string("100.00 EUR"));
+  EXPECT_EQ(run(w, {"deposit AC-1002 12.5 EUR", "balance AC-1002"}), std::string("12.50 EUR"));
+  EXPECT_EQ(run(w, {"deposit AC-1002 0.05 EUR", "balance AC-1002"}), std::string("12.55 EUR"));
+  EXPECT_EQ(run(w, {"deposit AC-1002 7 EUR", "balance AC-1002"}), std::string("19.55 EUR"));
+}
+
+TEST(Deposit, RejectsBadAmounts) {
+  Wallet w;
+  seed(w);
+  for (const char* line : {"deposit AC-1002 12.345 EUR", "deposit AC-1002 -5 EUR", "deposit AC-1002 1e3 EUR", "deposit AC-1002 .5 EUR",
+                           "deposit AC-1002 5. EUR", "deposit AC-1002 0 EUR", "deposit AC-1002 0.00 EUR", "deposit AC-1002 ten EUR",
+                           "deposit AC-1002 1,50 EUR"})
+    EXPECT_EQ(applyLine(w, line), std::string("error: bad amount"));
+  EXPECT_EQ(applyLine(w, "balance AC-1002"), std::string("0.00 EUR"));
+}
+
+TEST(Deposit, ChecksTheAccountAndItsCurrency) {
+  Wallet w;
+  seed(w);
+  EXPECT_EQ(applyLine(w, "deposit AC-9999 5 EUR"), std::string("error: no such account"));
+  EXPECT_EQ(applyLine(w, "deposit AC-1002 5 USD"), std::string("error: currency mismatch"));
+  EXPECT_EQ(applyLine(w, "deposit AC-1002 5 usd"), std::string("error: bad currency"));
+  EXPECT_EQ(applyLine(w, "deposit AC-102 5 EUR"), std::string("error: bad account id"));
+  EXPECT_EQ(applyLine(w, "deposit AC-102 abc eur"), std::string("error: bad account id"));
+  EXPECT_EQ(applyLine(w, "deposit AC-1002 abc eur"), std::string("error: bad currency"));
+}
+
+TEST(Transfer, MovesMoneyAndChargesTheSender) {
+  Wallet w;
+  seed(w);
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1002 40 EUR"), std::string("ok"));
+  EXPECT_EQ(applyLine(w, "balance AC-1001"), std::string("59.80 EUR"));
+  EXPECT_EQ(applyLine(w, "balance AC-1002"), std::string("40.00 EUR"));
+  EXPECT_EQ(applyLine(w, "fees EUR"), std::string("0.20 EUR"));
+}
+
+TEST(Transfer, FeeRoundsUpWithAFloor) {
+  Wallet w;
+  seed(w);
+  EXPECT_EQ(run(w, {"transfer AC-1001 AC-1002 1 EUR", "fees EUR"}), std::string("0.10 EUR"));
+  EXPECT_EQ(run(w, {"transfer AC-1001 AC-1002 20.01 EUR", "fees EUR"}), std::string("0.21 EUR"));
+  EXPECT_EQ(run(w, {"transfer AC-1001 AC-1002 30.01 EUR", "fees EUR"}), std::string("0.37 EUR"));
+  EXPECT_EQ(applyLine(w, "balance AC-1001"), std::string("48.61 EUR"));
+  EXPECT_EQ(applyLine(w, "fees USD"), std::string("0.00 USD"));
+}
+
+TEST(Transfer, NeedsTheAmountPlusTheFee) {
+  Wallet w;
+  seed(w);
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1002 99.60 EUR"), std::string("error: insufficient funds"));
+  EXPECT_EQ(applyLine(w, "balance AC-1001"), std::string("100.00 EUR"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1002 99.50 EUR"), std::string("ok"));
+  EXPECT_EQ(applyLine(w, "balance AC-1001"), std::string("0.00 EUR"));
+}
+
+TEST(Transfer, ErrorOrder) {
+  Wallet w;
+  seed(w);
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-12 5 eur"), std::string("error: bad account id"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1002 x eur"), std::string("error: bad currency"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1002 0 EUR"), std::string("error: bad amount"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1001 5 EUR"), std::string("error: same account"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1009 AC-1009 5 EUR"), std::string("error: same account"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1009 5 EUR"), std::string("error: no such account"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-2001 5 EUR"), std::string("error: currency mismatch"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1002 5 USD"), std::string("error: currency mismatch"));
+  EXPECT_EQ(applyLine(w, "transfer AC-1001 AC-1002 5000 EUR"), std::string("error: insufficient funds"));
+  EXPECT_EQ(applyLine(w, "balance AC-1001"), std::string("100.00 EUR"));
+}
+
+TEST(Console, BalanceFeesAndUnknownVerbs) {
+  Wallet w;
+  seed(w);
+  EXPECT_EQ(applyLine(w, "balance AC-2001"), std::string("0.00 USD"));
+  EXPECT_EQ(applyLine(w, "balance AC-7777"), std::string("error: no such account"));
+  EXPECT_EQ(applyLine(w, "balance 1001"), std::string("error: bad account id"));
+  EXPECT_EQ(applyLine(w, "fees Eur"), std::string("error: bad currency"));
+  EXPECT_EQ(applyLine(w, "withdraw AC-1001 5 EUR"), std::string("error: unknown command"));
+}
+20:T114c,#include <optional>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include "bp_test.h"
+#include "wallet.h"
+
+namespace {
+// Detects whether the old raw-value signatures still compile.
+template <class T, class = void>
+struct HasRawTransfer : std::false_type {};
+template <class T>
+struct HasRawTransfer<T, std::void_t<decltype(std::declval<T&>().transfer(std::string(), std::string(), std::string(), 0LL))>> : std::true_type {};
+
+template <class T, class = void>
+struct HasRawDeposit : std::false_type {};
+template <class T>
+struct HasRawDeposit<T, std::void_t<decltype(std::declval<T&>().deposit(std::string(), 0LL, std::string()))>> : std::true_type {};
+
+template <class T, class = void>
+struct HasRawBalance : std::false_type {};
+template <class T>
+struct HasRawBalance<T, std::void_t<decltype(std::declval<const T&>().balance(std::string()))>> : std::true_type {};
+
+AccountId id(const char* text) { return *AccountId::parse(text); }
+Currency currency(const char* code) { return *Currency::parse(code); }
+Money money(const char* amount, const char* code) { return *Money::parse(amount, currency(code)); }
+}  // namespace
+
+TEST(Goal, NoRawValueSignatures) {
+  EXPECT_FALSE(HasRawTransfer<Wallet>::value);
+  EXPECT_FALSE(HasRawDeposit<Wallet>::value);
+  EXPECT_FALSE(HasRawBalance<Wallet>::value);
+}
+
+TEST(Goal, NoImplicitConversionFromRawValues) {
+  // A converting constructor would let "AC-1001", "EUR" or 1250 slip back in unchecked.
+  EXPECT_FALSE((std::is_convertible_v<std::string, AccountId>));
+  EXPECT_FALSE((std::is_convertible_v<const char*, AccountId>));
+  EXPECT_FALSE((std::is_convertible_v<std::string, Currency>));
+  EXPECT_FALSE((std::is_convertible_v<long long, Money>));
+  EXPECT_FALSE((std::is_convertible_v<AccountId, Currency>));
+  EXPECT_FALSE((std::is_constructible_v<AccountId, std::string>));
+  EXPECT_FALSE((std::is_constructible_v<Currency, std::string>));
+}
+
+TEST(Goal, IdsAndCurrenciesAreParsedOnce) {
+  EXPECT_TRUE(AccountId::parse("AC-1001").has_value());
+  EXPECT_EQ(AccountId::parse("AC-1001")->str(), std::string("AC-1001"));
+  for (const char* bad : {"AC-12", "ac-1001", "AC-10x1", "AC-10011", "", "XX-1001"}) EXPECT_FALSE(AccountId::parse(bad).has_value());
+  EXPECT_EQ(Currency::parse("EUR")->code(), std::string("EUR"));
+  for (const char* bad : {"eur", "EURO", "EU", "E1R", ""}) EXPECT_FALSE(Currency::parse(bad).has_value());
+  EXPECT_TRUE(id("AC-1001") == id("AC-1001"));
+  EXPECT_FALSE(id("AC-1001") == id("AC-1002"));
+}
+
+TEST(Goal, MoneyParsesFormatsAndAdds) {
+  EXPECT_EQ(money("12.5", "EUR").cents(), 1250LL);
+  EXPECT_EQ(money("0.05", "EUR").cents(), 5LL);
+  EXPECT_EQ(money("7", "USD").str(), std::string("7.00 USD"));
+  EXPECT_EQ((money("1.25", "EUR") + money("0.80", "EUR")).str(), std::string("2.05 EUR"));
+  EXPECT_EQ((money("1.25", "EUR") - money("0.80", "EUR")).str(), std::string("0.45 EUR"));
+  EXPECT_TRUE(money("0.99", "EUR") < money("1", "EUR"));
+  EXPECT_TRUE(money("3", "EUR") == money("3.00", "EUR"));
+  EXPECT_FALSE(money("3", "EUR") == money("3", "USD"));
+  for (const char* bad : {"12.345", "-5", "1e3", ".5", "5.", "ten", "1,50", ""}) EXPECT_FALSE(Money::parse(bad, currency("EUR")).has_value());
+  EXPECT_TRUE(Money::parse("0", currency("EUR")).has_value());
+}
+
+TEST(Goal, FeeIsItsOwnRule) {
+  EXPECT_EQ(transferFee(money("1", "EUR")).str(), std::string("0.10 EUR"));
+  EXPECT_EQ(transferFee(money("20.01", "EUR")).str(), std::string("0.11 EUR"));
+  EXPECT_EQ(transferFee(money("40", "USD")).str(), std::string("0.20 USD"));
+  EXPECT_EQ(transferFee(money("1000", "GBP")).str(), std::string("5.00 GBP"));
+}
+
+TEST(Goal, WalletSpeaksInValueTypes) {
+  Wallet w;
+  EXPECT_EQ(w.open(id("AC-1001"), "Ana", currency("EUR")), std::string("ok"));
+  EXPECT_EQ(w.open(id("AC-1002"), "Ben", currency("EUR")), std::string("ok"));
+  EXPECT_EQ(w.deposit(id("AC-1001"), money("50", "EUR")), std::string("ok"));
+  EXPECT_EQ(w.deposit(id("AC-1001"), money("50", "USD")), std::string("error: currency mismatch"));
+  EXPECT_EQ(w.transfer(id("AC-1001"), id("AC-1002"), money("10", "EUR")), std::string("ok"));
+  const std::optional<Money> left = w.balance(id("AC-1001"));
+  EXPECT_TRUE(left.has_value());
+  EXPECT_EQ(left->str(), std::string("39.90 EUR"));
+  EXPECT_FALSE(w.balance(id("AC-9999")).has_value());
+  EXPECT_EQ(w.feesCollected(currency("EUR")).str(), std::string("0.10 EUR"));
+  EXPECT_EQ(w.feesCollected(currency("JPY")).str(), std::string("0.00 JPY"));
+}
+c:["$","$L1a",null,{"bundle":{"id":"wallet-transfer","title":"Strings all the way down: give money and ids their own types","goal":"Replace the raw strings and cents in `Wallet` with value types: `AccountId` and `Currency` that can only be made by `parse`, and `Money` that carries its currency and refuses to mix two. Pull the fee rule out as `transferFee(Money)`. The console still takes text and answers exactly as before; parsing happens there, once.","concepts":["primitive obsession","value types","parse, don't validate","explicit constructors","whole-value Money","swappable parameters"],"targets":["swappable-params"],"hints":["Count how often `validId` and `validCurrency` run on the same text, and look at `transfer(from, to, currency, cents)`: three strings in a row, and nothing but their order says which is which. What would it take for a malformed id to be impossible past the console?","Make `AccountId` and `Currency` classes whose constructor is private and whose only door is `static std::optional<T> parse(std::string_view)`. Then `Money(cents, Currency)` with `+`, `-`, `<` that assert the currencies match, `parse(text, currency)` and `str()`. The wallet's methods take these types and stop checking formats; the console parses each word and turns a failed parse into the old error message.","Keep the console's order of checks: ids, then currency, then the amount's format; the wallet then checks positive, same account, existence, currency match, funds. Two traps: a convenient non-explicit constructor (`AccountId(std::string)`) lets raw strings back in through every signature, and re-reading the amount with `strtod` accepts `12.345` and `1e3` that the old parser refused. The fee is `ceil(cents × 50 / 10000)` with a 10-cent floor."],"prompt":"$1b","editorial":"$1c","legacy":[{"path":"wallet.h","content":"$1d"}],"reference":[{"path":"wallet.h","content":"$1e"}],"tests":[{"path":"behaviour.cpp","content":"$1f"}],"goalTests":[{"path":"goal.cpp","content":"$20"}],"par":414,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]

@@ -1,0 +1,652 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+10:"/blueprint-clash/_next/static/chunks/3rh1ocbn_m_3l.js"
+11:"/blueprint-clash/_next/static/chunks/0t_vx2g-1qk4_.js"
+12:I[7668,["$2","$10","$11"],"RefactorClient"]
+1d:"ViewportBoundary"
+1e:I[97367,["$2"],"$1d"]
+1f:"MetadataBoundary"
+20:I[97367,["$2"],"$1f"]
+21:"$Sreact.suspense"
+22:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","style"]
+9:X
+c:X
+c:C
+13:T9bc,# Flag-driven workflow
+
+A small CMS moves each article through draft, review, approval and publication. Its `Article` class (and the console function `applyLine` that maps typed commands onto it) grew by adding a boolean whenever a new case appeared: `review(bool approve, note)`, `publish(bool scheduled, at)` and `withdraw(bool archive)` each do two different jobs chosen by the caller, and the stage itself is five booleans (`inReview_`, `approved_`, `scheduled_`, `published_`, `archived_`) that every method re-checks in a slightly different order. It works today. Senior Review flags every `bool` parameter.
+
+**Your goal:** give every move a name and every stage an object. The hidden goal tests use this interface:
+
+```cpp
+struct ArticleData { std::string title, body, note; int revisions; /* add what you need */ };
+
+class Article {
+ public:
+  explicit Article(std::string title);
+  bool edit(const std::string& body);
+  bool submit();
+  bool approve(const std::string& note = "");
+  bool reject(const std::string& note);       // a rejection still needs a note
+  bool publishNow();
+  bool schedule(long long at);                // must be after the current time
+  void tick(long long now);
+  bool unpublish();                           // published -> draft, scheduled -> approved
+  bool archive();
+  std::string status() const;
+  std::vector<std::string> actions() const;   // new: the actions this stage allows, in a fixed order
+  const ArticleData& content() const;
+};
+
+bool applyLine(Article& article, const std::string& line);   // console front door, same verbs as today
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green. It drives the article only through `applyLine` and `content()`, so the console verbs and every refusal must keep working.
+- Keep the file name `article.h`.
+- Hidden goal tests check that the flag-taking signatures are gone (a detection trait, not just a rename), exercise the named transitions directly, and walk every stage trying every console verb: an action must be accepted exactly when `actions()` lists it.
+- `actions()` orders: draft `edit, submit, archive`; in review `approve, reject`; approved `publish, schedule, archive`; scheduled `unpublish`; published `unpublish, archive`; archived none.
+- You are scored on the suite staying green, the goal tests, the `boolean-flag-param` findings removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+14:T1a1e,# Editorial: flag-driven workflow
+
+## The smell
+There are two smells here, and they feed each other.
+- **Flag arguments.** `review(false, "too long")` reads as "review, no, too long". The reader has to open the declaration to learn that `false` means reject. Each flag also hides two functions in one body: the `if (scheduled)` in `publish` is a fork between "publish now" and "publish later", and the guard `!approve && note.empty()` only makes sense for one branch. Every new caller can pass the wrong literal and the compiler will not notice.
+- **State as a bag of booleans.** Five booleans describe 32 combinations, of which six are legal. Nothing in the type stops `approved_` and `published_` both being true; only the discipline of every method does, and each method checks the flags in a different order (`status()` tests `archived_` first, `publish` tests `approved_` first). Adding a seventh stage (say "legal hold") means re-reading every method to see which checks it must join.
+
+The flags and the booleans are linked: the flag parameters exist because one method has to decide what to do for several stages and several intents at once.
+
+## The refactor, in two moves
+1. **Name the moves.** Split each flagged method into the two functions its `if` already contains: `approve`/`reject`, `publishNow`/`schedule`, `unpublish`/`archive`. Point `applyLine` at the new names. Call sites now say what they mean, and each function has only the guards that belong to it. This alone removes the Senior Review findings.
+2. **Make each stage an object (State).** A `Stage` base has one virtual per action whose default is "refused". Each concrete stage overrides only the actions it allows and returns the next stage. `Article` holds one `std::unique_ptr<Stage>` and asks it. Illegal combinations can no longer be represented, `status()` and `actions()` come from the stage itself, and a new stage is one new class plus the transitions that lead to it.
+
+Default refusal is deliberate. In a Visitor, empty default visits hide a forgotten case; in a State machine, "not allowed here" is the correct answer for almost every (stage, action) pair, and listing only the allowed moves keeps each class short. The goal test that walks every stage and checks "accepted exactly when listed" is what protects you from the downside: an override added without updating `actions()`, or the reverse.
+
+## The safe sequence
+1. Add the named functions next to the flagged ones, each calling the old function with its literal. Point `applyLine` at them. Run the suite.
+2. Move each guard into the named function it belongs to and inline the old body; delete the flagged function. Check the split guards against the old conditions line by line (the `reject` note rule and the two meanings of `withdraw(false)` are where this goes wrong). Run the suite after each one.
+3. Introduce `Stage` with one subclass per stage, initially used only by `status()`. Run the suite.
+4. Move one action at a time into the stages, deleting the matching boolean checks. When no method reads a boolean, delete the booleans. Run the suite after each action.
+5. Add `actions()` per stage.
+
+## Design notes and trade-offs
+- **State classes vs an `enum class` and a `switch`.** For six stages and eight actions, an enum plus one `switch` per action is shorter and puts each action's whole story in one place, which some teams prefer. State classes put each stage's story in one place instead. Choose by the axis that changes: if new stages arrive (holds, embargoes, translations pending), State keeps each change local; if new actions arrive more often, the switch form does. A transition table (`std::map<std::pair<Stage, Action>, Stage>`) is a third option when transitions are pure data with no guards; here half of them have guards (body not empty, note present, time in the future), so code fits better than data.
+- **Where the data lives.** The stages here are stateless and receive an `ArticleData&`. Stage-specific data could live inside the stage object instead (the publish time inside `ScheduledStage`), which makes "a scheduled article has a time" a type fact; the cost is copying data across transitions. Either is defensible; say which and why.
+- **Allocating a stage per transition.** Each move allocates a small object. That is irrelevant for an editorial workflow; in a hot loop you would keep one static instance per stateless stage and hold a `const Stage*`, or use the enum form.
+- **Command, the other half.** When the flag means "also record this for undo" or "do it later", the fix is a Command object (an action with `execute`/`undo`, queued or logged) rather than a State. The question to ask a flag is: does it choose *what* to do (split the function), *what mode we are in* (State), or *when and whether to record it* (Command)?
+- **When a `bool` parameter is fine.** A setter (`setVisible(bool)`) takes a value, not a mode; Senior Review exempts `set*` names. A boolean that is genuinely data (a checkbox in a form object) is also fine. The smell is a literal `true`/`false` at a call site that selects behaviour.
+
+## Over-applying it
+A two-stage toggle (`open`/`closed`) does not need a class hierarchy; a `bool` field with two named methods is clearer. State also hides the overall machine: no single file shows every transition. Keep a short transition table in a comment or a test (the "listed exactly when accepted" walk doubles as one), and do not introduce State until there are enough stages that the boolean checks have started to disagree.
+
+## Interview signal
+- **SDE II:** spots the flag arguments, splits them into named methods without changing behaviour, and keeps the guards with the right half.
+- **Senior:** replaces the boolean bag with one state representation, explains why illegal states should be unrepresentable, compares State classes with an enum and a switch, and writes a test that enumerates stages and actions.
+- **Staff:** discusses where the workflow definition should live as it grows (code, a table, or configuration per publication), how to migrate stored articles from five booleans to one stage column, and how to keep an audit log of transitions (which is where Command comes back).
+
+## Follow-ups
+- Add a "legal hold" stage that can be entered from any stage except archived and returns to the stage it came from. Which classes change, and where is "the stage it came from" stored?
+- Record every successful transition with a timestamp so an editor can see the article's history. Is that a Command log, an observer on the stage swap, or both?
+- Persist the article. What do you store for the stage, and what happens to the stored value when a stage is renamed?
+15:T11f9,#pragma once
+#include <string>
+#include <utility>
+
+// An article moves draft -> in review -> approved -> published (now, or at a scheduled time) and can be archived.
+// The stage is spread over five booleans; only some combinations are legal, and every method re-derives which one
+// it is in. The flag parameters pick between two behaviours each.
+// What an article holds besides its stage.
+struct ArticleData {
+  std::string title;
+  std::string body;
+  std::string note;
+  int revisions = 0;
+};
+
+class Article {
+ public:
+  explicit Article(std::string title) { data_.title = std::move(title); }
+
+  bool edit(const std::string& body) {
+    if (archived_ || inReview_ || approved_ || scheduled_ || published_) return false;
+    if (body.empty()) return false;
+    data_.body = body;
+    ++data_.revisions;
+    return true;
+  }
+
+  bool submit() {
+    if (archived_ || inReview_ || approved_ || scheduled_ || published_) return false;
+    if (data_.body.empty()) return false;
+    inReview_ = true;
+    return true;
+  }
+
+  // approve == true: the article is approved; false: it goes back to draft and a rejection needs a note.
+  bool review(bool approve, const std::string& note) {
+    if (!inReview_) return false;
+    if (!approve && note.empty()) return false;
+    inReview_ = false;
+    approved_ = approve;
+    data_.note = note;
+    return true;
+  }
+
+  // scheduled == false: publish now; true: publish at `at`, which must be in the future.
+  bool publish(bool scheduled, long long at) {
+    if (!approved_ || scheduled_ || published_ || archived_) return false;
+    if (scheduled) {
+      if (at <= now_) return false;
+      scheduled_ = true;
+      publishAt_ = at;
+      return true;
+    }
+    approved_ = false;
+    published_ = true;
+    return true;
+  }
+
+  // Time only moves forward. A scheduled article goes live once its time has come.
+  void tick(long long now) {
+    if (now > now_) now_ = now;
+    if (scheduled_ && now_ >= publishAt_) {
+      scheduled_ = false;
+      approved_ = false;
+      published_ = true;
+    }
+  }
+
+  // archive == false: unpublish (published -> draft, scheduled -> approved).
+  // archive == true: archive a draft, an approved or a published article; archiving is final.
+  bool withdraw(bool archive) {
+    if (archived_) return false;
+    if (archive) {
+      if (inReview_ || scheduled_) return false;
+      approved_ = false;
+      published_ = false;
+      archived_ = true;
+      return true;
+    }
+    if (scheduled_) {
+      scheduled_ = false;
+      return true;
+    }
+    if (published_) {
+      published_ = false;
+      return true;
+    }
+    return false;
+  }
+
+  std::string status() const {
+    if (archived_) return "archived";
+    if (published_) return "published";
+    if (scheduled_) return "scheduled";
+    if (approved_) return "approved";
+    if (inReview_) return "in review";
+    return "draft";
+  }
+
+  const ArticleData& content() const { return data_; }
+
+ private:
+  bool inReview_ = false;
+  bool approved_ = false;
+  bool scheduled_ = false;
+  bool published_ = false;
+  bool archived_ = false;
+  long long publishAt_ = 0;
+  long long now_ = 0;
+  ArticleData data_;
+};
+
+// Times are plain non-negative integers of at most 15 digits.
+inline bool parseConsoleTime(const std::string& text, long long& out) {
+  if (text.empty() || text.size() > 15) return false;
+  long long value = 0;
+  for (const char c : text) {
+    if (c < '0' || c > '9') return false;
+    value = value * 10 + (c - '0');
+  }
+  out = value;
+  return true;
+}
+
+// Console front door: "edit <text>", "submit", "approve", "reject <note>", "publish", "schedule <time>",
+// "tick <time>", "unpublish", "archive". Returns false when the action is refused or the line is malformed.
+inline bool applyLine(Article& article, const std::string& line) {
+  const std::size_t space = line.find(' ');
+  const std::string verb = line.substr(0, space);
+  const std::string rest = space == std::string::npos ? "" : line.substr(space + 1);
+  if (verb == "edit") return article.edit(rest);
+  if (verb == "submit") return article.submit();
+  if (verb == "approve") return article.review(true, rest);
+  if (verb == "reject") return article.review(false, rest);
+  if (verb == "publish") return article.publish(false, 0);
+  if (verb == "schedule" || verb == "tick") {
+    long long time = 0;
+    if (!parseConsoleTime(rest, time)) return false;
+    if (verb == "schedule") return article.publish(true, time);
+    article.tick(time);
+    return true;
+  }
+  if (verb == "unpublish") return article.withdraw(false);
+  if (verb == "archive") return article.withdraw(true);
+  return false;
+}
+16:T1f03,#pragma once
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+// What every stage may read or change. The stage objects own the rules; this owns the data.
+struct ArticleData {
+  std::string title;
+  std::string body;
+  std::string note;
+  int revisions = 0;
+  long long now = 0;
+  long long publishAt = 0;
+};
+
+// One object per stage (State pattern). An action a stage does not override is refused, so a new stage only
+// lists what it allows, and an illegal combination of flags can no longer be represented.
+class Stage {
+ public:
+  using Next = std::unique_ptr<Stage>;  // the stage to move to; empty means "refused here"
+  virtual ~Stage() = default;
+  virtual std::string name() const = 0;
+  virtual std::vector<std::string> actions() const = 0;
+  virtual Next edit(ArticleData&, const std::string&) const { return nullptr; }
+  virtual Next submit(ArticleData&) const { return nullptr; }
+  virtual Next approve(ArticleData&, const std::string&) const { return nullptr; }
+  virtual Next reject(ArticleData&, const std::string&) const { return nullptr; }
+  virtual Next publishNow(ArticleData&) const { return nullptr; }
+  virtual Next schedule(ArticleData&, long long) const { return nullptr; }
+  virtual Next timePassed(ArticleData&) const { return nullptr; }
+  virtual Next unpublish(ArticleData&) const { return nullptr; }
+  virtual Next archive(ArticleData&) const { return nullptr; }
+};
+
+class DraftStage final : public Stage {
+ public:
+  std::string name() const override { return "draft"; }
+  std::vector<std::string> actions() const override { return {"edit", "submit", "archive"}; }
+  Next edit(ArticleData& data, const std::string& body) const override;
+  Next submit(ArticleData& data) const override;
+  Next archive(ArticleData& data) const override;
+};
+
+class InReviewStage final : public Stage {
+ public:
+  std::string name() const override { return "in review"; }
+  std::vector<std::string> actions() const override { return {"approve", "reject"}; }
+  Next approve(ArticleData& data, const std::string& note) const override;
+  Next reject(ArticleData& data, const std::string& note) const override;
+};
+
+class ApprovedStage final : public Stage {
+ public:
+  std::string name() const override { return "approved"; }
+  std::vector<std::string> actions() const override { return {"publish", "schedule", "archive"}; }
+  Next publishNow(ArticleData& data) const override;
+  Next schedule(ArticleData& data, long long at) const override;
+  Next archive(ArticleData& data) const override;
+};
+
+class ScheduledStage final : public Stage {
+ public:
+  std::string name() const override { return "scheduled"; }
+  std::vector<std::string> actions() const override { return {"unpublish"}; }
+  Next timePassed(ArticleData& data) const override;
+  Next unpublish(ArticleData& data) const override;
+};
+
+class PublishedStage final : public Stage {
+ public:
+  std::string name() const override { return "published"; }
+  std::vector<std::string> actions() const override { return {"unpublish", "archive"}; }
+  Next unpublish(ArticleData& data) const override;
+  Next archive(ArticleData& data) const override;
+};
+
+class ArchivedStage final : public Stage {
+ public:
+  std::string name() const override { return "archived"; }
+  std::vector<std::string> actions() const override { return {}; }
+};
+
+inline Stage::Next DraftStage::edit(ArticleData& data, const std::string& body) const {
+  if (body.empty()) return nullptr;
+  data.body = body;
+  ++data.revisions;
+  return std::make_unique<DraftStage>();
+}
+inline Stage::Next DraftStage::submit(ArticleData& data) const {
+  if (data.body.empty()) return nullptr;
+  return std::make_unique<InReviewStage>();
+}
+inline Stage::Next DraftStage::archive(ArticleData&) const { return std::make_unique<ArchivedStage>(); }
+
+inline Stage::Next InReviewStage::approve(ArticleData& data, const std::string& note) const {
+  data.note = note;
+  return std::make_unique<ApprovedStage>();
+}
+inline Stage::Next InReviewStage::reject(ArticleData& data, const std::string& note) const {
+  if (note.empty()) return nullptr;
+  data.note = note;
+  return std::make_unique<DraftStage>();
+}
+
+inline Stage::Next ApprovedStage::publishNow(ArticleData&) const { return std::make_unique<PublishedStage>(); }
+inline Stage::Next ApprovedStage::schedule(ArticleData& data, long long at) const {
+  if (at <= data.now) return nullptr;
+  data.publishAt = at;
+  return std::make_unique<ScheduledStage>();
+}
+inline Stage::Next ApprovedStage::archive(ArticleData&) const { return std::make_unique<ArchivedStage>(); }
+
+inline Stage::Next ScheduledStage::timePassed(ArticleData& data) const {
+  if (data.now < data.publishAt) return nullptr;
+  return std::make_unique<PublishedStage>();
+}
+inline Stage::Next ScheduledStage::unpublish(ArticleData&) const { return std::make_unique<ApprovedStage>(); }
+
+inline Stage::Next PublishedStage::unpublish(ArticleData&) const { return std::make_unique<DraftStage>(); }
+inline Stage::Next PublishedStage::archive(ArticleData&) const { return std::make_unique<ArchivedStage>(); }
+
+// Swaps in the next stage when the current one allowed the action.
+inline bool advance(std::unique_ptr<Stage>& stage, Stage::Next next) {
+  if (!next) return false;
+  stage = std::move(next);
+  return true;
+}
+
+class Article {
+ public:
+  explicit Article(std::string title) : stage_(std::make_unique<DraftStage>()) { data_.title = std::move(title); }
+
+  bool edit(const std::string& body) { return advance(stage_, stage_->edit(data_, body)); }
+  bool submit() { return advance(stage_, stage_->submit(data_)); }
+  bool approve(const std::string& note = "") { return advance(stage_, stage_->approve(data_, note)); }
+  bool reject(const std::string& note) { return advance(stage_, stage_->reject(data_, note)); }
+  bool publishNow() { return advance(stage_, stage_->publishNow(data_)); }
+  bool schedule(long long at) { return advance(stage_, stage_->schedule(data_, at)); }
+  bool unpublish() { return advance(stage_, stage_->unpublish(data_)); }
+  bool archive() { return advance(stage_, stage_->archive(data_)); }
+
+  // Time only moves forward. A scheduled article goes live once its time has come.
+  void tick(long long now) {
+    if (now > data_.now) data_.now = now;
+    advance(stage_, stage_->timePassed(data_));
+  }
+
+  std::string status() const { return stage_->name(); }
+  std::vector<std::string> actions() const { return stage_->actions(); }
+  const ArticleData& content() const { return data_; }
+
+ private:
+  ArticleData data_;
+  std::unique_ptr<Stage> stage_;
+};
+
+// Times are plain non-negative integers of at most 15 digits.
+inline bool parseConsoleTime(const std::string& text, long long& out) {
+  if (text.empty() || text.size() > 15) return false;
+  long long value = 0;
+  for (const char c : text) {
+    if (c < '0' || c > '9') return false;
+    value = value * 10 + (c - '0');
+  }
+  out = value;
+  return true;
+}
+
+// Console front door: "edit <text>", "submit", "approve", "reject <note>", "publish", "schedule <time>",
+// "tick <time>", "unpublish", "archive". Returns false when the action is refused or the line is malformed.
+inline bool applyLine(Article& article, const std::string& line) {
+  const std::size_t space = line.find(' ');
+  const std::string verb = line.substr(0, space);
+  const std::string rest = space == std::string::npos ? "" : line.substr(space + 1);
+  if (verb == "edit") return article.edit(rest);
+  if (verb == "submit") return article.submit();
+  if (verb == "approve") return article.approve(rest);
+  if (verb == "reject") return article.reject(rest);
+  if (verb == "publish") return article.publishNow();
+  if (verb == "unpublish") return article.unpublish();
+  if (verb == "archive") return article.archive();
+  long long time = 0;
+  if (verb == "schedule") return parseConsoleTime(rest, time) && article.schedule(time);
+  if (verb == "tick" && parseConsoleTime(rest, time)) {
+    article.tick(time);
+    return true;
+  }
+  return false;
+}
+17:Tfc9,#include <initializer_list>
+#include <string>
+#include "bp_test.h"
+#include "article.h"
+
+namespace {
+// Runs a script of console lines and returns one character per line: 'y' when accepted, 'n' when refused.
+std::string run(Article& article, std::initializer_list<const char*> lines) {
+  std::string out;
+  for (const char* line : lines) out += applyLine(article, line) ? 'y' : 'n';
+  return out;
+}
+}  // namespace
+
+TEST(Draft, EditThenSubmit) {
+  Article a("Launch notes");
+  EXPECT_EQ(a.status(), std::string("draft"));
+  EXPECT_EQ(run(a, {"submit", "edit ", "edit First cut", "edit Second cut", "submit"}), std::string("nnyyy"));
+  EXPECT_EQ(a.status(), std::string("in review"));
+  EXPECT_EQ(a.content().body, std::string("Second cut"));
+  EXPECT_EQ(a.content().revisions, 2);
+  EXPECT_EQ(run(a, {"edit Sneaky change", "submit", "publish"}), std::string("nnn"));
+  EXPECT_EQ(a.content().body, std::string("Second cut"));
+}
+
+TEST(Review, ApproveKeepsTheNote) {
+  Article a("Launch notes");
+  run(a, {"edit Body", "submit"});
+  EXPECT_TRUE(applyLine(a, "approve ship it"));
+  EXPECT_EQ(a.status(), std::string("approved"));
+  EXPECT_EQ(a.content().note, std::string("ship it"));
+  EXPECT_FALSE(applyLine(a, "approve again"));
+}
+
+TEST(Review, RejectNeedsANote) {
+  Article a("Launch notes");
+  run(a, {"edit Body", "submit"});
+  EXPECT_FALSE(applyLine(a, "reject"));
+  EXPECT_EQ(a.status(), std::string("in review"));
+  EXPECT_TRUE(applyLine(a, "reject too long"));
+  EXPECT_EQ(a.status(), std::string("draft"));
+  EXPECT_EQ(a.content().note, std::string("too long"));
+  EXPECT_EQ(run(a, {"edit Shorter", "submit", "approve"}), std::string("yyy"));
+  EXPECT_EQ(a.content().note, std::string(""));
+}
+
+TEST(Publish, NowAndUnpublish) {
+  Article a("Launch notes");
+  EXPECT_FALSE(applyLine(a, "publish"));
+  run(a, {"edit Body", "submit", "approve"});
+  EXPECT_EQ(run(a, {"publish", "publish", "edit Live fix"}), std::string("ynn"));
+  EXPECT_EQ(a.status(), std::string("published"));
+  EXPECT_TRUE(applyLine(a, "unpublish"));
+  EXPECT_EQ(a.status(), std::string("draft"));
+  EXPECT_EQ(run(a, {"unpublish", "edit Live fix"}), std::string("ny"));
+}
+
+TEST(Schedule, GoesLiveWhenTimeComes) {
+  Article a("Launch notes");
+  run(a, {"edit Body", "submit", "approve", "tick 50"});
+  EXPECT_EQ(run(a, {"schedule 50", "schedule soon", "schedule 120"}), std::string("nny"));
+  EXPECT_EQ(a.status(), std::string("scheduled"));
+  EXPECT_EQ(run(a, {"publish", "schedule 130", "tick 119"}), std::string("nny"));
+  EXPECT_EQ(a.status(), std::string("scheduled"));
+  EXPECT_TRUE(applyLine(a, "tick 120"));
+  EXPECT_EQ(a.status(), std::string("published"));
+  EXPECT_TRUE(applyLine(a, "tick 10"));
+  EXPECT_EQ(a.status(), std::string("published"));
+}
+
+TEST(Schedule, UnpublishCancelsTheSchedule) {
+  Article a("Launch notes");
+  run(a, {"edit Body", "submit", "approve", "schedule 100"});
+  EXPECT_TRUE(applyLine(a, "unpublish"));
+  EXPECT_EQ(a.status(), std::string("approved"));
+  applyLine(a, "tick 200");
+  EXPECT_EQ(a.status(), std::string("approved"));
+  EXPECT_TRUE(applyLine(a, "publish"));
+  EXPECT_EQ(a.status(), std::string("published"));
+}
+
+TEST(Archive, IsFinalAndNotFromReviewOrSchedule) {
+  Article a("Launch notes");
+  run(a, {"edit Body", "submit"});
+  EXPECT_FALSE(applyLine(a, "archive"));
+  run(a, {"approve", "schedule 10"});
+  EXPECT_FALSE(applyLine(a, "archive"));
+  run(a, {"tick 10"});
+  EXPECT_EQ(a.status(), std::string("published"));
+  EXPECT_TRUE(applyLine(a, "archive"));
+  EXPECT_EQ(a.status(), std::string("archived"));
+  EXPECT_EQ(run(a, {"edit x", "submit", "unpublish", "archive", "publish"}), std::string("nnnnn"));
+  Article b("Scrap");
+  EXPECT_TRUE(applyLine(b, "archive"));
+  EXPECT_EQ(b.status(), std::string("archived"));
+}
+
+TEST(Console, RejectsUnknownAndMalformedLines) {
+  Article a("Launch notes");
+  EXPECT_EQ(run(a, {"", "delete", "tick", "tick -5", "tick 12x", "Edit Body"}), std::string("nnnnnn"));
+  EXPECT_EQ(a.status(), std::string("draft"));
+  EXPECT_EQ(a.content().title, std::string("Launch notes"));
+}
+18:Td53,#include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
+#include "bp_test.h"
+#include "article.h"
+
+namespace {
+// Detects whether a call compiles, so a test can check that a flag-taking signature is gone.
+template <class T, class = void>
+struct HasReviewFlag : std::false_type {};
+template <class T>
+struct HasReviewFlag<T, std::void_t<decltype(std::declval<T&>().review(true, std::string()))>> : std::true_type {};
+
+template <class T, class = void>
+struct HasPublishFlag : std::false_type {};
+template <class T>
+struct HasPublishFlag<T, std::void_t<decltype(std::declval<T&>().publish(true, 0LL))>> : std::true_type {};
+
+template <class T, class = void>
+struct HasWithdrawFlag : std::false_type {};
+template <class T>
+struct HasWithdrawFlag<T, std::void_t<decltype(std::declval<T&>().withdraw(true))>> : std::true_type {};
+
+using Actions = std::vector<std::string>;
+}  // namespace
+
+TEST(Goal, NoFlagArguments) {
+  EXPECT_FALSE(HasReviewFlag<Article>::value);
+  EXPECT_FALSE(HasPublishFlag<Article>::value);
+  EXPECT_FALSE(HasWithdrawFlag<Article>::value);
+}
+
+TEST(Goal, NamedReviewTransitions) {
+  Article a("Goal");
+  a.edit("Body");
+  a.submit();
+  EXPECT_FALSE(a.reject(""));
+  EXPECT_TRUE(a.reject("needs a chart"));
+  EXPECT_EQ(a.status(), std::string("draft"));
+  a.submit();
+  EXPECT_TRUE(a.approve("fine"));
+  EXPECT_EQ(a.status(), std::string("approved"));
+  EXPECT_EQ(a.content().note, std::string("fine"));
+}
+
+TEST(Goal, NamedPublishTransitions) {
+  Article a("Goal");
+  a.edit("Body");
+  a.submit();
+  a.approve("");
+  a.tick(30);
+  EXPECT_FALSE(a.schedule(30));
+  EXPECT_TRUE(a.schedule(40));
+  EXPECT_FALSE(a.publishNow());
+  EXPECT_FALSE(a.archive());
+  EXPECT_TRUE(a.unpublish());
+  EXPECT_TRUE(a.publishNow());
+  EXPECT_TRUE(a.unpublish());
+  EXPECT_EQ(a.status(), std::string("draft"));
+  EXPECT_TRUE(a.archive());
+  EXPECT_FALSE(a.unpublish());
+}
+
+TEST(Goal, EachStageListsItsActions) {
+  Article a("Goal");
+  EXPECT_EQ(a.actions(), (Actions{"edit", "submit", "archive"}));
+  a.edit("Body");
+  a.submit();
+  EXPECT_EQ(a.actions(), (Actions{"approve", "reject"}));
+  a.approve("");
+  EXPECT_EQ(a.actions(), (Actions{"publish", "schedule", "archive"}));
+  a.schedule(5);
+  EXPECT_EQ(a.actions(), (Actions{"unpublish"}));
+  a.tick(5);
+  EXPECT_EQ(a.actions(), (Actions{"unpublish", "archive"}));
+  a.archive();
+  EXPECT_EQ(a.actions(), Actions{});
+}
+
+TEST(Goal, ListedActionsAreExactlyTheAcceptedOnes) {
+  // Walk every stage and try every console verb: an action is accepted if and only if the stage lists it.
+  const std::vector<std::string> verbs = {"edit", "submit", "approve", "reject", "publish", "schedule", "unpublish", "archive"};
+  const std::vector<std::vector<std::string>> setups = {
+      {"edit B"}, {"edit B", "submit"}, {"edit B", "submit", "approve"}, {"edit B", "submit", "approve", "schedule 9"},
+      {"edit B", "submit", "approve", "publish"}, {"archive"}};
+  for (const auto& setup : setups) {
+    for (const auto& verb : verbs) {
+      Article a("Walk");
+      for (const auto& line : setup) applyLine(a, line);
+      const Actions listed = a.actions();
+      bool isListed = false;
+      for (const auto& action : listed) isListed = isListed || action == verb;
+      const std::string line = verb == "schedule" ? "schedule 99" : verb == "edit" || verb == "reject" ? verb + " x" : verb;
+      EXPECT_EQ(applyLine(a, line), isListed);
+    }
+  }
+}
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"bundle":{"id":"article-workflow","title":"Flag-driven workflow: name the moves, objectify the stages","goal":"Remove every `bool` flag parameter. `review(bool, note)`, `publish(bool, at)` and `withdraw(bool)` become named transitions (`approve`, `reject`, `publishNow`, `schedule`, `unpublish`, `archive`), and the five stage booleans become one State object per stage that knows which actions it allows (`actions()`). The console front door `applyLine` and every existing test stay green.","concepts":["flag arguments","State pattern","illegal states unrepresentable","named transitions","default refusal","State vs enum + switch"],"targets":["boolean-flag-param"],"hints":["Read a call site: `review(false, note)`. Without the declaration open you cannot tell whether `false` means reject, skip or draft. Then look at the five booleans: how many of the 32 combinations are legal, and which method stops `approved_` and `published_` being true together?","Split each flagged method into the two functions its `if` already contains: `approve(note)` / `reject(note)`, `publishNow()` / `schedule(at)`, `unpublish()` / `archive()`, and point `applyLine` at them. That removes the findings. For the stages, write a `Stage` base with one virtual per action that refuses by default, and one subclass per stage that overrides only what it allows.","Let each transition return the next stage as `std::unique_ptr<Stage>`, empty for \"refused\"; `Article` keeps `std::unique_ptr<Stage> stage_` and one small helper that swaps in the next stage and returns whether it moved. Keep the data (title, body, note, revisions, clock, publish time) in the plain `ArticleData` struct the stages receive by reference. `status()` and `actions()` ask the current stage. Watch two rules that are easy to lose on the way: a rejection needs a note, and unpublishing a scheduled article returns it to approved, not draft."],"prompt":"$13","editorial":"$14","legacy":[{"path":"article.h","content":"$15"}],"reference":[{"path":"article.h","content":"$16"}],"tests":[{"path":"behaviour.cpp","content":"$17"}],"goalTests":[{"path":"goal.cpp","content":"$18"}],"par":327,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}],["$L19","$L1a"],"$L1b"]}],"p":"$@1c","v":null,"s":"$9"}}]]
+d:[["children",{"s":{"n":"id","t":"d","k":"article-workflow","s":[]},"h":65632,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@e","v":"$c","s":"$9"},"c":"$Qf"}]]
+a:[["children",{"s":"refactor","h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":131152,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L20",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$21",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Flag-driven workflow: name the moves, objectify the stages: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L22","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@23","v":null,"s":"$9"}},"a":"$@24","u":"$@25","b":"De2hd23r9htHtt8H2wi5K"}
+26:I[97367,["$2"],"OutletBoundary"]
+19:["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3rh1ocbn_m_3l.js","async":true}]
+1a:["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/0t_vx2g-1qk4_.js","async":true}]
+1b:["$","$L26",null,{"children":["$","$21",null,{"name":"Next.MetadataOutlet","children":"$@27"}]}]
+9:300
+27:null
+25:true
+9:C
+24:0
+e:"$undefined"
+b:"$undefined"
+8:"$undefined"
+23:"$undefined"
+1c:"$undefined"

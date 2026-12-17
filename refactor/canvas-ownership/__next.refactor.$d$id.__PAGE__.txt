@@ -1,0 +1,564 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+10:"/blueprint-clash/_next/static/chunks/3rh1ocbn_m_3l.js"
+11:"/blueprint-clash/_next/static/chunks/0t_vx2g-1qk4_.js"
+12:I[7668,["$2","$10","$11"],"RefactorClient"]
+1d:"ViewportBoundary"
+1e:I[97367,["$2"],"$1d"]
+1f:"MetadataBoundary"
+20:I[97367,["$2"],"$1f"]
+21:"$Sreact.suspense"
+22:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","style"]
+9:X
+c:X
+c:C
+13:T7c3,# Raw-new canvas
+
+A drawing tool keeps its shapes in a `Canvas` that holds `Shape*` and promises, in a comment, to own them. The destructor and `load` delete carefully. The rest does not: `remove` and `replace` drop pointers without deleting them, and nothing stops someone copying a `Canvas`, after which two destructors delete the same shapes. `makeShape` returns a raw pointer with a comment asking the caller to remember. Senior Review flags every raw `new`.
+
+**Your goal:** make the types say who owns what. The hidden goal tests use this interface:
+
+```cpp
+std::unique_ptr<Shape> makeShape(const std::string& spec);   // empty on a bad spec
+
+class Canvas {                                   // move-only: copies deleted, moves defaulted
+ public:
+  bool add(std::unique_ptr<Shape> shape);        // false when empty
+  bool load(const std::vector<std::string>& specs);   // still all or nothing
+  void remove(std::size_t index);
+  bool replace(std::size_t index, std::unique_ptr<Shape> shape);
+  std::unique_ptr<Shape> take(std::size_t index);     // new: hand a shape back
+  void bringToFront(std::size_t index);
+  void clear();
+  std::size_t size() const;
+  long long totalArea() const;
+  std::string describe() const;
+};
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green: spec parsing, draw order, all-or-nothing `load`, in-place `replace` and `bringToFront`.
+- Keep the file name `canvas.h` and the `Shape`, `Rect`, `Square` and `Label` classes.
+- Hidden goal tests add a test-only shape that counts its live instances, then check that destroying, clearing, `remove` and `replace` (including a failed `replace`) free exactly what they drop, that `Canvas` cannot be copied but moves cheaply, and that `take` gives the caller sole ownership.
+- You are scored on the suite staying green, the goal tests, the `raw-new` findings removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+14:T1a06,# Editorial: raw-new canvas
+
+## The smell
+`std::vector<Shape*>` with a comment that says "owns its shapes" is ownership by convention. Every function that touches the vector has to remember the convention, and the legacy code shows how that goes:
+- **`remove` leaks.** It erases the pointer and never deletes the shape.
+- **`replace` leaks twice.** It overwrites the old pointer without deleting it, and when the index is bad it returns `false` and drops the new shape too, although the caller believed it had handed it over.
+- **Copying is a double delete.** `Canvas` has a destructor but no copy operations, so the compiler writes a copy that duplicates the pointers. Two destructors then delete the same shapes. (Rule of three: if you write a destructor, you almost always need to write or delete the copies.)
+- **`makeShape` returns `Shape*`.** The signature says nothing about ownership, so the comment has to.
+
+The careful parts (the destructor, the cleanup loop in `load`) are correct. That is the trap: the code looks maintained, and the leaks sit in the functions nobody re-read.
+
+## Let the types carry ownership
+`std::unique_ptr<T>` is a pointer that deletes its object when it dies and cannot be copied, only moved. Using it turns the comment into something the compiler checks.
+- **Factories return `unique_ptr`.** `makeShape` returning `std::unique_ptr<Shape>` says "you own this". Ignoring the result frees it; passing it on needs `std::move` or a temporary, which is visible in review.
+- **Sink parameters take `unique_ptr` by value.** `add(std::unique_ptr<Shape>)` means "I take it". The caller's pointer is moved into the parameter before the function runs, so even a `replace` that returns `false` frees the shape when the parameter dies. That is why the failed-replace leak disappears without any code for it.
+- **Containers hold `unique_ptr`.** `remove`, `replace` and `clear` now free what they drop because destroying or overwriting a `unique_ptr` deletes the old object. The destructor body and both manual loops go away.
+- **Giving ownership back is a return type.** `take(index)` returns `std::unique_ptr<Shape>`. With raw pointers, "remove it and give it to me" was a feature you could not safely offer.
+
+## The safe sequence
+1. Change `makeShape` to return `std::unique_ptr<Shape>` (built with `std::make_unique`) and, in the same step, the vector to `std::vector<std::unique_ptr<Shape>>` with `add`/`replace` taking `std::unique_ptr<Shape>` by value. They have to move together: the suite passes `makeShape(...)` straight to `add`. Fix each compile error with `std::move`. Run the suite.
+2. Rewrite `load` to parse into a local `std::vector<std::unique_ptr<Shape>>` and move it in at the end. Run the suite.
+3. Delete the destructor body and the manual `delete` loops. Run the suite.
+4. Make the type honest about copies: `Canvas(const Canvas&) = delete;` and the copy assignment, with defaulted `noexcept` moves. Run the suite.
+5. Add `take`. Then, in a separate commit if at all, consider performance changes.
+
+## Design notes and trade-offs
+- **Rule of zero, almost.** A class whose members manage themselves needs no destructor and no copy or move code. Here the compiler would refuse to instantiate a `Canvas` copy anyway, but `std::vector` does not constrain its copy constructor, so `std::is_copy_constructible<Canvas>` would still say `true`. Generic code (containers, `std::optional`, test traits) asks that trait. Declaring the copies `= delete` and the moves `= default` costs five lines and makes the type tell the truth.
+- **`noexcept` moves matter.** `std::vector<Canvas>` only moves elements on reallocation when the move constructor is `noexcept`; otherwise it falls back to copying, which here would not compile.
+- **`unique_ptr` vs `shared_ptr`.** `shared_ptr` also fixes the leaks, and it is the right tool when lifetimes really are shared (a cache entry held by several readers, a node in a graph with several parents). It costs a control block, atomic reference counting on every copy, and the loss of a clear owner; cycles leak unless you add `weak_ptr`. A canvas owns its shapes outright, so sole ownership is the honest model.
+- **Values instead of pointers?** If the set of shapes were closed and small, `std::vector<std::variant<Rect, Square, Label>>` avoids heap allocation and virtual calls entirely. It trades away open extension (a new shape means editing the variant), which matters here because tests add their own `Shape`.
+- **Non-owning access.** Functions that only read a shape should take `const Shape&` (or `const Shape*` when "none" is valid), not a `unique_ptr`. Passing `const std::unique_ptr<Shape>&` couples the callee to how the caller stores the object.
+- **Order is behaviour.** `remove` is O(n) because it shifts later shapes. Swap-and-pop is O(1) but changes draw order. If removal cost ever matters, measure first; a canvas with thousands of shapes might use a stable index or a linked structure, and that is a behaviour change to agree on, not part of this refactor.
+
+## Over-applying it
+Not every pointer should become a smart pointer. Observers, back-references and parameters that only use an object should stay raw pointers or references; wrapping them in `shared_ptr` "to be safe" spreads ownership and creates cycles. Nor does RAII mean every class needs a hand-written resource wrapper: most of the time the standard ones (`unique_ptr`, `vector`, `string`, `lock_guard`, `fstream`) already own the resource.
+
+## Interview signal
+- **SDE II:** finds the leaks and the double delete, replaces raw pointers with `unique_ptr`, uses `make_unique` and `std::move` correctly.
+- **Senior:** explains sink parameters (why the failed `replace` no longer leaks), the rule of three/five/zero, keeps `load` transactional, and keeps the behaviour-changing "optimisation" out of the refactor.
+- **Staff:** reasons about ownership as an API contract across a codebase: where `unique_ptr`, `shared_ptr`, references and `variant` each belong, what `noexcept` moves buy in containers, and how to migrate a large raw-pointer codebase incrementally (factories first, then containers, then call sites), with sanitizers in CI to catch what review misses.
+
+## Follow-ups
+- Add `std::unique_ptr<Shape> clone() const` to `Shape` and give `Canvas` a deep `copy()` method. When is an explicit copy better than a copy constructor?
+- Shapes must be shared between two canvases (a symbol library). What changes, and where would you put `shared_ptr` and `weak_ptr`?
+- How would you catch the original leaks automatically? (AddressSanitizer's leak checker, or a counting test double like the goal tests use.)
+15:Teaf,#pragma once
+#include <cstddef>
+#include <sstream>
+#include <string>
+#include <vector>
+
+class Shape {
+ public:
+  virtual ~Shape() = default;
+  virtual long long area() const = 0;
+  virtual std::string describe() const = 0;
+};
+
+class Rect : public Shape {
+ public:
+  Rect(int width, int height) : width_(width), height_(height) {}
+  long long area() const override { return 1LL * width_ * height_; }
+  std::string describe() const override { return "rect " + std::to_string(width_) + "x" + std::to_string(height_); }
+
+ private:
+  int width_;
+  int height_;
+};
+
+class Square : public Shape {
+ public:
+  explicit Square(int side) : side_(side) {}
+  long long area() const override { return 1LL * side_ * side_; }
+  std::string describe() const override { return "square " + std::to_string(side_); }
+
+ private:
+  int side_;
+};
+
+class Label : public Shape {
+ public:
+  explicit Label(std::string text) : text_(std::move(text)) {}
+  long long area() const override { return 0; }
+  std::string describe() const override { return "label '" + text_ + "'"; }
+
+ private:
+  std::string text_;
+};
+
+// Parses "rect 3 4", "square 2" or "label hello". Returns nullptr for anything else.
+// The caller owns the result and must delete it (or hand it to a Canvas).
+inline Shape* makeShape(const std::string& spec) {
+  std::istringstream in(spec);
+  std::string kind;
+  in >> kind;
+  if (kind == "rect") {
+    int width = 0;
+    int height = 0;
+    if (in >> width >> height && width > 0 && height > 0) return new Rect(width, height);
+    return nullptr;
+  }
+  if (kind == "square") {
+    int side = 0;
+    if (in >> side && side > 0) return new Square(side);
+    return nullptr;
+  }
+  if (kind == "label") {
+    std::string text;
+    if (in >> text) return new Label(text);
+    return nullptr;
+  }
+  return nullptr;
+}
+
+// Owns its shapes: every pointer in shapes_ was handed over by add(), load() or replace().
+class Canvas {
+ public:
+  ~Canvas() { clear(); }
+
+  // Takes ownership of `shape`. Returns false (and ignores it) when it is null.
+  bool add(Shape* shape) {
+    if (shape == nullptr) return false;
+    shapes_.push_back(shape);
+    return true;
+  }
+
+  // All or nothing: on the first bad spec the canvas is left exactly as it was.
+  bool load(const std::vector<std::string>& specs) {
+    std::vector<Shape*> parsed;
+    for (const auto& spec : specs) {
+      Shape* shape = makeShape(spec);
+      if (shape == nullptr) {
+        for (Shape* done : parsed) delete done;
+        return false;
+      }
+      parsed.push_back(shape);
+    }
+    shapes_.insert(shapes_.end(), parsed.begin(), parsed.end());
+    return true;
+  }
+
+  void remove(std::size_t index) {
+    if (index >= shapes_.size()) return;
+    shapes_.erase(shapes_.begin() + static_cast<std::ptrdiff_t>(index));
+  }
+
+  bool replace(std::size_t index, Shape* shape) {
+    if (index >= shapes_.size() || shape == nullptr) return false;
+    shapes_[index] = shape;
+    return true;
+  }
+
+  // Moves one shape to the end of the draw order (drawn last, so on top).
+  void bringToFront(std::size_t index) {
+    if (index >= shapes_.size()) return;
+    Shape* shape = shapes_[index];
+    shapes_.erase(shapes_.begin() + static_cast<std::ptrdiff_t>(index));
+    shapes_.push_back(shape);
+  }
+
+  void clear() {
+    for (Shape* shape : shapes_) delete shape;
+    shapes_.clear();
+  }
+
+  std::size_t size() const { return shapes_.size(); }
+
+  long long totalArea() const {
+    long long total = 0;
+    for (const Shape* shape : shapes_) total += shape->area();
+    return total;
+  }
+
+  std::string describe() const {
+    std::string out;
+    for (const Shape* shape : shapes_) {
+      if (!out.empty()) out += "; ";
+      out += shape->describe();
+    }
+    return out;
+  }
+
+ private:
+  std::vector<Shape*> shapes_;
+};
+16:T1252,#pragma once
+#include <algorithm>
+#include <cstddef>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <vector>
+
+class Shape {
+ public:
+  virtual ~Shape() = default;
+  virtual long long area() const = 0;
+  virtual std::string describe() const = 0;
+};
+
+class Rect : public Shape {
+ public:
+  Rect(int width, int height) : width_(width), height_(height) {}
+  long long area() const override { return 1LL * width_ * height_; }
+  std::string describe() const override { return "rect " + std::to_string(width_) + "x" + std::to_string(height_); }
+
+ private:
+  int width_;
+  int height_;
+};
+
+class Square : public Shape {
+ public:
+  explicit Square(int side) : side_(side) {}
+  long long area() const override { return 1LL * side_ * side_; }
+  std::string describe() const override { return "square " + std::to_string(side_); }
+
+ private:
+  int side_;
+};
+
+class Label : public Shape {
+ public:
+  explicit Label(std::string text) : text_(std::move(text)) {}
+  long long area() const override { return 0; }
+  std::string describe() const override { return "label '" + text_ + "'"; }
+
+ private:
+  std::string text_;
+};
+
+// Parses "rect 3 4", "square 2" or "label hello". Returns an empty pointer for anything else.
+// The return type says who owns the shape: whoever holds the unique_ptr.
+inline std::unique_ptr<Shape> makeShape(const std::string& spec) {
+  std::istringstream in(spec);
+  std::string kind;
+  in >> kind;
+  if (kind == "rect") {
+    int width = 0;
+    int height = 0;
+    if (in >> width >> height && width > 0 && height > 0) return std::make_unique<Rect>(width, height);
+    return nullptr;
+  }
+  if (kind == "square") {
+    int side = 0;
+    if (in >> side && side > 0) return std::make_unique<Square>(side);
+    return nullptr;
+  }
+  if (kind == "label") {
+    std::string text;
+    if (in >> text) return std::make_unique<Label>(text);
+    return nullptr;
+  }
+  return nullptr;
+}
+
+// Owns its shapes through unique_ptr: no destructor to write, and moves transfer every shape.
+// Copies are deleted by hand. The compiler would refuse to instantiate them anyway, but
+// std::vector does not constrain its copy constructor, so without these lines
+// std::is_copy_constructible<Canvas> would still claim a copy is possible.
+class Canvas {
+ public:
+  Canvas() = default;
+  Canvas(const Canvas&) = delete;
+  Canvas& operator=(const Canvas&) = delete;
+  Canvas(Canvas&&) noexcept = default;
+  Canvas& operator=(Canvas&&) noexcept = default;
+  ~Canvas() = default;
+
+  // Returns false when `shape` is empty. A shape passed in is owned here from now on.
+  bool add(std::unique_ptr<Shape> shape) {
+    if (!shape) return false;
+    shapes_.push_back(std::move(shape));
+    return true;
+  }
+
+  // All or nothing: shapes parsed before a bad spec are freed when `parsed` goes out of scope.
+  bool load(const std::vector<std::string>& specs) {
+    std::vector<std::unique_ptr<Shape>> parsed;
+    for (const auto& spec : specs) {
+      auto shape = makeShape(spec);
+      if (!shape) return false;
+      parsed.push_back(std::move(shape));
+    }
+    for (auto& shape : parsed) shapes_.push_back(std::move(shape));
+    return true;
+  }
+
+  void remove(std::size_t index) {
+    if (index >= shapes_.size()) return;
+    shapes_.erase(shapes_.begin() + static_cast<std::ptrdiff_t>(index));
+  }
+
+  // On failure `shape` is still freed: it was moved into the parameter, which dies here.
+  bool replace(std::size_t index, std::unique_ptr<Shape> shape) {
+    if (index >= shapes_.size() || !shape) return false;
+    shapes_[index] = std::move(shape);
+    return true;
+  }
+
+  // Hands one shape back to the caller, who owns it from now on. Empty when the index is out of range.
+  std::unique_ptr<Shape> take(std::size_t index) {
+    if (index >= shapes_.size()) return nullptr;
+    auto shape = std::move(shapes_[index]);
+    shapes_.erase(shapes_.begin() + static_cast<std::ptrdiff_t>(index));
+    return shape;
+  }
+
+  // Moves one shape to the end of the draw order (drawn last, so on top).
+  void bringToFront(std::size_t index) {
+    if (index >= shapes_.size()) return;
+    const auto first = shapes_.begin() + static_cast<std::ptrdiff_t>(index);
+    std::rotate(first, first + 1, shapes_.end());
+  }
+
+  void clear() { shapes_.clear(); }
+
+  std::size_t size() const { return shapes_.size(); }
+
+  long long totalArea() const {
+    long long total = 0;
+    for (const auto& shape : shapes_) total += shape->area();
+    return total;
+  }
+
+  std::string describe() const {
+    std::string out;
+    for (const auto& shape : shapes_) {
+      if (!out.empty()) out += "; ";
+      out += shape->describe();
+    }
+    return out;
+  }
+
+ private:
+  std::vector<std::unique_ptr<Shape>> shapes_;
+};
+17:Ta6a,#include <string>
+#include <vector>
+#include "bp_test.h"
+#include "canvas.h"
+
+TEST(Canvas, AddsShapesInOrder) {
+  Canvas canvas;
+  EXPECT_TRUE(canvas.add(makeShape("rect 3 4")));
+  EXPECT_TRUE(canvas.add(makeShape("square 2")));
+  EXPECT_TRUE(canvas.add(makeShape("label hi")));
+  EXPECT_EQ(canvas.size(), static_cast<std::size_t>(3));
+  EXPECT_EQ(canvas.describe(), std::string("rect 3x4; square 2; label 'hi'"));
+  EXPECT_EQ(canvas.totalArea(), 16LL);
+}
+
+TEST(Canvas, RejectsBadSpecs) {
+  Canvas canvas;
+  EXPECT_FALSE(canvas.add(makeShape("hexagon 3")));
+  EXPECT_FALSE(canvas.add(makeShape("rect 0 4")));
+  EXPECT_FALSE(canvas.add(makeShape("square")));
+  EXPECT_EQ(canvas.size(), static_cast<std::size_t>(0));
+  EXPECT_EQ(canvas.describe(), std::string(""));
+}
+
+TEST(Load, AllOrNothing) {
+  Canvas canvas;
+  canvas.add(makeShape("square 1"));
+  EXPECT_FALSE(canvas.load({"square 2", "rect 2 3", "rect 2 x"}));
+  EXPECT_EQ(canvas.describe(), std::string("square 1"));
+  EXPECT_TRUE(canvas.load({"square 2", "rect 2 3"}));
+  EXPECT_EQ(canvas.describe(), std::string("square 1; square 2; rect 2x3"));
+  EXPECT_EQ(canvas.totalArea(), 11LL);
+}
+
+TEST(Canvas, RemoveKeepsOrder) {
+  Canvas canvas;
+  canvas.load({"square 1", "square 2", "square 3", "square 4"});
+  canvas.remove(0);
+  EXPECT_EQ(canvas.describe(), std::string("square 2; square 3; square 4"));
+  canvas.remove(7);
+  EXPECT_EQ(canvas.size(), static_cast<std::size_t>(3));
+  canvas.remove(1);
+  EXPECT_EQ(canvas.describe(), std::string("square 2; square 4"));
+}
+
+TEST(Canvas, ReplaceSwapsInPlace) {
+  Canvas canvas;
+  canvas.load({"square 1", "square 2"});
+  EXPECT_TRUE(canvas.replace(1, makeShape("label top")));
+  EXPECT_EQ(canvas.describe(), std::string("square 1; label 'top'"));
+  EXPECT_FALSE(canvas.replace(5, makeShape("square 9")));
+  EXPECT_FALSE(canvas.replace(0, makeShape("bogus")));
+  EXPECT_EQ(canvas.describe(), std::string("square 1; label 'top'"));
+  EXPECT_EQ(canvas.totalArea(), 1LL);
+}
+
+TEST(Canvas, BringToFrontMovesToTheEnd) {
+  Canvas canvas;
+  canvas.load({"square 1", "square 2", "square 3"});
+  canvas.bringToFront(0);
+  EXPECT_EQ(canvas.describe(), std::string("square 2; square 3; square 1"));
+  canvas.bringToFront(2);
+  EXPECT_EQ(canvas.describe(), std::string("square 2; square 3; square 1"));
+  canvas.bringToFront(9);
+  EXPECT_EQ(canvas.size(), static_cast<std::size_t>(3));
+}
+
+TEST(Canvas, ClearEmptiesIt) {
+  Canvas canvas;
+  canvas.load({"rect 2 2", "label x"});
+  canvas.clear();
+  EXPECT_EQ(canvas.size(), static_cast<std::size_t>(0));
+  EXPECT_EQ(canvas.totalArea(), 0LL);
+  EXPECT_TRUE(canvas.add(makeShape("square 5")));
+  EXPECT_EQ(canvas.totalArea(), 25LL);
+}
+18:T99c,#include <memory>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include "bp_test.h"
+#include "canvas.h"
+
+namespace {
+// Counts live instances, so a test can see exactly when the canvas frees what it owns.
+int liveProbes = 0;
+
+class Probe final : public Shape {
+ public:
+  Probe() { ++liveProbes; }
+  Probe(const Probe&) = delete;
+  Probe& operator=(const Probe&) = delete;
+  ~Probe() override { --liveProbes; }
+  long long area() const override { return 1; }
+  std::string describe() const override { return "probe"; }
+};
+}  // namespace
+
+TEST(Goal, FactoryReturnsAnOwner) {
+  EXPECT_TRUE((std::is_same<decltype(makeShape("")), std::unique_ptr<Shape>>::value));
+  EXPECT_TRUE(makeShape("nope") == nullptr);
+  EXPECT_EQ(makeShape("square 3")->area(), 9LL);
+}
+
+TEST(Goal, DestroyingTheCanvasFreesEverything) {
+  liveProbes = 0;
+  {
+    Canvas canvas;
+    canvas.add(std::make_unique<Probe>());
+    canvas.add(std::make_unique<Probe>());
+    EXPECT_EQ(liveProbes, 2);
+  }
+  EXPECT_EQ(liveProbes, 0);
+}
+
+TEST(Goal, RemoveAndReplaceFreeWhatTheyDrop) {
+  liveProbes = 0;
+  Canvas canvas;
+  canvas.add(std::make_unique<Probe>());
+  canvas.add(std::make_unique<Probe>());
+  canvas.add(std::make_unique<Probe>());
+  canvas.remove(0);
+  EXPECT_EQ(liveProbes, 2);
+  EXPECT_TRUE(canvas.replace(0, std::make_unique<Probe>()));
+  EXPECT_EQ(liveProbes, 2);
+  EXPECT_FALSE(canvas.replace(9, std::make_unique<Probe>()));
+  EXPECT_EQ(liveProbes, 2);
+  canvas.clear();
+  EXPECT_EQ(liveProbes, 0);
+}
+
+TEST(Goal, CanvasIsMoveOnly) {
+  EXPECT_FALSE(std::is_copy_constructible<Canvas>::value);
+  EXPECT_FALSE(std::is_copy_assignable<Canvas>::value);
+  EXPECT_TRUE(std::is_nothrow_move_constructible<Canvas>::value);
+  liveProbes = 0;
+  Canvas first;
+  first.add(std::make_unique<Probe>());
+  Canvas second(std::move(first));
+  EXPECT_EQ(second.size(), static_cast<std::size_t>(1));
+  EXPECT_EQ(liveProbes, 1);
+  second = Canvas();
+  EXPECT_EQ(liveProbes, 0);
+}
+
+TEST(Goal, TakeHandsOwnershipBack) {
+  EXPECT_TRUE((std::is_same<decltype(std::declval<Canvas&>().take(0)), std::unique_ptr<Shape>>::value));
+  liveProbes = 0;
+  Canvas canvas;
+  canvas.load({"square 2"});
+  canvas.add(std::make_unique<Probe>());
+  auto taken = canvas.take(1);
+  EXPECT_EQ(canvas.describe(), std::string("square 2"));
+  EXPECT_EQ(taken->describe(), std::string("probe"));
+  EXPECT_EQ(liveProbes, 1);
+  taken.reset();
+  EXPECT_EQ(liveProbes, 0);
+  EXPECT_TRUE(canvas.take(5) == nullptr);
+}
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"bundle":{"id":"canvas-ownership","title":"Raw-new canvas: let the types own it","goal":"Replace every raw `new` and hand-written `delete` with `std::unique_ptr`. `makeShape` returns a `std::unique_ptr<Shape>`, `Canvas` stores `unique_ptr`s, takes them by value in `add` and `replace`, and gains `take(index)` to hand a shape back. `Canvas` becomes move-only (copies deleted, moves defaulted, no hand-written destructor body), and nothing leaks on `remove`, `replace` or a failed `load`. Keep every existing test green.","concepts":["RAII","unique_ptr ownership transfer","rule of zero","move-only types","sink parameters","exception- and early-return safety"],"targets":["raw-new"],"hints":["Read each function that touches `shapes_` and ask: when this pointer leaves the vector, who deletes it? `remove` and `replace` quietly answer \"nobody\", and copying a `Canvas` answers \"both copies\" (a double delete). The destructor and the manual cleanup in `load` are the only places that get it right.","Change the return type of `makeShape` to `std::unique_ptr<Shape>` and build shapes with `std::make_unique`. Store `std::vector<std::unique_ptr<Shape>>`. Take `std::unique_ptr<Shape>` by value in `add` and `replace` (a sink parameter: the caller must `std::move` or pass a temporary), and `std::move` it into the vector.","Delete the body of `~Canvas()` and the manual loops in `clear()` and `load()`: the vector of `unique_ptr`s frees everything. Declare the copy operations `= delete` and the moves `= default` (noexcept): `std::vector` does not constrain its copy constructor, so a trait check would otherwise still report `Canvas` as copyable. Keep `load` all-or-nothing by parsing into a local `std::vector<std::unique_ptr<Shape>>` and moving it in only when every spec parsed. Add `std::unique_ptr<Shape> take(std::size_t index)` that moves the element out, erases the slot and returns it (empty when out of range). `bringToFront` can be one `std::rotate`."],"prompt":"$13","editorial":"$14","legacy":[{"path":"canvas.h","content":"$15"}],"reference":[{"path":"canvas.h","content":"$16"}],"tests":[{"path":"behaviour.cpp","content":"$17"}],"goalTests":[{"path":"goal.cpp","content":"$18"}],"par":119,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}],["$L19","$L1a"],"$L1b"]}],"p":"$@1c","v":null,"s":"$9"}}]]
+d:[["children",{"s":{"n":"id","t":"d","k":"canvas-ownership","s":[]},"h":65632,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@e","v":"$c","s":"$9"},"c":"$Qf"}]]
+a:[["children",{"s":"refactor","h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":131152,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L20",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$21",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Raw-new canvas: let the types own it: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L22","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@23","v":null,"s":"$9"}},"a":"$@24","u":"$@25","b":"De2hd23r9htHtt8H2wi5K"}
+26:I[97367,["$2"],"OutletBoundary"]
+19:["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3rh1ocbn_m_3l.js","async":true}]
+1a:["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/0t_vx2g-1qk4_.js","async":true}]
+1b:["$","$L26",null,{"children":["$","$21",null,{"name":"Next.MetadataOutlet","children":"$@27"}]}]
+9:300
+27:null
+25:true
+9:C
+24:0
+e:"$undefined"
+b:"$undefined"
+8:"$undefined"
+23:"$undefined"
+1c:"$undefined"

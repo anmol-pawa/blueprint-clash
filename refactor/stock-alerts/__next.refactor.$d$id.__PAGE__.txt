@@ -1,0 +1,711 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2n5qeheznvl4u.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+10:"/blueprint-clash/_next/static/chunks/3rh1ocbn_m_3l.js"
+11:"/blueprint-clash/_next/static/chunks/0t_vx2g-1qk4_.js"
+12:I[7668,["$2","$10","$11"],"RefactorClient"]
+1d:"ViewportBoundary"
+1e:I[97367,["$2"],"$1d"]
+1f:"MetadataBoundary"
+20:I[97367,["$2"],"$1f"]
+21:"$Sreact.suspense"
+22:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","style"]
+9:X
+c:X
+c:C
+13:T904,# The callback tangle
+
+The workshop's parts room has four callback slots: `onChange`, `onLow`, `onOut` and `onBack`. `Shop::wire` fills them with lambdas that call the reorder planner, the alert board and the audit log, and check a `muted_` flag. It works, but each slot holds exactly one function, so the next system that wants to hear about low stock (a dashboard, a supplier email) must be squeezed into an existing lambda: assigning `room_.onLow` again would silently replace the planner and the board.
+
+**Your goal:** replace the slots with Observer, and delete them.
+
+```cpp
+struct LevelChange {                  // one change, as a fact
+  const std::string sku;
+  const int before;
+  const int after;
+  const int threshold;
+  const bool wasStocked;              // false for a part's first delivery
+  bool ranOut() const;                // had stock, now 0
+  bool becameLow() const;             // crossed down to the threshold (and did not run out)
+  bool cameBack() const;              // stocked before, crossed back above the threshold
+};
+
+class StockObserver {
+ public:
+  virtual ~StockObserver() = default;
+  virtual void onLevelChanged(const LevelChange& change) = 0;
+};
+
+class StockRoom {
+ public:
+  void subscribe(StockObserver& observer);    // once: a second subscribe changes nothing
+  void unsubscribe(StockObserver& observer);  // safe to call twice, and from inside a notification
+  // setThreshold, level, receive, pick as before
+};
+```
+
+`AuditLog`, `ReorderPlanner` and `AlertBoard` implement `StockObserver`. `Shop` subscribes them once; `mute` and `unmute` unsubscribe and resubscribe the board.
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green: every console answer, in order.
+- Hidden goal tests check that the room has no callback slots, classify hand-built `LevelChange` values (the threshold itself, out versus low, a first delivery), subscribe listeners the room has never seen, subscribe twice, unsubscribe twice, and have a listener leave while it is being notified.
+- Keep the file name `stock.h`, the class names and `applyLine`.
+- You are scored on the suite staying green, the goal tests, the `callback-slots` finding removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+14:T16a8,# Editorial: the callback tangle
+
+## The smell
+`StockRoom` has four `std::function` members, one per event. A slot holds one function, so every reaction to an event has to live inside the same lambda, and `Shop::wire` becomes the place where unrelated systems are stitched together: the low-stock lambda asks the planner for more *and* checks the mute flag *and* posts to the board. Adding a dashboard means editing that lambda. Assigning the slot a second time compiles and silently disconnects whoever was there. The lambdas capture `this`, so copying a `Shop` leaves the copy's room calling the original's planner. None of this shows up in a test today; all of it shows up in the next change.
+
+## The safe sequence
+1. Run the green suite. It pins every console answer, including the order of alerts.
+2. Turn the classification into a value first, with no behaviour change: `LevelChange` with `ranOut`, `becameLow` and `cameBack`, built from the same `if / else if` chain. Note the order: out is checked before low, so a drop straight to zero is OUT only. Run the suite.
+3. Add `StockObserver` (virtual destructor, one `onLevelChanged`) and the subscriber list on the room, alongside the slots. Make `AuditLog` an observer, subscribe it, and delete `onChange`. Run the suite.
+4. Do the same for the planner and the board. Each one now reads the event and decides what it cares about; the board posts nothing when it is not subscribed, so `muted_` disappears and `mute()` becomes `unsubscribe(board_)`.
+5. Delete the remaining slots and `wire()`. Delete `Shop`'s copy operations and declare the room after its listeners, so it is destroyed first.
+
+## Design notes and trade-offs
+- **One event or one method per event?** One `onLevelChanged(const LevelChange&)` keeps the interface stable: a new kind of change is a new predicate on the event, not a new pure virtual that every listener must implement. The cost is that each listener filters what it gets. With many listeners that care about one rare event, separate methods (with empty defaults) or separate topics are cheaper and say more in the type.
+- **Who owns whom.** The room stores `StockObserver*` and owns none of them. That is the usual choice and the usual source of bugs: a listener destroyed while subscribed leaves a dangling pointer. Here the composition root (`Shop`) owns everything and declares the room last. In a larger system, return a move-only RAII `Subscription` handle from `subscribe` that unsubscribes in its destructor, or hold listeners as `std::weak_ptr` and drop expired ones while notifying; both cost an allocation or a lock per listener and remove a whole class of crash.
+- **Re-entrancy.** A listener may unsubscribe (itself or another), subscribe someone new, or change stock while being told. The reference notifies from a copy of the list and skips anyone who left meanwhile, so leavers hear nothing more and newcomers start with the next event. A listener that calls `pick` inside a notification would start a nested round of events; that is allowed here, but many systems forbid it or queue the event instead, because nested notifications arrive out of order.
+- **Ordering is a promise.** Delivery is in subscription order, and the console depends on it only because the audit line comes before the alerts. Say so in the interface, or decouple listeners enough that order does not matter. Do not let it become an accident that a later "optimisation" (a `std::set` of pointers, ordered by address) breaks.
+- **Threads.** Nothing here is thread-safe. A concurrent version copies the list under a mutex and notifies outside it, so a slow listener cannot block subscribers and a listener cannot deadlock by unsubscribing.
+- **Keeping one `std::function`.** A single injected function (a clock, a pricing policy) is not this smell: there is exactly one collaborator by design. The smell is several slots standing in for events that more than one party wants.
+
+## Over-applying it
+Observer hides control flow: reading `StockRoom::change` no longer tells you that a reorder is requested. For two collaborators that will never change, a direct call (`planner_.onLevelChanged(event)` from a small coordinator) is easier to follow and to debug. A global event bus with string topics is the far end of the same trade: maximal decoupling, and nobody can find who reacts to what. Use Observer when the set of listeners really varies (by configuration, at runtime, or per team), and keep the event types named and typed.
+
+## Interview signal
+SDE II: replaces the slots with an observer interface and a vector of listeners, and keeps the tests green. Senior: makes the event a value that classifies itself, keeps `subscribe` idempotent, notifies from a snapshot so a listener can leave mid-notification, states the ownership rule (and deletes `Shop`'s copy), and deletes the flag instead of moving it. Staff: discusses RAII subscription handles versus `weak_ptr`, delivery order as a contract, re-entrant and cross-thread notification, and when an in-process Observer should become a message queue between services (durability, retries, back-pressure), with the delivery guarantees that change.
+
+## Follow-ups
+- A dashboard wants a count of parts currently low or out. Write it as a listener; which events must it handle so the count never drifts?
+- Make `subscribe` return a `Subscription` that unsubscribes on destruction. What happens if the room is destroyed first, and how do you make that safe?
+- The planner should batch reorders and send them every hour. Does the planner stay a listener, or should the room publish to a queue? What is lost if the process crashes between the event and the batch?
+- Two threads pick parts concurrently. Where do you lock, and why must you not hold the lock while calling listeners?
+15:T1816,#pragma once
+#include <algorithm>
+#include <functional>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
+
+// A workshop's parts room. Every change to a part's stock level is audited; when a part drops to its low-stock
+// threshold or runs out, the reorder planner asks for more and the alert board says so; when it is restocked above
+// the threshold, the reorder is cancelled.
+
+class StockRoom {
+ public:
+  std::function<void(const std::string&, int, int)> onChange;  // sku, level before, level after
+  std::function<void(const std::string&, int)> onLow;          // sku, level now
+  std::function<void(const std::string&)> onOut;
+  std::function<void(const std::string&)> onBack;             // stocked before, above the threshold again
+
+  void setThreshold(const std::string& sku, int threshold) { thresholds_[sku] = threshold; }
+
+  int level(const std::string& sku) const {
+    const auto it = levels_.find(sku);
+    return it == levels_.end() ? 0 : it->second;
+  }
+
+  void receive(const std::string& sku, int quantity) { change(sku, level(sku) + quantity); }
+
+  bool pick(const std::string& sku, int quantity) {
+    if (quantity > level(sku)) return false;
+    change(sku, level(sku) - quantity);
+    return true;
+  }
+
+ private:
+  int thresholdOf(const std::string& sku) const {
+    const auto it = thresholds_.find(sku);
+    return it == thresholds_.end() ? 0 : it->second;
+  }
+
+  void change(const std::string& sku, int after) {
+    const bool wasStocked = levels_.count(sku) > 0;
+    const int before = level(sku);
+    levels_[sku] = after;
+    if (onChange) onChange(sku, before, after);
+    const int threshold = thresholdOf(sku);
+    if (before > 0 && after == 0) {
+      if (onOut) onOut(sku);
+    } else if (before > threshold && after <= threshold) {
+      if (onLow) onLow(sku, after);
+    } else if (wasStocked && before <= threshold && after > threshold) {
+      if (onBack) onBack(sku);
+    }
+  }
+
+  std::map<std::string, int> levels_;
+  std::map<std::string, int> thresholds_;
+};
+
+class ReorderPlanner {
+ public:
+  void request(const std::string& sku) {
+    if (std::find(pending_.begin(), pending_.end(), sku) == pending_.end()) pending_.push_back(sku);
+  }
+  void cancel(const std::string& sku) { pending_.erase(std::remove(pending_.begin(), pending_.end(), sku), pending_.end()); }
+  const std::vector<std::string>& pending() const { return pending_; }
+
+ private:
+  std::vector<std::string> pending_;
+};
+
+class AlertBoard {
+ public:
+  void post(const std::string& line) { lines_.push_back(line); }
+  const std::vector<std::string>& lines() const { return lines_; }
+
+ private:
+  std::vector<std::string> lines_;
+};
+
+class AuditLog {
+ public:
+  void record(const std::string& sku, int before, int after) {
+    entries_.push_back(sku + " " + std::to_string(before) + "->" + std::to_string(after));
+  }
+  const std::vector<std::string>& entries() const { return entries_; }
+
+ private:
+  std::vector<std::string> entries_;
+};
+
+inline std::string joined(const std::string& title, const std::vector<std::string>& items, const std::string& separator) {
+  if (items.empty()) return title + ": none";
+  std::string text = title + ": " + items.front();
+  for (std::size_t i = 1; i < items.size(); ++i) text += separator + items[i];
+  return text;
+}
+
+// The parts room and everything that reacts to it, wired together with callbacks.
+class Shop {
+ public:
+  Shop() { wire(); }
+
+  void setThreshold(const std::string& sku, int threshold) { room_.setThreshold(sku, threshold); }
+  std::string receive(const std::string& sku, int quantity) {
+    room_.receive(sku, quantity);
+    return sku + " " + std::to_string(room_.level(sku));
+  }
+  std::string pick(const std::string& sku, int quantity) {
+    if (!room_.pick(sku, quantity)) return "error: only " + std::to_string(room_.level(sku)) + " " + sku;
+    return sku + " " + std::to_string(room_.level(sku));
+  }
+  std::string level(const std::string& sku) const { return sku + " " + std::to_string(room_.level(sku)); }
+  std::string alerts() const { return joined("alerts", board_.lines(), " | "); }
+  std::string pending() const { return joined("pending", planner_.pending(), " "); }
+  std::string audit() const { return joined("audit", audit_.entries(), ", "); }
+  void mute() { muted_ = true; }
+  void unmute() { muted_ = false; }
+
+ private:
+  void wire() {
+    room_.onChange = [this](const std::string& sku, int before, int after) { audit_.record(sku, before, after); };
+    room_.onLow = [this](const std::string& sku, int level) {
+      planner_.request(sku);
+      if (!muted_) board_.post("LOW " + sku + " " + std::to_string(level));
+    };
+    room_.onOut = [this](const std::string& sku) {
+      planner_.request(sku);
+      if (!muted_) board_.post("OUT " + sku);
+    };
+    room_.onBack = [this](const std::string& sku) {
+      planner_.cancel(sku);
+      if (!muted_) board_.post("BACK " + sku);
+    };
+  }
+
+  StockRoom room_;
+  ReorderPlanner planner_;
+  AlertBoard board_;
+  AuditLog audit_;
+  bool muted_ = false;
+};
+
+// The parts-room console: one command per line, one answer per line.
+inline std::string applyStockLine(Shop& shop, const std::string& verb, std::istringstream& in) {
+  std::string sku;
+  int amount = 0;
+  if (!(in >> sku >> amount) || amount < 0 || (verb != "threshold" && amount == 0)) return "error: bad input";
+  if (verb == "threshold") {
+    shop.setThreshold(sku, amount);
+    return "ok";
+  }
+  return verb == "receive" ? shop.receive(sku, amount) : shop.pick(sku, amount);
+}
+
+inline std::string applyLine(Shop& shop, const std::string& line) {
+  std::istringstream in(line);
+  std::string verb;
+  in >> verb;
+  if (verb == "threshold" || verb == "receive" || verb == "pick") return applyStockLine(shop, verb, in);
+  if (verb == "level") {
+    std::string sku;
+    if (!(in >> sku)) return "error: bad input";
+    return shop.level(sku);
+  }
+  if (verb == "alerts") return shop.alerts();
+  if (verb == "pending") return shop.pending();
+  if (verb == "audit") return shop.audit();
+  if (verb == "mute" || verb == "unmute") {
+    if (verb == "mute") shop.mute();
+    else shop.unmute();
+    return "ok";
+  }
+  return "error: unknown command";
+}
+16:T1d77,#pragma once
+#include <algorithm>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
+
+// A workshop's parts room. Every change to a part's stock level is one LevelChange event, delivered to each
+// subscribed StockObserver in subscription order: the audit log records it, the reorder planner asks for more when a
+// part drops to its threshold or runs out (and cancels when it is back above), and the alert board says so.
+
+// One change to one part's stock level. Events are facts, so the fields cannot be changed after the fact.
+struct LevelChange {
+  const std::string sku;
+  const int before;
+  const int after;
+  const int threshold;
+  const bool wasStocked;  // false for a part's first delivery, which is never a comeback
+
+  bool ranOut() const { return before > 0 && after == 0; }
+  bool becameLow() const { return !ranOut() && before > threshold && after <= threshold; }
+  bool cameBack() const { return wasStocked && before <= threshold && after > threshold; }
+};
+
+class StockObserver {
+ public:
+  virtual ~StockObserver() = default;
+  virtual void onLevelChanged(const LevelChange& change) = 0;
+};
+
+// Observers are not owned: each must stay alive while subscribed, or unsubscribe first.
+class StockRoom {
+ public:
+  void subscribe(StockObserver& observer) {
+    if (!isSubscribed(&observer)) observers_.push_back(&observer);
+  }
+  void unsubscribe(StockObserver& observer) {
+    observers_.erase(std::remove(observers_.begin(), observers_.end(), &observer), observers_.end());
+  }
+
+  void setThreshold(const std::string& sku, int threshold) { thresholds_[sku] = threshold; }
+
+  int level(const std::string& sku) const {
+    const auto it = levels_.find(sku);
+    return it == levels_.end() ? 0 : it->second;
+  }
+
+  void receive(const std::string& sku, int quantity) { change(sku, level(sku) + quantity); }
+
+  bool pick(const std::string& sku, int quantity) {
+    if (quantity > level(sku)) return false;
+    change(sku, level(sku) - quantity);
+    return true;
+  }
+
+ private:
+  bool isSubscribed(const StockObserver* observer) const {
+    return std::find(observers_.begin(), observers_.end(), observer) != observers_.end();
+  }
+
+  int thresholdOf(const std::string& sku) const {
+    const auto it = thresholds_.find(sku);
+    return it == thresholds_.end() ? 0 : it->second;
+  }
+
+  void change(const std::string& sku, int after) {
+    const LevelChange event{sku, level(sku), after, thresholdOf(sku), levels_.count(sku) > 0};
+    levels_[sku] = after;
+    // Notify from a copy, in subscription order: a listener may unsubscribe itself (or another) while being told,
+    // and one that has left by then hears nothing more.
+    const std::vector<StockObserver*> snapshot = observers_;
+    for (StockObserver* observer : snapshot) {
+      if (isSubscribed(observer)) observer->onLevelChanged(event);
+    }
+  }
+
+  std::vector<StockObserver*> observers_;
+  std::map<std::string, int> levels_;
+  std::map<std::string, int> thresholds_;
+};
+
+class ReorderPlanner : public StockObserver {
+ public:
+  void onLevelChanged(const LevelChange& change) override {
+    if (change.ranOut() || change.becameLow()) request(change.sku);
+    else if (change.cameBack()) cancel(change.sku);
+  }
+  void request(const std::string& sku) {
+    if (std::find(pending_.begin(), pending_.end(), sku) == pending_.end()) pending_.push_back(sku);
+  }
+  void cancel(const std::string& sku) { pending_.erase(std::remove(pending_.begin(), pending_.end(), sku), pending_.end()); }
+  const std::vector<std::string>& pending() const { return pending_; }
+
+ private:
+  std::vector<std::string> pending_;
+};
+
+class AlertBoard : public StockObserver {
+ public:
+  void onLevelChanged(const LevelChange& change) override {
+    if (change.ranOut()) post("OUT " + change.sku);
+    else if (change.becameLow()) post("LOW " + change.sku + " " + std::to_string(change.after));
+    else if (change.cameBack()) post("BACK " + change.sku);
+  }
+  void post(const std::string& line) { lines_.push_back(line); }
+  const std::vector<std::string>& lines() const { return lines_; }
+
+ private:
+  std::vector<std::string> lines_;
+};
+
+class AuditLog : public StockObserver {
+ public:
+  void onLevelChanged(const LevelChange& change) override { record(change.sku, change.before, change.after); }
+  void record(const std::string& sku, int before, int after) {
+    entries_.push_back(sku + " " + std::to_string(before) + "->" + std::to_string(after));
+  }
+  const std::vector<std::string>& entries() const { return entries_; }
+
+ private:
+  std::vector<std::string> entries_;
+};
+
+inline std::string joined(const std::string& title, const std::vector<std::string>& items, const std::string& separator) {
+  if (items.empty()) return title + ": none";
+  std::string text = title + ": " + items.front();
+  for (std::size_t i = 1; i < items.size(); ++i) text += separator + items[i];
+  return text;
+}
+
+// The composition root: owns the parts room and its listeners and subscribes them once.
+class Shop {
+ public:
+  Shop() {
+    room_.subscribe(audit_);
+    room_.subscribe(planner_);
+    room_.subscribe(board_);
+  }
+  // The room holds pointers to the members below, so a copy would notify the original's listeners.
+  Shop(const Shop&) = delete;
+  Shop& operator=(const Shop&) = delete;
+
+  void setThreshold(const std::string& sku, int threshold) { room_.setThreshold(sku, threshold); }
+  std::string receive(const std::string& sku, int quantity) {
+    room_.receive(sku, quantity);
+    return sku + " " + std::to_string(room_.level(sku));
+  }
+  std::string pick(const std::string& sku, int quantity) {
+    if (!room_.pick(sku, quantity)) return "error: only " + std::to_string(room_.level(sku)) + " " + sku;
+    return sku + " " + std::to_string(room_.level(sku));
+  }
+  std::string level(const std::string& sku) const { return sku + " " + std::to_string(room_.level(sku)); }
+  std::string alerts() const { return joined("alerts", board_.lines(), " | "); }
+  std::string pending() const { return joined("pending", planner_.pending(), " "); }
+  std::string audit() const { return joined("audit", audit_.entries(), ", "); }
+  void mute() { room_.unsubscribe(board_); }
+  void unmute() { room_.subscribe(board_); }
+
+ private:
+  // Listeners first, room last: members are destroyed in reverse, so the room goes before anything it points to.
+  AuditLog audit_;
+  ReorderPlanner planner_;
+  AlertBoard board_;
+  StockRoom room_;
+};
+
+// The parts-room console: one command per line, one answer per line.
+inline std::string applyStockLine(Shop& shop, const std::string& verb, std::istringstream& in) {
+  std::string sku;
+  int amount = 0;
+  if (!(in >> sku >> amount) || amount < 0 || (verb != "threshold" && amount == 0)) return "error: bad input";
+  if (verb == "threshold") {
+    shop.setThreshold(sku, amount);
+    return "ok";
+  }
+  return verb == "receive" ? shop.receive(sku, amount) : shop.pick(sku, amount);
+}
+
+inline std::string applyLine(Shop& shop, const std::string& line) {
+  std::istringstream in(line);
+  std::string verb;
+  in >> verb;
+  if (verb == "threshold" || verb == "receive" || verb == "pick") return applyStockLine(shop, verb, in);
+  if (verb == "level") {
+    std::string sku;
+    if (!(in >> sku)) return "error: bad input";
+    return shop.level(sku);
+  }
+  if (verb == "alerts") return shop.alerts();
+  if (verb == "pending") return shop.pending();
+  if (verb == "audit") return shop.audit();
+  if (verb == "mute" || verb == "unmute") {
+    if (verb == "mute") shop.mute();
+    else shop.unmute();
+    return "ok";
+  }
+  return "error: unknown command";
+}
+17:T1099,#include <initializer_list>
+#include <string>
+#include "bp_test.h"
+#include "stock.h"
+
+namespace {
+// Runs console lines and returns the last answer.
+std::string run(Shop& shop, std::initializer_list<const char*> lines) {
+  std::string last;
+  for (const char* line : lines) last = applyLine(shop, line);
+  return last;
+}
+}  // namespace
+
+TEST(Console, ChecksInput) {
+  Shop s;
+  EXPECT_EQ(applyLine(s, "receive bolt"), std::string("error: bad input"));
+  EXPECT_EQ(applyLine(s, "receive bolt 0"), std::string("error: bad input"));
+  EXPECT_EQ(applyLine(s, "pick bolt -2"), std::string("error: bad input"));
+  EXPECT_EQ(applyLine(s, "threshold bolt -1"), std::string("error: bad input"));
+  EXPECT_EQ(applyLine(s, "threshold bolt 0"), std::string("ok"));
+  EXPECT_EQ(applyLine(s, "level"), std::string("error: bad input"));
+  EXPECT_EQ(applyLine(s, "count bolt"), std::string("error: unknown command"));
+  EXPECT_EQ(applyLine(s, "audit"), std::string("audit: none"));
+}
+
+TEST(Stock, ReceivesAndPicks) {
+  Shop s;
+  EXPECT_EQ(applyLine(s, "level bolt"), std::string("bolt 0"));
+  EXPECT_EQ(applyLine(s, "receive bolt 10"), std::string("bolt 10"));
+  EXPECT_EQ(applyLine(s, "pick bolt 4"), std::string("bolt 6"));
+  EXPECT_EQ(applyLine(s, "pick bolt 7"), std::string("error: only 6 bolt"));
+  EXPECT_EQ(applyLine(s, "level bolt"), std::string("bolt 6"));
+}
+
+TEST(Audit, RecordsEveryChangeInOrder) {
+  Shop s;
+  run(s, {"receive bolt 10", "receive nut 5", "pick bolt 4", "pick bolt 9"});
+  EXPECT_EQ(applyLine(s, "audit"), std::string("audit: bolt 0->10, nut 0->5, bolt 10->6"));
+}
+
+TEST(Alerts, LowIsPostedOnceWhenCrossing) {
+  Shop s;
+  run(s, {"threshold bolt 5", "receive bolt 10", "pick bolt 4"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: none"));
+  run(s, {"pick bolt 1", "pick bolt 2", "pick bolt 1"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: LOW bolt 5"));
+  EXPECT_EQ(applyLine(s, "pending"), std::string("pending: bolt"));
+}
+
+TEST(Alerts, RunningOutIsNotAlsoLow) {
+  Shop s;
+  run(s, {"threshold nut 3", "receive nut 8", "pick nut 8"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: OUT nut"));
+  run(s, {"receive washer 2", "pick washer 1", "pick washer 1"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: OUT nut | OUT washer"));
+  EXPECT_EQ(applyLine(s, "pending"), std::string("pending: nut washer"));
+}
+
+TEST(Alerts, LowThenOutRequestsOnce) {
+  Shop s;
+  run(s, {"threshold bolt 4", "receive bolt 6", "pick bolt 3", "pick bolt 3"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: LOW bolt 3 | OUT bolt"));
+  EXPECT_EQ(applyLine(s, "pending"), std::string("pending: bolt"));
+}
+
+TEST(Restock, BackAboveTheThresholdCancelsTheReorder) {
+  Shop s;
+  run(s, {"threshold bolt 4", "threshold nut 2", "receive bolt 6", "receive nut 6", "pick bolt 3", "pick nut 5"});
+  EXPECT_EQ(applyLine(s, "pending"), std::string("pending: bolt nut"));
+  run(s, {"receive bolt 1"});
+  EXPECT_EQ(applyLine(s, "pending"), std::string("pending: bolt nut"));  // 4 is still at the threshold
+  run(s, {"receive bolt 1"});
+  EXPECT_EQ(applyLine(s, "pending"), std::string("pending: nut"));
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: LOW bolt 3 | LOW nut 1 | BACK bolt"));
+}
+
+TEST(Restock, FromEmptyWithNoThresholdIsBack) {
+  Shop s;
+  run(s, {"receive pin 1", "pick pin 1", "receive pin 3"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: OUT pin | BACK pin"));
+  EXPECT_EQ(applyLine(s, "pending"), std::string("pending: none"));
+}
+
+TEST(Mute, SilencesTheBoardButNotThePlanner) {
+  Shop s;
+  run(s, {"threshold bolt 2", "receive bolt 5", "mute", "pick bolt 3", "pick bolt 2"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: none"));
+  EXPECT_EQ(applyLine(s, "pending"), std::string("pending: bolt"));
+  EXPECT_EQ(applyLine(s, "unmute"), std::string("ok"));
+  run(s, {"receive bolt 4"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: BACK bolt"));
+  EXPECT_EQ(applyLine(s, "audit"), std::string("audit: bolt 0->5, bolt 5->2, bolt 2->0, bolt 0->4"));
+}
+
+TEST(Mute, UnmutingTwiceStillPostsOnce) {
+  Shop s;
+  run(s, {"mute", "mute", "unmute", "unmute", "receive pin 1", "pick pin 1"});
+  EXPECT_EQ(applyLine(s, "alerts"), std::string("alerts: OUT pin"));
+}
+18:T1336,#include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
+#include "bp_test.h"
+#include "stock.h"
+
+namespace {
+// Detects the old single-listener callback slots on the room.
+template <class T, class = void>
+struct HasChangeSlot : std::false_type {};
+template <class T>
+struct HasChangeSlot<T, std::void_t<decltype(std::declval<T&>().onChange)>> : std::true_type {};
+template <class T, class = void>
+struct HasLowSlot : std::false_type {};
+template <class T>
+struct HasLowSlot<T, std::void_t<decltype(std::declval<T&>().onLow)>> : std::true_type {};
+template <class T, class = void>
+struct HasOutSlot : std::false_type {};
+template <class T>
+struct HasOutSlot<T, std::void_t<decltype(std::declval<T&>().onOut)>> : std::true_type {};
+template <class T, class = void>
+struct HasBackSlot : std::false_type {};
+template <class T>
+struct HasBackSlot<T, std::void_t<decltype(std::declval<T&>().onBack)>> : std::true_type {};
+
+// A listener the room has never heard of: it writes "<name>:<sku> <before>-><after>" to a shared transcript.
+class Recorder : public StockObserver {
+ public:
+  Recorder(std::string name, std::vector<std::string>& transcript) : name_(std::move(name)), transcript_(transcript) {}
+  void onLevelChanged(const LevelChange& change) override {
+    transcript_.push_back(name_ + ":" + change.sku + " " + std::to_string(change.before) + "->" + std::to_string(change.after));
+  }
+
+ private:
+  std::string name_;
+  std::vector<std::string>& transcript_;
+};
+
+// Leaves the room the first time it is told anything.
+class Leaver : public StockObserver {
+ public:
+  Leaver(StockRoom& room, std::vector<std::string>& transcript) : room_(room), transcript_(transcript) {}
+  void onLevelChanged(const LevelChange& change) override {
+    transcript_.push_back("leaver:" + change.sku);
+    room_.unsubscribe(*this);
+  }
+
+ private:
+  StockRoom& room_;
+  std::vector<std::string>& transcript_;
+};
+}  // namespace
+
+TEST(Goal, TheRoomHasNoCallbackSlots) {
+  EXPECT_FALSE(HasChangeSlot<StockRoom>::value);
+  EXPECT_FALSE(HasLowSlot<StockRoom>::value);
+  EXPECT_FALSE(HasOutSlot<StockRoom>::value);
+  EXPECT_FALSE(HasBackSlot<StockRoom>::value);
+  EXPECT_TRUE((std::is_base_of<StockObserver, AlertBoard>::value));
+  EXPECT_TRUE((std::is_base_of<StockObserver, ReorderPlanner>::value));
+  EXPECT_TRUE((std::is_base_of<StockObserver, AuditLog>::value));
+  EXPECT_TRUE(std::has_virtual_destructor<StockObserver>::value);
+}
+
+TEST(Goal, ALevelChangeClassifiesItself) {
+  EXPECT_TRUE((LevelChange{"bolt", 6, 3, 4, true}.becameLow()));
+  EXPECT_TRUE((LevelChange{"bolt", 5, 4, 4, true}.becameLow()));   // the threshold itself counts as low
+  EXPECT_FALSE((LevelChange{"bolt", 4, 3, 4, true}.becameLow()));  // already low: no second alert
+  EXPECT_TRUE((LevelChange{"bolt", 6, 0, 4, true}.ranOut()));
+  EXPECT_FALSE((LevelChange{"bolt", 6, 0, 4, true}.becameLow()));  // out wins over low
+  EXPECT_FALSE((LevelChange{"bolt", 0, 0, 4, true}.ranOut()));
+  EXPECT_TRUE((LevelChange{"bolt", 4, 5, 4, true}.cameBack()));
+  EXPECT_FALSE((LevelChange{"bolt", 0, 4, 4, true}.cameBack()));
+  EXPECT_TRUE((LevelChange{"pin", 0, 1, 0, true}.cameBack()));
+  EXPECT_FALSE((LevelChange{"pin", 2, 1, 0, true}.becameLow()));
+  EXPECT_FALSE((LevelChange{"pin", 0, 5, 0, false}.cameBack()));  // a first delivery is not a comeback
+}
+
+TEST(Goal, ANewListenerNeedsNoEditsToTheRoom) {
+  std::vector<std::string> transcript;
+  Recorder first("a", transcript);
+  Recorder second("b", transcript);
+  StockRoom room;
+  room.subscribe(first);
+  room.subscribe(second);
+  room.receive("bolt", 3);
+  EXPECT_TRUE(room.pick("bolt", 1));
+  EXPECT_FALSE(room.pick("bolt", 9));
+  const std::vector<std::string> expected{"a:bolt 0->3", "b:bolt 0->3", "a:bolt 3->2", "b:bolt 3->2"};
+  EXPECT_TRUE(transcript == expected);
+}
+
+TEST(Goal, UnsubscribedListenersHearNothing) {
+  std::vector<std::string> transcript;
+  Recorder first("a", transcript);
+  Recorder second("b", transcript);
+  StockRoom room;
+  room.subscribe(first);
+  room.subscribe(second);
+  room.unsubscribe(first);
+  room.unsubscribe(first);  // leaving twice is harmless
+  room.receive("nut", 2);
+  const std::vector<std::string> expected{"b:nut 0->2"};
+  EXPECT_TRUE(transcript == expected);
+}
+
+TEST(Goal, SubscribingTwiceDeliversOnce) {
+  std::vector<std::string> transcript;
+  Recorder only("a", transcript);
+  StockRoom room;
+  room.subscribe(only);
+  room.subscribe(only);
+  room.receive("nut", 1);
+  EXPECT_EQ(transcript.size(), static_cast<std::size_t>(1));
+}
+
+TEST(Goal, AListenerMayLeaveDuringANotification) {
+  std::vector<std::string> transcript;
+  StockRoom room;
+  Leaver leaver(room, transcript);
+  Recorder after("b", transcript);
+  room.subscribe(leaver);
+  room.subscribe(after);
+  room.receive("bolt", 2);
+  room.receive("bolt", 1);
+  const std::vector<std::string> expected{"leaver:bolt", "b:bolt 0->2", "b:bolt 2->3"};
+  EXPECT_TRUE(transcript == expected);
+}
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"bundle":{"id":"stock-alerts","title":"The callback tangle: one room, many listeners","goal":"`StockRoom` announces changes through four single `std::function` slots, and `Shop` wires them to the planner, the board and the audit log with lambdas that check a mute flag. Replace the slots with Observer: a `LevelChange` event that classifies itself (`ranOut`, `becameLow`, `cameBack`), a `StockObserver` interface, and `subscribe`/`unsubscribe` on the room, delivered in subscription order. The planner, board and log each decide what they care about; muting the board means unsubscribing it. Every console answer stays the same.","concepts":["Observer","callback slots","event values","subscription lifetime","re-entrant notification","composition root"],"targets":["callback-slots"],"hints":["Ask what happens when a fourth system (a dashboard) needs to hear about low stock. With one `onLow` slot, it must be added inside the existing lambda in `Shop::wire`, because assigning `room_.onLow` again would silently replace the planner and the board. That edit-the-wiring-for-every-listener pressure is the smell.","Make the classification a value: `struct LevelChange { sku, before, after, threshold, wasStocked; bool ranOut() const; bool becameLow() const; bool cameBack() const; }`, with the `if / else if` chain from `StockRoom::change` moved into the three predicates unchanged (out wins over low). Then one interface, `StockObserver::onLevelChanged(const LevelChange&)`, with a virtual destructor, and let `AuditLog`, `ReorderPlanner` and `AlertBoard` implement it.","In `StockRoom`, keep a `std::vector<StockObserver*>` (not owning), make `subscribe` ignore a listener that is already there, and notify from a copy of the vector, skipping anyone who left meanwhile, so a listener may unsubscribe while it is being told. `Shop` subscribes audit, planner and board in its constructor; `mute()` unsubscribes the board and `unmute()` subscribes it again. Delete the `muted_` flag, the lambdas and every slot; declare the room after the listeners and delete `Shop`'s copy operations."],"prompt":"$13","editorial":"$14","legacy":[{"path":"stock.h","content":"$15"}],"reference":[{"path":"stock.h","content":"$16"}],"tests":[{"path":"behaviour.cpp","content":"$17"}],"goalTests":[{"path":"goal.cpp","content":"$18"}],"par":159,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}],["$L19","$L1a"],"$L1b"]}],"p":"$@1c","v":null,"s":"$9"}}]]
+d:[["children",{"s":{"n":"id","t":"d","k":"stock-alerts","s":[]},"h":65632,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@e","v":"$c","s":"$9"},"c":"$Qf"}]]
+a:[["children",{"s":"refactor","h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":131152,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/12587jgg1er2t.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/1kncy_xossezt.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L20",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$21",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"The callback tangle: one room, many listeners: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L22","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@23","v":null,"s":"$9"}},"a":"$@24","u":"$@25","b":"De2hd23r9htHtt8H2wi5K"}
+26:I[97367,["$2"],"OutletBoundary"]
+19:["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3rh1ocbn_m_3l.js","async":true}]
+1a:["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/0t_vx2g-1qk4_.js","async":true}]
+1b:["$","$L26",null,{"children":["$","$21",null,{"name":"Next.MetadataOutlet","children":"$@27"}]}]
+9:300
+27:null
+25:true
+9:C
+24:0
+e:"$undefined"
+b:"$undefined"
+8:"$undefined"
+23:"$undefined"
+1c:"$undefined"
