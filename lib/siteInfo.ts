@@ -64,6 +64,7 @@ export const PLAYABLE_MODES: readonly PlayableMode[] = [
   { href: "/workshop/car-rental", title: "Workshop: Car rental", blurb: "Promises counted by the busiest hour, physical cars handed over at the counter and brought back early or late, then late fees and a rotating fleet across two Change Storms." },
   { href: "/workshop/ride-sharing", title: "Workshop: Ride sharing", blurb: "Nearest-driver matching and a table-driven trip state machine, then surge pricing and drivers who decline across two Change Storms." },
   { href: "/workshop/food-delivery", title: "Workshop: Food delivery", blurb: "An order state machine with an Observer feed, a courier queue that serves the oldest order first and cancellation fees by stage, then promo codes and kitchen capacity across two Change Storms." },
+  { href: "/mock", title: "Machine-coding mock", blurb: "90 minutes in Interview mode: no hints, counts-only tests, two storms, then the interviewer questions your code and fills in a scorecard." },
   { href: "/refactor", title: "Refactor Arena", blurb: "Legacy C++ that works but smells: restructure it under a green test suite until the hidden goal tests pass, with a diff a reviewer can read." },
   { href: "/board", title: "Design Board drills", blurb: "Draw the classes for a short brief, tag who owns each responsibility, then compare with a reference." },
   { href: "/race", title: "Race Hunter", blurb: "Schedule threads step by step to break a program, then let the explorer check every interleaving of the fix." },
@@ -91,7 +92,7 @@ export const PLAYABLE_MODES: readonly PlayableMode[] = [
 ];
 
 /** Routes planned in ARCH §7 that are not built yet, shown as locked tiles. */
-export const UPCOMING_MODES: readonly string[] = ["Siege case studies", "Interview mocks"];
+export const UPCOMING_MODES: readonly string[] = ["Siege case studies", "System-design mocks"];
 
 export function basePathed(path: string, base = process.env.NEXT_PUBLIC_BASE_PATH ?? ""): string {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;

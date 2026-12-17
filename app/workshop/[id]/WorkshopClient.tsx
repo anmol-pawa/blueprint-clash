@@ -13,8 +13,9 @@ import { clarifyScore, workshopScore } from "@/lib/workshop/score";
 import { reviewFiles } from "@/lib/review";
 import { isProvidedHeader, reviewScore } from "@/lib/review/score";
 import type { PhaseId } from "@/lib/workshop/types";
+import { hiddenSummary } from "@/lib/mock/config";
 
-const PHASE_NAME: Record<PhaseId, string> = { base: "Build it", storm1: "Change Storm 1", storm2: "Change Storm 2", storm3: "Change Storm 3" };
+export const PHASE_NAME: Record<PhaseId, string> = { base: "Build it", storm1: "Change Storm 1", storm2: "Change Storm 2", storm3: "Change Storm 3" };
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const mmss = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
@@ -155,23 +156,23 @@ function Stepper({ stage, phase, phases }: { stage: string; phase: PhaseId; phas
   );
 }
 
-function PhaseFooter({ bundle, flow, onLock }: { bundle: WorkshopBundle; flow: ReturnType<typeof initialFlow>; onLock: () => void }) {
+export function PhaseFooter({ bundle, flow, onLock, lastLabel = "Lock in and see the debrief", countsOnly = false }: { bundle: WorkshopBundle; flow: ReturnType<typeof initialFlow>; onLock: () => void; lastLabel?: string; countsOnly?: boolean }) {
   const rec = flow.records[flow.phase];
   const last = flow.phases[flow.phases.length - 1] === flow.phase;
   const total = expectedTestCount(bundle, flow.phase);
   return (
     <div className="panel flex flex-wrap items-center justify-between gap-2 p-3 text-sm" data-testid="phase-footer">
       <p>
-        {rec.attempts === 0 ? "Submit at least once to lock this round in." : <>Best so far: <b>{rec.best?.passed ?? 0}/{rec.best?.total ?? total}</b> after {rec.attempts} submit{rec.attempts === 1 ? "" : "s"}.</>}
+        {rec.attempts === 0 ? "Submit at least once to lock this round in." : <>Best so far: <b>{countsOnly && rec.best ? hiddenSummary(rec.best) : `${rec.best?.passed ?? 0}/${rec.best?.total ?? total}`}</b> after {rec.attempts} submit{rec.attempts === 1 ? "" : "s"}.</>}
       </p>
       <button className="px-btn px-btn-primary min-h-11 px-4" disabled={rec.attempts === 0} onClick={onLock} data-testid="lock">
-        {last ? "Lock in and see the debrief" : "Lock in and face the next storm"}
+        {last ? lastLabel : "Lock in and face the next storm"}
       </button>
     </div>
   );
 }
 
-function StormCard({ bundle, flow, onAccept }: { bundle: WorkshopBundle; flow: ReturnType<typeof initialFlow>; onAccept: () => void }) {
+export function StormCard({ bundle, flow, onAccept }: { bundle: WorkshopBundle; flow: ReturnType<typeof initialFlow>; onAccept: () => void }) {
   const reqs = bundle.requirements.filter((r) => r.phase === flow.phase);
   const ambush = surprises(bundle.requirements, bundle.clarify, flow.asked, flow.phase);
   return (

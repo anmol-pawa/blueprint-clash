@@ -8,6 +8,7 @@ import {
 import { debouncedSaver, indexedDbDraftStore, type DraftStore } from "@/lib/editor/drafts";
 import type { ProjectFile } from "@/lib/judge/types";
 import type { BrowserJudgeResult } from "@/lib/judge/browser/protocol";
+import { hiddenSummary } from "@/lib/mock/config";
 
 export type JudgeFn = (files: ProjectFile[]) => Promise<BrowserJudgeResult>;
 
@@ -29,6 +30,8 @@ interface Props {
   onJudged?: (mode: "run" | "submit", res: BrowserJudgeResult, files: ProjectFile[]) => void;
   /** Called with the player's own files whenever they change (and once after the draft loads). */
   onFilesChange?: (files: ProjectFile[]) => void;
+  /** Interview mode (GDD §5.9): show pass counts and compiler output only, never test names or failure messages. */
+  countsOnly?: boolean;
 }
 
 type Mode = "run" | "submit";
@@ -42,7 +45,7 @@ const VERDICT_TEXT: Record<BrowserJudgeResult["verdict"], string> = {
   time_limit: "Time limit",
 };
 
-export function WorkspaceEditor({ id, provided, starter, runExtras, submitExtras, judge, store, skeleton, onJudged, onFilesChange }: Props) {
+export function WorkspaceEditor({ id, provided, starter, runExtras, submitExtras, judge, store, skeleton, onJudged, onFilesChange, countsOnly = false }: Props) {
   const draftStore = useMemo(() => store ?? indexedDbDraftStore(), [store]);
   const [ws, setWs] = useState<Workspace>(() => createWorkspace(provided, starter));
   const [loaded, setLoaded] = useState(false);
@@ -209,18 +212,19 @@ export function WorkspaceEditor({ id, provided, starter, runExtras, submitExtras
       </div>
 
       {fatal && <p id="fatal" className="text-sm text-red-500">{fatal}</p>}
-      {result && <Results mode={result.mode} res={result.res} onJump={(p) => update(openFile(ws, p))} />}
+      {result && <Results mode={result.mode} res={result.res} countsOnly={countsOnly} onJump={(p) => update(openFile(ws, p))} />}
     </div>
   );
 }
 
-function Results({ mode, res, onJump }: { mode: Mode; res: BrowserJudgeResult; onJump: (path: string) => void }) {
+function Results({ mode, res, countsOnly, onJump }: { mode: Mode; res: BrowserJudgeResult; countsOnly: boolean; onJump: (path: string) => void }) {
   const total = res.summary.tests.length;
+  const verdict = countsOnly && res.verdict !== "compile_error" ? (total > 0 && res.summary.passed === total ? "accepted" : "wrong_behaviour") : res.verdict;
   return (
     <section id="result" aria-live="polite" className="min-w-0 rounded border border-slate-600 p-2 text-sm">
       <p>
-        {mode === "submit" ? "Submit" : "Run"}: <b id="verdict" data-verdict={res.verdict}>{VERDICT_TEXT[res.verdict]}</b>
-        {total > 0 && <> · {res.summary.passed}/{total} tests</>} · compile {res.timings.compileMs} ms · run {res.timings.runMs} ms
+        {mode === "submit" ? "Submit" : "Run"}: <b id="verdict" data-verdict={verdict}>{countsOnly && verdict !== "compile_error" ? hiddenSummary({ passed: res.summary.passed, total }) : VERDICT_TEXT[verdict]}</b>
+        {!countsOnly && total > 0 && <> · {res.summary.passed}/{total} tests</>} · compile {res.timings.compileMs} ms · run {res.timings.runMs} ms
       </p>
       {res.diagnostics.length > 0 && (
         <ul className="mt-1 break-words font-mono text-xs">
@@ -231,6 +235,9 @@ function Results({ mode, res, onJump }: { mode: Mode; res: BrowserJudgeResult; o
           ))}
         </ul>
       )}
+      {countsOnly ? (
+        <p className="mt-1 text-xs opacity-70">Interview mode: the hidden suite reports counts only, as a real one would. Crashes and timeouts count as failures.</p>
+      ) : (
       <ul className="mt-1 space-y-1">
         {res.summary.tests.map((t) => (
           <li key={`${t.suite}.${t.name}`} data-status={t.status} className="break-words">
@@ -241,7 +248,8 @@ function Results({ mode, res, onJump }: { mode: Mode; res: BrowserJudgeResult; o
           </li>
         ))}
       </ul>
-      {res.summary.crashed && <p className="mt-1 text-xs text-red-400">Crashed while running {res.summary.crashed}.</p>}
+      )}
+      {!countsOnly && res.summary.crashed && <p className="mt-1 text-xs text-red-400">Crashed while running {res.summary.crashed}.</p>}
     </section>
   );
 }
