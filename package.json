@@ -24,7 +24,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.13",
     "@lezer/highlight": "^1.2.5",
-    "@yowasp/clang": "^22.0.0-git20542-10",
+    "@yowasp/clang": "^22.0.0-git20695-13",
     "codemirror": "^6.0.2",
     "next": "^16.2.10",
     "pixi.js": "^8.21.0",
