@@ -5,7 +5,7 @@ export function Ticks({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         i % 2 === 1 ? (
-          <code key={i} className="rounded bg-black/30 px-1 font-mono text-[0.92em] text-sky-200">
+          <code key={i} className="[overflow-wrap:anywhere] rounded bg-black/30 px-1 font-mono text-[0.92em] text-sky-200">
             {p}
           </code>
         ) : (
