@@ -11,3 +11,10 @@ export function recordRefactor(d: SaveData, id: string, stars: number): void {
   const s = Math.max(0, Math.min(3, Math.floor(stars)));
   d.refactor[id] = { bestStars: Math.max(prev.bestStars, s), attempts: prev.attempts + 1 };
 }
+
+/** Records one finished Fermi Forge chain, keeping the best stars (clamped to 0..3). Mutates `d`; call inside `updateSave`. */
+export function recordForge(d: SaveData, id: string, stars: number): void {
+  const prev = d.forge[id] ?? { bestStars: 0, attempts: 0 };
+  const s = Math.max(0, Math.min(3, Math.floor(stars)));
+  d.forge[id] = { bestStars: Math.max(prev.bestStars, s), attempts: prev.attempts + 1 };
+}

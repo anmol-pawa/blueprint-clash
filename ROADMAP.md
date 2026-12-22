@@ -258,6 +258,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
 - [ ] D5. **Siege UI:** the pixel city grid canvas, component palette, wiring, config panels, live cost, wave playback with request particles and component strain/faint animations, the report screen, 3 iterations and stars.
 - [ ] D6. **Systemling art:** 15 component creatures (64×64, full animation sets), in batches of 4–5 per run.
 - [ ] D7. **Fermi Forge** (GDD §5.7) with estimation solvers and tests, plus numbers cards.
+  - [x] D7a. Pure `lib/forge/` (seeded variants, quantity parser, tolerance grading with named mistakes, stars), six scenarios (URL shortener, nines, chat, photo sharing, news feed, live stream) and the `/forge-estimates` pages; best stars saved (save v4); desktop + iPhone 14 screenshots. Done ahead of C14c2: it is the first playable system-design mode and unblocks part of C3c.
+  - [ ] D7b. Numbers cards in Daily Review (powers of two, approximate latencies with the date checked, nines to downtime), values from solvers where they can be computed; then the "one estimation" half of C3c.
+  - [ ] D7c. Forge art: a drawn, animated forge scene and hammer strike on a hit or miss, reduced-motion aware.
+  - [ ] D7d. More scenarios (rate limiter, search autocomplete, object storage, ad-click aggregation, Bloom filter sizing), including shard-count steps.
 
 ## Phase E: HLD districts (district recipe for each)
 

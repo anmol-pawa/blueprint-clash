@@ -1,0 +1,85 @@
+import { cacheBytes, fanOutPerSecond, peakQps, qpsFromUsers } from "@/lib/estimation";
+import type { Scenario } from "@/lib/forge/types";
+import { num, rate, size, spoken, time, times } from "./shared";
+
+export const newsFeed: Scenario = {
+  id: "news-feed",
+  title: "News feed fan-out",
+  blurb: "Copy posts on write or gather them on read? Let the numbers argue.",
+  brief: "Each user has a feed of recent posts from the people they follow. One option is to copy the id of every new post into every follower's feed as it is written (fan-out on write).",
+  givens: [
+    { key: "posts", label: "Posts per day", options: [50e6, 100e6], show: num },
+    { key: "followers", label: "Average followers per author", options: [200, 400], show: num },
+    { key: "dau", label: "Daily active users", options: [100e6, 300e6], show: num },
+    { key: "opens", label: "Feed opens per user per day", options: [10], show: num },
+    { key: "peak", label: "Peak over average", options: [3], show: times },
+    { key: "entries", label: "Feed entries kept per user", options: [500], show: num },
+    { key: "entry", label: "Memory per entry", options: [16], show: size },
+    { key: "copies", label: "Copies in the cache tier", options: [2], show: times },
+    { key: "celebrity", label: "Followers of one celebrity", options: [50e6, 100e6], show: num },
+    { key: "capacity", label: "Feed inserts the workers can do", options: [500e3], show: rate },
+  ],
+  steps: [
+    {
+      key: "fanOut",
+      title: "Fan-out writes",
+      prompt: "How many feed inserts per second does fan-out on write cause, on average?",
+      quantity: "perSecond",
+      precision: "magnitude",
+      solve: (v) => fanOutPerSecond(v.posts, v.followers),
+      hint: "Every post becomes one insert per follower. Multiply first, then divide by the seconds in a day.",
+      working: (v) => `${num(v.posts)} x ${v.followers} / 86,400 s = ${rate(v.fanOut)}`,
+      soWhat: () => "A quiet posting rate has turned into a heavy insert rate. That is the price of fan-out on write, and it can be paid later: inserts go through a queue, so a burst makes feeds late instead of making posting slow.",
+      traps: [
+        { solve: (v) => v.posts / 86_400, diagnosis: "That is posts per second. Each one is copied to every follower." },
+        { solve: (v) => (v.posts * v.followers) / 3600, diagnosis: "You divided by the seconds in an hour. A day has 86,400." },
+      ],
+    },
+    {
+      key: "readQps",
+      title: "Peak feed reads",
+      prompt: "How many feed opens per second at peak?",
+      quantity: "perSecond",
+      precision: "computed",
+      solve: (v) => peakQps(qpsFromUsers(v.dau, v.opens), v.peak),
+      hint: "Users times opens each, divided by the seconds in a day, times the peak factor.",
+      working: (v) => `${num(v.dau)} x ${v.opens} / 86,400 s x ${v.peak} = ${rate(v.readQps)}`,
+      soWhat: (v) => `With ready-made feeds each open is one lookup. Gathering on read instead would query every followed account on each open: if people follow 200 accounts each, that is some ${rate(v.readQps * 200)} lookups at peak. Reads are where people wait, so paying on write is usually the better deal here.`,
+      traps: [
+        { solve: (v) => qpsFromUsers(v.dau, v.opens), diagnosis: "That is the average. Multiply by the peak factor." },
+        { solve: (v) => peakQps(qpsFromUsers(v.dau, 1), v.peak), diagnosis: "That is one open per user per day." },
+      ],
+    },
+    {
+      key: "memory",
+      title: "Feed cache",
+      prompt: "How much memory do the feeds of all daily users take, copies included?",
+      quantity: "bytes",
+      precision: "computed",
+      solve: (v) => cacheBytes(v.dau, 1, v.entries * v.entry, v.copies),
+      hint: "Users, times entries per feed, times bytes per entry, times copies. Entries are ids, not post bodies.",
+      working: (v) => `${num(v.dau)} x ${v.entries} x ${size(v.entry)} x ${v.copies} = ${size(v.memory)}`,
+      soWhat: () => "Affordable, because a feed holds ids and the post bodies live in their own cache. Keep feeds only for people who were active lately, and rebuild the rest from the posts when they come back: slower once, and much cheaper.",
+      traps: [
+        { solve: (v) => v.dau * v.entries * v.entry, diagnosis: "That is one copy. The cache tier keeps more, so that losing a node does not empty people's feeds." },
+        { solve: (v) => v.dau * v.entry * v.copies, diagnosis: "That is a single entry per user. Each feed holds many." },
+      ],
+    },
+    {
+      key: "celebrityTime",
+      title: "The celebrity post",
+      prompt: "One celebrity posts. If the workers did nothing else, how long until the last follower has it?",
+      quantity: "duration",
+      precision: "computed",
+      solve: (v) => v.celebrity / v.capacity,
+      hint: "Followers divided by inserts per second gives seconds.",
+      working: (v) => `${num(v.celebrity)} / ${rate(v.capacity)} = ${time(v.celebrityTime)}`,
+      soWhat: () => "And every other author's post waits behind it. This is why large systems tend to mix both: fan out on write for ordinary authors, and merge the few huge accounts in at read time. The cost is two code paths and a threshold to tune.",
+      traps: [
+        { solve: (v) => v.celebrity / v.capacity / 60, diagnosis: "The arithmetic is right but the unit is not: you have minutes, entered as seconds." },
+      ],
+    },
+  ],
+  say: (v) => `Fan-out on write costs about ${spoken(v.fanOut, "inserts")}. In return each of the ${spoken(v.readQps, "feed opens")} at peak is one lookup in ${size(v.memory)} of cache. One celebrity post would hold the workers for ${time(v.celebrityTime)}, so I would merge those accounts at read time.`,
+  atTenX: "The workers. Ten times the followers means ten times the inserts for the same posts, and feeds start to lag. Lower the threshold at which an author counts as a celebrity: that moves work from the queue to the read path, so watch read latency while you do it.",
+};
