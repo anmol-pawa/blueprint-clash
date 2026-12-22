@@ -86,6 +86,8 @@ Not yet validated: retry amplification vs the independent-failure closed form (D
 ## 6. Estimation solvers (`lib/estimation/`)
 **As built (D1a):** `lib/estimation/index.ts`, tested in `tests/estimation.test.ts` (worked examples pinned). Pure functions for QPS, storage, bandwidth, cache sizing, fleet and shard sizing, availability ↔ downtime, Bloom filter false-positive rate, and HyperLogLog error. Every Fermi Forge answer is derived from these, and tests pin worked examples.
 
+**Fermi Forge (D7a):** `lib/forge/` is pure. `types.ts` (Scenario, Step, Trap), `quantity.ts` (reads and shows rates, bytes, bits per second, counts and durations; a capital B in a bandwidth means bytes), `engine.ts` (`variant` maps a seed to one combination of givens, `solveAll`, `gradeStep`, `forgeStars`). Scenarios in `content/forge/` get every number from the solvers. `tests/forge.test.ts` walks **every** variant: each trap must be a real miss that maps to its own diagnosis, and each displayed answer must be accepted when typed back in.
+
 ## 7. Game runtime and routes
 `game/` holds the Pixi scenes (city overworld, battles, the Siege). `lib/battle/`, `lib/srs/`, `lib/save/`, `lib/audio/` and `lib/dialogue/` mirror Algo Clash (port them if present).
 

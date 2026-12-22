@@ -20,6 +20,17 @@ export function qpsFromUsers(dau: number, actionsPerUserPerDay: number): number 
   return qpsFromDaily(dau * actionsPerUserPerDay);
 }
 
+/** Deliveries per second when every post is copied to each follower's feed (fan-out on write). */
+export function fanOutPerSecond(postsPerDay: number, averageFollowers: number): number {
+  return qpsFromDaily(postsPerDay * averageFollowers);
+}
+
+/** Traffic that still reaches the origin behind a cache or CDN with this hit ratio (0..1). */
+export function missTraffic(traffic: number, hitRatio: number): number {
+  if (hitRatio < 0 || hitRatio > 1) throw new RangeError("hit ratio must be in [0, 1]");
+  return traffic * (1 - hitRatio);
+}
+
 /** Bytes stored over `years`, given writes per day, bytes per record and a replication factor. */
 export function storageBytes(
   writesPerDay: number,

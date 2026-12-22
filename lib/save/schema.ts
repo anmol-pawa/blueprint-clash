@@ -1,7 +1,7 @@
 /** Current save schema. Bump SAVE_VERSION and add a migration in migrations.ts when this shape changes. */
 import { isPartyState, starterParty, type PartyState } from "../patterns/party";
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SrsCard {
   /** Epoch ms when the card is next due. */
@@ -28,6 +28,14 @@ export interface RefactorRecord {
   attempts: number;
 }
 
+/** Fermi Forge scenario progress (v4). */
+export interface ForgeRecord {
+  /** Best stars 0..3 (GDD §5.7). */
+  bestStars: number;
+  /** Finished chains. */
+  attempts: number;
+}
+
 export interface SaveSettings {
   audio: boolean;
   reducedMotion: boolean;
@@ -45,6 +53,8 @@ export interface SaveData {
   workshop: Record<string, WorkshopRecord>;
   /** Refactor Arena records by module id (v3). */
   refactor: Record<string, RefactorRecord>;
+  /** Fermi Forge records by scenario id (v4). */
+  forge: Record<string, ForgeRecord>;
   srs: Record<string, SrsCard>;
   /** Patternling party, mastery and the Global State debuff counter (v2). */
   party: PartyState;
@@ -61,6 +71,7 @@ export function newSave(now: number): SaveData {
     lessonsDone: [],
     workshop: {},
     refactor: {},
+    forge: {},
     srs: {},
     party: starterParty(),
     settings: { audio: true, reducedMotion: false },
@@ -91,6 +102,12 @@ export function validateSave(v: unknown): string[] {
   else {
     for (const [id, r] of Object.entries(v.refactor)) {
       if (!isObj(r) || !isNum(r.bestStars) || !isNum(r.attempts)) errs.push(`refactor.${id} is malformed`);
+    }
+  }
+  if (!isObj(v.forge)) errs.push("forge must be an object");
+  else {
+    for (const [id, r] of Object.entries(v.forge)) {
+      if (!isObj(r) || !isNum(r.bestStars) || !isNum(r.attempts)) errs.push(`forge.${id} is malformed`);
     }
   }
   if (!isObj(v.srs)) errs.push("srs must be an object");

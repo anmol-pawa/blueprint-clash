@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { migrate, type Migration } from "@/lib/save/migrations";
 import { SAVE_VERSION, newSave, validateSave } from "@/lib/save/schema";
-import { recordRefactor } from "@/lib/save/progress";
+import { recordForge, recordRefactor } from "@/lib/save/progress";
 import { loadSave, memorySaveStore, updateSave } from "@/lib/save/store";
 import { canonicalJson, checksum, exportSave, importSave } from "@/lib/save/transfer";
 
@@ -123,7 +123,7 @@ describe("v2 -> v3 migration and Refactor Arena records", () => {
     const m = migrate(v2);
     expect(m.ok).toBe(true);
     const data = (m as { ok: true; data: Record<string, unknown> }).data;
-    expect(data.version).toBe(3);
+    expect(data.version).toBe(SAVE_VERSION);
     expect(data.refactor).toEqual({});
     expect(validateSave(data)).toEqual([]);
   });
@@ -136,5 +136,24 @@ describe("v2 -> v3 migration and Refactor Arena records", () => {
     recordRefactor(s, "payment-switch", 0);
     recordRefactor(s, "payment-switch", 7);
     expect(s.refactor["payment-switch"]).toEqual({ bestStars: 3, attempts: 3 });
+  });
+});
+
+describe("v3 -> v4 migration and Fermi Forge records", () => {
+  it("adds an empty forge map and keeps the Refactor Arena records", () => {
+    const { forge: _f, ...v3 } = { ...newSave(5), version: 3, refactor: { "payment-switch": { bestStars: 2, attempts: 1 } } };
+    void _f;
+    const m = migrate(v3);
+    expect(m.ok).toBe(true);
+    const data = (m as { ok: true; data: Record<string, unknown> }).data;
+    expect(data).toMatchObject({ version: SAVE_VERSION, forge: {}, refactor: { "payment-switch": { bestStars: 2, attempts: 1 } } });
+    expect(validateSave(data)).toEqual([]);
+  });
+  it("rejects a malformed record and keeps the best stars", () => {
+    expect(validateSave({ ...newSave(1), forge: { chat: { bestStars: 1 } } })).toContain("forge.chat is malformed");
+    const s = newSave(1);
+    recordForge(s, "chat", 2);
+    recordForge(s, "chat", 1);
+    expect(s.forge.chat).toEqual({ bestStars: 2, attempts: 2 });
   });
 });

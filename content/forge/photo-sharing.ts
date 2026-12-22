@@ -1,0 +1,85 @@
+import { bandwidthBitsPerSecond, missTraffic, peakQps, qpsFromUsers, storageBytes } from "@/lib/estimation";
+import type { Scenario } from "@/lib/forge/types";
+import { bits, num, pct, rate, size, spoken, times } from "./shared";
+
+export const photoSharing: Scenario = {
+  id: "photo-sharing",
+  title: "Photo sharing",
+  blurb: "Uploads, a year of originals, peak egress and what the CDN saves.",
+  brief: "People upload photos and scroll through far more than they post. Originals are kept; the feed serves a smaller resized copy.",
+  givens: [
+    { key: "dau", label: "Daily active users", options: [50e6, 100e6, 200e6], show: num },
+    { key: "uploads", label: "Uploads per user per day", options: [0.2, 0.5], show: (v) => String(v) },
+    { key: "original", label: "Original photo", options: [2e6, 3e6], show: size },
+    { key: "views", label: "Photos viewed per user per day", options: [50, 100], show: num },
+    { key: "resized", label: "Resized photo", options: [200e3], show: size },
+    { key: "peak", label: "Peak over average", options: [2], show: times },
+    { key: "copies", label: "Copies of each original", options: [3], show: times },
+    { key: "hit", label: "CDN hit ratio (by bytes)", options: [0.9, 0.95], show: pct },
+  ],
+  steps: [
+    {
+      key: "uploadQps",
+      title: "Average upload rate",
+      prompt: "How many photos arrive per second, on average?",
+      quantity: "perSecond",
+      precision: "magnitude",
+      solve: (v) => qpsFromUsers(v.dau, v.uploads),
+      hint: "Users times uploads per user gives photos per day. Divide by the seconds in a day.",
+      working: (v) => `${num(v.dau)} x ${v.uploads} / 86,400 s = ${rate(v.uploadQps)}`,
+      soWhat: () => "The request rate is modest; the bytes are not. Let clients upload straight to object storage with a signed URL so photos never pass through your app servers.",
+      traps: [
+        { solve: (v) => qpsFromUsers(v.dau, v.views), diagnosis: "That is the view rate. This step asks about uploads." },
+      ],
+    },
+    {
+      key: "yearly",
+      title: "A year of originals",
+      prompt: "How much storage do one year of originals take, copies included?",
+      quantity: "bytes",
+      precision: "computed",
+      solve: (v) => storageBytes(v.dau * v.uploads, v.original, 1, v.copies),
+      hint: "Photos per day, times the original size, times 365, times copies.",
+      working: (v) => `${num(v.dau * v.uploads)} x ${size(v.original)} x 365 x ${v.copies} = ${size(v.yearly)}`,
+      soWhat: () => "This is object storage, not a database: the database keeps a row of metadata and a key. Full copies are simple and quick to repair; erasure coding stores less for the same durability but costs more work on reads and repairs.",
+      traps: [
+        { solve: (v) => storageBytes(v.dau * v.uploads, v.original, 1, 1), diagnosis: "That is one copy of each photo. Durable storage keeps several." },
+        { solve: (v) => v.dau * v.uploads * v.original * v.copies, diagnosis: "That is one day. The question is about a year." },
+        { solve: (v) => storageBytes(v.dau * v.uploads, v.resized, 1, v.copies), diagnosis: "That uses the resized photo. The originals are what you must keep." },
+      ],
+    },
+    {
+      key: "egress",
+      title: "Peak egress to users",
+      prompt: "How much bandwidth do photo views need at peak? Answer in bits per second.",
+      quantity: "bitsPerSecond",
+      precision: "computed",
+      solve: (v) => bandwidthBitsPerSecond(peakQps(qpsFromUsers(v.dau, v.views), v.peak), v.resized),
+      hint: "Views per second at peak, times the resized photo's bytes, times 8 bits per byte.",
+      working: (v) => `${num(v.dau)} x ${v.views} / 86,400 s x ${v.peak} x ${size(v.resized)} x 8 = ${bits(v.egress)}`,
+      soWhat: () => "Nobody serves that from one region's front door. The number is the case for a CDN, before latency is even mentioned.",
+      traps: [
+        { solve: (v) => bandwidthBitsPerSecond(peakQps(qpsFromUsers(v.dau, v.views), v.peak), v.resized) / 8, diagnosis: "That is bytes per second. Links are sold in bits, so multiply by 8." },
+        { solve: (v) => bandwidthBitsPerSecond(qpsFromUsers(v.dau, v.views), v.resized), diagnosis: "That is the average hour. Apply the peak factor." },
+        { solve: (v) => bandwidthBitsPerSecond(peakQps(qpsFromUsers(v.dau, v.views), v.peak), v.original), diagnosis: "That sends the originals. The feed serves the resized copy, which is why resizing pays for itself." },
+      ],
+    },
+    {
+      key: "origin",
+      title: "What still reaches the origin",
+      prompt: "With the CDN in front, how much peak bandwidth does the origin serve?",
+      quantity: "bitsPerSecond",
+      precision: "computed",
+      solve: (v) => missTraffic(v.egress, v.hit),
+      hint: "Only misses reach the origin: egress times one minus the hit ratio.",
+      working: (v) => `${bits(v.egress)} x (1 - ${v.hit}) = ${bits(v.origin)}`,
+      soWhat: (v) => `The origin sees the miss ratio, so small changes in hit ratio matter: losing five points from ${pct(v.hit)} multiplies origin load by ${Number(((1 - v.hit + 0.05) / (1 - v.hit)).toFixed(2))}. Plan for a cold CDN too.`,
+      traps: [
+        { solve: (v) => v.egress * v.hit, diagnosis: "That is the traffic the CDN absorbs. The origin gets the rest." },
+        { solve: (v) => v.egress, diagnosis: "That is the full egress, as if every request missed." },
+      ],
+    },
+  ],
+  say: (v) => `Only about ${spoken(v.uploadQps, "photos")} come in, but they add ${size(v.yearly)} a year, so originals go to object storage. Views peak near ${bits(v.egress)}; a CDN at ${pct(v.hit)} leaves about ${bits(v.origin)} for the origin.`,
+  atTenX: "Money breaks before machines do. Storage and egress grow linearly with users, so the levers become colder storage tiers for old originals, better compression and a higher hit ratio. Each saves cost and gives something up: retrieval time, encoding work, or freshness.",
+};

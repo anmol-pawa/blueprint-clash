@@ -78,3 +78,9 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - What: split C13 into C13a-C13f and did C13a (pure core + `payment-switch`). The refactoring goal is checked by hidden goal tests that plug in a class the legacy never saw (behaviour, not naming), alongside the visible green suite and the Senior Review delta on targeted rules. Stars: red suite or failed goal = 0; both green = 1; targets removed with no new blocker/major = 2; diff within 1.5 times the reference diff = 3.
 - Alternatives: checking the goal by Senior Review alone (a renamed switch would pass), by class names in the source (brittle, rewards naming over design), or scoring the diff as a continuous penalty (harder to explain than a par).
 - Why: it mirrors how a reviewer judges a refactor (same behaviour, the asked-for seam exists, the smell is gone, the diff is readable) and every condition is proven by `content:verify`.
+
+## 2026-12-22 - Fermi Forge (D7a) ahead of C14c2
+- What: split D7 into D7a-D7d and did D7a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. System design had simulator models but no player-facing mode, while the mocks without their own bank already work with the general question pool. The first unchecked box (C3c) is also blocked on Fermi Forge.
+- Alternatives: C14c2 (lower marginal value per run); D3f (one more simulator model, still nothing to play); the Siege UI (blocked on D4).
+- Model choices: later estimates use the solved value, not the player's; whole-number answers accept one either side; save schema v4 adds `forge` records with a migration from v3.
