@@ -214,7 +214,14 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
 - [ ] C14. **Machine-coding mock** (GDD §5.9) with the review conversation.
   - [x] C14a. Pure `lib/mock/` model: Interview-mode config (90 min budget, no hints, hidden-only test summary, first two storms; workshops with fewer than two storms are not eligible), review-question selection (probes driven by the player's Senior Review findings, storm failures, low OCP and failing tests, plus workshop questions across dimensions and levels), the five-dimension scorecard with level signals and a hire outcome; a generic probe bank and review banks for `lru-lfu-cache` and `rate-limiter`, each claim checked against the reference by a test.
   - [x] C14b. `/mock` and `/mock/[id]` pages: the Workshop in Interview mode with the 90-minute clock, the review conversation and the scorecard; desktop + iPhone 14 screenshots.
-  - [ ] C14c. Review banks for the remaining eligible workshops (split across runs).
+  - [ ] C14c. Review banks for the remaining eligible workshops (split across runs; most-asked problems first). Each bank: 7-8 questions over all five dimensions and three levels, evidence in the reference, and its concrete claims replayed in `content/verify/mock-claims.verify.ts`.
+    - [x] C14c1. `splitwise`, `ticket-booking`, `logger-framework`, `snake-and-ladder`, plus the claims check and a whole-bank picker on `/dev/mock`.
+    - [ ] C14c2. `ride-sharing`, `food-delivery`, `hotel-booking`, `shopping-cart`.
+    - [ ] C14c3. `tic-tac-toe`, `chess`, `card-game`, `scoreboard`.
+    - [ ] C14c4. `kv-store`, `file-system`, `text-editor`, `spreadsheet`.
+    - [ ] C14c5. `task-scheduler`, `job-queue`, `connection-pool`, `circuit-breaker`.
+    - [ ] C14c6. `notification-service`, `event-bus`, `payment-processor`, `workflow-engine`.
+    - [ ] C14c7. `atm`, `brokerage`, `order-book`, `car-rental`, `meeting-rooms`, `qa-site`.
 
 ## Phase D: HLD engine
 
