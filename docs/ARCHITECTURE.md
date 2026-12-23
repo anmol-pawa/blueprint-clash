@@ -86,6 +86,8 @@ Not yet validated: retry amplification vs the independent-failure closed form (D
 ## 6. Estimation solvers (`lib/estimation/`)
 **As built (D1a):** `lib/estimation/index.ts`, tested in `tests/estimation.test.ts` (worked examples pinned). Pure functions for QPS, storage, bandwidth, cache sizing, fleet and shard sizing, availability ↔ downtime, Bloom filter false-positive rate, and HyperLogLog error. Every Fermi Forge answer is derived from these, and tests pin worked examples.
 
+**As built (D7b):** `lib/estimation/latency.ts` separates computed delays (disk rotation, light in fibre, transfer time, fan-out tails) from approximate round figures, which carry `LATENCY_CHECKED`; refresh both together. `content/cards/fermi-numbers.ts` derives its options from the solvers, and `tests/numbers.test.ts` pins every answer worked by hand. `lib/forge/daily.ts` picks the day's estimate from SRS ids `forge:<scenario>.<step>` (no save schema change; the day of the last answer is read back from the card's schedule).
+
 **Fermi Forge (D7a):** `lib/forge/` is pure. `types.ts` (Scenario, Step, Trap), `quantity.ts` (reads and shows rates, bytes, bits per second, counts and durations; a capital B in a bandwidth means bytes), `engine.ts` (`variant` maps a seed to one combination of givens, `solveAll`, `gradeStep`, `forgeStars`). Scenarios in `content/forge/` get every number from the solvers. `tests/forge.test.ts` walks **every** variant: each trap must be a real miss that maps to its own diagnosis, and each displayed answer must be accepted when typed back in.
 
 ## 7. Game runtime and routes

@@ -7,6 +7,7 @@ import { STRUCTURAL_BRIDGES_DECK } from "./cards/structural-bridges";
 import { BEHAVIOURAL_THEATRE_DECK } from "./cards/behavioural-theatre";
 import { MODELLING_DECK } from "./cards/modelling";
 import { CONCURRENCY_DOCKS_DECK } from "./cards/concurrency-docks";
+import { FERMI_NUMBERS_DECK } from "./cards/fermi-numbers";
 
 /** A district concept deck. Card ids are globally unique, so one SRS map serves every deck. */
 export interface Deck {
@@ -30,6 +31,8 @@ export const DECKS: readonly Deck[] = [
   // The Drafting Studio (L6) borrows the Old Town backdrop until it has its own art.
   { id: "modelling", title: "Drafting Studio", district: "Requirements to entities, class diagrams and state diagrams", cards: MODELLING_DECK, scene: "old-town" },
   { id: "concurrency-docks", title: "Concurrency Docks", district: "Threads, mutexes, condition variables, atomics, deadlock and thread pools", cards: CONCURRENCY_DOCKS_DECK, scene: "docks" },
+  // The estimation district (H1) borrows the Foundry's furnaces until it has its own art (D7c, E1).
+  { id: "fermi-numbers", title: "Numbers to Know", district: "Powers of two, conversions, latency and nines", cards: FERMI_NUMBERS_DECK, scene: "foundry" },
 ];
 
 export const DEFAULT_DECK_ID = "old-town";
