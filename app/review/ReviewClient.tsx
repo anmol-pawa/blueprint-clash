@@ -3,16 +3,18 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CardView } from "@/components/BattleCard";
 import { DailyForge } from "@/components/forge/DailyForge";
+import { DailyQuestion } from "@/components/mock/DailyQuestion";
 import { DECKS, deckIdFromSearch, getDeck } from "@/content/decks";
 import { rng, shuffleOptions, type AnswerResult } from "@/lib/battle/battle";
 import { isCorrect, type Card } from "@/lib/battle/cards";
+import { passedWorkshops } from "@/lib/mock/daily";
 import { indexedDbSaveStore, loadSave, memorySaveStore, updateSave, type SaveStore } from "@/lib/save/store";
 import type { SaveData } from "@/lib/save/schema";
 import { MASTERY_ORDER, buildQueue, masteryState, recordAnswer, rustLevel, type MasteryState } from "@/lib/srs";
 
 const RUST = ["", "Dusty", "Rusty"] as const;
 
-export function ReviewClient() {
+export function ReviewClient({ workshopTitles }: { workshopTitles: Readonly<Record<string, string>> }) {
   const store = useRef<SaveStore | null>(null);
   /** Latest save and the writes still running: answers are applied one after the other, so none overwrites another. */
   const latest = useRef<SaveData | null>(null);
@@ -130,6 +132,7 @@ export function ReviewClient() {
       </header>
       {persist === "off" && <p className="panel p-2 text-xs text-white/70">Progress cannot be saved in this browser; reviews will not persist.</p>}
       {save && <DailyForge srs={save.srs} now={now} onAnswer={record} />}
+      {save && <DailyQuestion srs={save.srs} passed={passedWorkshops(save.workshop).filter((id) => workshopTitles[id])} titles={workshopTitles} now={now} onAnswer={record} />}
       <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Deck">
         {DECKS.map((d) => (
           <button

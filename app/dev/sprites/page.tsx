@@ -3,7 +3,9 @@ import { SpriteCanvas } from "@/components/sprites/SpriteCanvas";
 import { SPRITES } from "@/game/sprites";
 import { PORTRAITS, WALKERS } from "@/game/sprites/characters";
 import { DRAFTING_HALL_SCENE, OLD_TOWN_SCENE, SOLID_SQUARE_SCENE, PRINCIPLE_HALL_SCENE, FOUNDRY_SCENE, FOUNDRY_HALL_SCENE, BRIDGES_SCENE, BRIDGES_HALL_SCENE, THEATRE_SCENE, THEATRE_HALL_SCENE, DOCKS_SCENE, DOCKS_HALL_SCENE, TILESETS } from "@/game/sprites/tiles";
+import { PATTERNLING_SPRITES } from "@/game/sprites/patternlings";
 import type { SpriteDef } from "@/game/sprites/pixel";
+import { rusted } from "@/game/sprites/rust";
 
 /** Review page for art: every animation of every sprite, creatures at 3×, characters at 6×. */
 export default function SpritesPage() {
@@ -40,6 +42,16 @@ export default function SpritesPage() {
           ))}
         </div>
       ))}
+      <h2 className="mb-3 text-lg font-bold">Overdue Patternlings (clean, dusty, rusty)</h2>
+      <div className="mb-8 grid gap-3 sm:grid-cols-2" data-testid="rust-sheet">
+        {Object.values(PATTERNLING_SPRITES).map((def) => (
+          <div key={def.id} className="flex rounded-lg bg-[#1b2a52] p-2">
+            {[def, rusted(def, 1), rusted(def, 2)].map((d) => (
+              <SpriteCanvas key={d.id} def={d} scale={2} />
+            ))}
+          </div>
+        ))}
+      </div>
       <h2 className="mb-3 text-lg font-bold">Scenes (16×16 tiles at 3×)</h2>
       <div className="mb-8 flex flex-wrap gap-4">
         {[OLD_TOWN_SCENE, DRAFTING_HALL_SCENE, SOLID_SQUARE_SCENE, PRINCIPLE_HALL_SCENE, FOUNDRY_SCENE, FOUNDRY_HALL_SCENE, BRIDGES_SCENE, BRIDGES_HALL_SCENE, THEATRE_SCENE, THEATRE_HALL_SCENE, DOCKS_SCENE, DOCKS_HALL_SCENE].map((s) => (

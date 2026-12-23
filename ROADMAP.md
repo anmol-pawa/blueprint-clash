@@ -65,7 +65,7 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [x] C3b. `/review` page (spaced cards, mastery summary, rust), battle misses feed the SRS.
   - [ ] C3c. Daily Review extras once their modes exist.
     - [x] C3c1. One estimation a day from Fermi Forge, spaced like a card (landed with D7b).
-    - [ ] C3c2. One review question on a past LLD problem (from the `lib/mock` banks, for workshops the player has passed); rust on Patternling sprites.
+    - [x] C3c2. One review question on a past LLD problem (from the `lib/mock` banks, for workshops the player has passed); rust on Patternling sprites. Also: Workshop and mock results are now saved, and every Patternling has a design duel.
     - [ ] C3c3. One micro-Siege (blocked on D5).
 - [x] C4. **SOLID Square** (CUR L2): art (district tiles, 2 trainers, a master, a backdrop), lessons, 40 cards, 8 refactor exercises, a gym.
   - [x] C4a. 43-card SOLID Square deck (`content/cards/solid-square.ts`) verified by `content:verify` (predict cards run natively).

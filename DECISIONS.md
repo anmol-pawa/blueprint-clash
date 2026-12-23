@@ -90,3 +90,9 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Model choices: a daily estimate is an SRS card with the id `forge:<scenario>.<step>`, so there is no save schema change. "Done today" is read back from the card's schedule. Only a first-try hit counts as remembered; a second-try hit returns like a miss, because the hint gave the method away.
 - Latency figures: rounded (100 ns memory, 100 us NVMe, 0.5 ms in a zone, 1 ms across zones), labelled approximate and dated. Checked against drive datasheets and published cloud measurements; memory and same-zone figures rest on thinner evidence, so cards ask for order and ratio, not exact values.
 - Alternatives: a separate daily record in the save (a migration for one date); a whole scenario per day (too long for a 10-minute review); C14c2 (lower value while H1 had no cards).
+
+## 2026-12-23 - C3c2: what "passed" means, and how Patternlings rust
+- What: a Workshop counts as passed when its base round is locked in with every hidden test green. Nothing recorded this before, so problems solved before today must be passed once more to be asked about.
+- Rust: a Patternling is an SRS card (`duel:<id>`) reviewed by the first pick of a design duel, with no save schema change. Alternatives: deriving rust from the concept decks (cards carry topics, not a pattern each) or from mastery points (they have no date).
+- Drawing: rust is a pure recolour of the existing frames (`game/sprites/rust.ts`), so all 21 creatures get it with no extra art. Alternative: hand-drawn rusty variants (42 more sheets).
+- Scope: 16 design problems were added because only 5 of the 21 Patternlings had one, so the other 16 could never rust or be befriended in a duel. Several briefs are arguable (Strategy or Template Method, Observer or Mediator); the runner-up gets its own explanation of when it would win.

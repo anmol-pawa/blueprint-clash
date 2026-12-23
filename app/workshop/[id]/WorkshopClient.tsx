@@ -4,6 +4,7 @@ import { Prose } from "@/components/Prose";
 import { DesignBoard } from "@/components/DesignBoard";
 import { boardToSkeleton, scoreBoard } from "@/lib/board";
 import { WorkspaceEditor } from "@/components/WorkspaceEditor";
+import { useWorkshopRecord } from "@/components/useWorkshopRecord";
 import { judgeInBrowser } from "@/lib/judge/browser/client";
 import type { BrowserJudgeResult } from "@/lib/judge/browser/protocol";
 import type { ProjectFile } from "@/lib/judge/types";
@@ -14,6 +15,8 @@ import { reviewFiles } from "@/lib/review";
 import { isProvidedHeader, reviewScore } from "@/lib/review/score";
 import type { PhaseId } from "@/lib/workshop/types";
 import { hiddenSummary } from "@/lib/mock/config";
+import { persist } from "@/lib/save/persist";
+import { recordWorkshopScore } from "@/lib/save/progress";
 
 export const PHASE_NAME: Record<PhaseId, string> = { base: "Build it", storm1: "Change Storm 1", storm2: "Change Storm 2", storm3: "Change Storm 3" };
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -23,6 +26,7 @@ export function WorkshopClient({ bundle }: { bundle: WorkshopBundle }) {
   const [flow, dispatch] = useReducer((s: ReturnType<typeof initialFlow>, e: FlowEvent) => reduceFlow(s, e, bundle.clarify), bundle.phases, initialFlow);
   const lastSubmitted = useRef<ProjectFile[]>([]);
   const [now, setNow] = useState(0);
+  useWorkshopRecord(bundle.id, flow);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -213,6 +217,9 @@ function Debrief({ bundle, flow }: { bundle: WorkshopBundle; flow: ReturnType<ty
       }),
     [flow, bundle.parMinutes, review, boardResult],
   );
+  useEffect(() => {
+    void persist((d) => recordWorkshopScore(d, bundle.id, score.total));
+  }, [bundle.id, score.total]);
   const clar = useMemo(() => clarifyScore(bundle.clarify, flow.asked), [bundle.clarify, flow.asked]);
   const [showRef, setShowRef] = useState(false);
   const [open, setOpen] = useState<number | null>(null);

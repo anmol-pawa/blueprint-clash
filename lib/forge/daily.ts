@@ -1,5 +1,5 @@
 // The one estimation of the Daily Review (GDD §6). Estimates are spaced like cards, under ids of their own in the SRS map.
-import { DAY_MS, lastAnsweredAt } from "@/lib/srs";
+import { answeredToday, dailyPick, dayNumber } from "@/lib/srs/daily";
 import type { SrsCard } from "@/lib/save/schema";
 import { solveAll, variant } from "./engine";
 import type { Scenario, Step, Values } from "./types";
@@ -17,16 +17,10 @@ export interface DailyEstimate {
   values: Values;
 }
 
-/** Calendar day in the player's time zone; `offsetMinutes` is `Date.getTimezoneOffset()` (positive west of UTC). */
-export function dayNumber(at: number, offsetMinutes: number): number {
-  return Math.floor((at - offsetMinutes * 60_000) / DAY_MS);
-}
+export { dayNumber };
 
 /** True once an estimate has been answered on the same calendar day. */
-export function estimatedToday(srs: Readonly<Record<string, SrsCard>>, now: number, offsetMinutes: number): boolean {
-  const today = dayNumber(now, offsetMinutes);
-  return Object.entries(srs).some(([id, c]) => id.startsWith(PREFIX) && dayNumber(lastAnsweredAt(c), offsetMinutes) === today);
-}
+export const estimatedToday = (srs: Readonly<Record<string, SrsCard>>, now: number, offsetMinutes: number): boolean => answeredToday(srs, PREFIX, now, offsetMinutes);
 
 /**
  * Today's estimate: the most overdue one, else the next unseen (every scenario's first step before any second step, so
@@ -36,7 +30,6 @@ export function dailyEstimate(scenarios: readonly Scenario[], srs: Readonly<Reco
   const all = scenarios
     .flatMap((scenario) => scenario.steps.map((step, index) => ({ id: `${PREFIX}${scenario.id}.${step.key}`, scenario, step, index })))
     .sort((a, b) => a.index - b.index);
-  const seen = all.filter((e) => srs[e.id]).sort((a, b) => srs[a.id].due - srs[b.id].due);
-  const pick = seen.find((e) => srs[e.id].due <= now) ?? all.find((e) => !srs[e.id]) ?? seen[0];
+  const pick = dailyPick(all, srs, now)!;
   return { ...pick, values: solveAll(pick.scenario, variant(pick.scenario, dayNumber(now, offsetMinutes))) };
 }
