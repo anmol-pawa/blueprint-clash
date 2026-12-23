@@ -122,7 +122,7 @@ Your party are **Patternlings**, creatures that embody design patterns:
 | *Mementortoise* | Memento |
 | *Visitorb* | Visitor |
 
-- In **design battles** you face a *design problem* (a monster representing a smell or a requirement). Choosing a Patternling whose pattern fits is super effective; a plausible but heavier choice is neutral (YAGNI penalty); a wrong one is not very effective, and the foe explains the failure mode.
+- In **design battles** you face a *design problem* (a monster representing a smell or a requirement). Choosing a Patternling whose pattern fits is super effective; a plausible but heavier choice is neutral (YAGNI penalty); a wrong one is not very effective, and the foe explains the failure mode. There is one problem per Patternling (21), so each can be befriended and polished.
 - Patternlings level up with mastery and evolve in three stages.
 - Overusing *Solo* (Singleton) triggers the "Global State" debuff in later fights, which teaches the cost of singletons.
 
@@ -248,7 +248,8 @@ Implementation (`lib/mock/`, banks in `content/mock/`):
 - **Badges:** one per district (8 LLD + 13 HLD + Case Study Skyline).
 - **Bits** currency buys hints (Workshop: "reveal one responsibility"; Siege: "highlight the bottleneck"), cosmetics and city decorations. **Never mastery.**
 - **City growth:** your hub city visibly grows as districts are restored. Buildings you "designed" (solved problems) appear on the skyline as trophies.
-- **Daily Review:** spaced cards, one estimation, one pattern duel, one micro-Siege (2 minutes) and one review question on a past LLD problem ("how would you add X to your Splitwise design?"). The estimation is a single Fermi Forge step with the earlier results given. It is spaced like a card (overdue first, then new ones, alternating scenarios), its numbers change daily, and only a first-try hit counts as remembered.
+- **Daily Review:** spaced cards, one estimation, one pattern duel, one micro-Siege (2 minutes) and one review question on a past LLD problem ("how would you add X to your Splitwise design?"). The estimation is a single Fermi Forge step with the earlier results given. It is spaced like a card (overdue first, then new ones, alternating scenarios), its numbers change daily, and only a first-try hit counts as remembered. The past-design question comes from the mock review banks (§5.9), for Workshop problems whose base round the player has passed (locked in with every hidden test green, in the Workshop or a mock). Problems without a bank use the general questions. It is spaced the same way, easiest level first and alternating problems; there is one try, only the strong answer counts as remembered, and every option's grade and reason is shown afterwards.
+- **Rust on Patternlings:** each Patternling is a spaced card, reviewed by the first pick of a design duel. A best fit restarts its interval (only when it is due, so replaying a duel gains nothing); any other first pick is a miss for the Patternling that would have fitted. An overdue one turns dusty, then rusty, and a missed one stays rusty until the next right first pick. Rust is drawn on the sprite itself, and `/party` offers a polishing duel without naming the answer.
 
 ---
 

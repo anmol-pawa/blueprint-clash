@@ -13,7 +13,7 @@ export interface SrsCard {
 }
 
 export interface WorkshopRecord {
-  /** Highest phase index passed (0 = base, 1..3 = Change Storms). */
+  /** Highest phase passed in one run (0 = base, 1..3 = Change Storms), -1 when the base never was. */
   bestPhase: number;
   /** Best score 0..100. */
   bestScore: number;

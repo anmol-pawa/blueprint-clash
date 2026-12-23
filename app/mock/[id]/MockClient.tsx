@@ -3,6 +3,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Prose } from "@/components/Prose";
 import { DesignBoard } from "@/components/DesignBoard";
 import { WorkspaceEditor } from "@/components/WorkspaceEditor";
+import { useWorkshopRecord } from "@/components/useWorkshopRecord";
 import { MockScorecard } from "@/components/mock/MockScorecard";
 import { ReviewConversation } from "@/components/mock/ReviewConversation";
 import { LEVEL_LABEL } from "@/components/mock/labels";
@@ -37,6 +38,7 @@ export function MockClient({ bundle, bank, generic }: { bundle: WorkshopBundle; 
   const [finishedAtMs, setFinishedAtMs] = useState<number | null>(null);
   const lastSubmitted = useRef<ProjectFile[]>([]);
   const [now, setNow] = useState(0);
+  useWorkshopRecord(bundle.id, flow);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);

@@ -116,3 +116,12 @@ export function surprises(reqs: Requirement[], questions: ClarifyQuestion[], ask
   const known = knownRequirements(reqs, questions, asked);
   return reqs.filter((r) => r.phase === phase && r.hidden && !known.has(r.id));
 }
+
+/** Index of the last phase of the unbroken run of locked phases whose hidden tests all passed; -1 when the base did not. */
+export function passedPhase(s: FlowState): number {
+  const failed = s.phases.findIndex((p) => {
+    const { best, lockedAtMs } = s.records[p];
+    return lockedAtMs === null || !best || best.total === 0 || best.passed < best.total;
+  });
+  return failed === -1 ? s.phases.length - 1 : failed - 1;
+}
