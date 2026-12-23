@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CardView } from "@/components/BattleCard";
+import { DailyForge } from "@/components/forge/DailyForge";
 import { DECKS, deckIdFromSearch, getDeck } from "@/content/decks";
 import { rng, shuffleOptions, type AnswerResult } from "@/lib/battle/battle";
 import { isCorrect, type Card } from "@/lib/battle/cards";
@@ -13,6 +14,9 @@ const RUST = ["", "Dusty", "Rusty"] as const;
 
 export function ReviewClient() {
   const store = useRef<SaveStore | null>(null);
+  /** Latest save and the writes still running: answers are applied one after the other, so none overwrites another. */
+  const latest = useRef<SaveData | null>(null);
+  const writes = useRef<Promise<void>>(Promise.resolve());
   const [save, setSave] = useState<SaveData | null>(null);
   const [persist, setPersist] = useState<"ok" | "off">("ok");
   const [queue, setQueue] = useState<Card[] | null>(null);
@@ -53,6 +57,7 @@ export function ReviewClient() {
       if (!live) return;
       const now = Date.now();
       setNow(now);
+      latest.current = data;
       setSave(data);
       startDeck(deckIdFromSearch(window.location.search), data, now);
     })();
@@ -63,23 +68,35 @@ export function ReviewClient() {
 
   const card = queue?.[idx];
 
+  const record = useCallback(
+    (id: string, ok: boolean) => {
+      const apply = (d: SaveData) => recordAnswer(d.srs, id, ok, Date.now());
+      writes.current = writes.current.then(async () => {
+        const before = latest.current;
+        if (!before) return;
+        let after = structuredClone(before);
+        apply(after);
+        if (store.current && persist === "ok") {
+          try {
+            after = await updateSave(store.current, before, apply, Date.now());
+          } catch {
+            setPersist("off");
+          }
+        }
+        latest.current = after;
+        setSave(after);
+      });
+    },
+    [persist],
+  );
+
   const submit = useCallback(() => {
     if (!card || result || selected.length === 0 || !save) return;
     const ok = isCorrect(card, selected);
     setResult({ correct: ok, damageToFoe: 0, damageToPlayer: 0, explain: card.explain });
     if (ok) setRight((n) => n + 1);
-    const s = store.current;
-    const apply = (d: SaveData) => recordAnswer(d.srs, card.id, ok, Date.now());
-    if (s && persist === "ok") {
-      void updateSave(s, save, apply, Date.now())
-        .then(setSave)
-        .catch(() => setPersist("off"));
-    } else {
-      const next = structuredClone(save);
-      apply(next);
-      setSave(next);
-    }
-  }, [card, result, selected, save, persist]);
+    record(card.id, ok);
+  }, [card, result, selected, save, record]);
 
   const next = () => {
     setSelected([]);
@@ -112,11 +129,12 @@ export function ReviewClient() {
         <Link href="/" className="px-btn px-4 py-3">Menu</Link>
       </header>
       {persist === "off" && <p className="panel p-2 text-xs text-white/70">Progress cannot be saved in this browser; reviews will not persist.</p>}
-      <nav className="flex gap-2" aria-label="Deck">
+      {save && <DailyForge srs={save.srs} now={now} onAnswer={record} />}
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Deck">
         {DECKS.map((d) => (
           <button
             key={d.id}
-            className={`px-btn flex-1 px-3 py-3 text-sm ${d.id === deckId ? "px-btn-primary" : ""}`}
+            className={`px-btn min-h-11 px-2 py-2 text-sm ${d.id === deckId ? "px-btn-primary" : ""}`}
             aria-pressed={d.id === deckId}
             disabled={!save}
             onClick={() => save && startDeck(d.id, save, Date.now())}

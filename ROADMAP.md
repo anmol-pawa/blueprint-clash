@@ -63,7 +63,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
 - [x] C3. **SRS and mastery with rust; the Daily Review** (GDD §6).
   - [x] C3a. Pure `lib/srs/` scheduler, mastery states, rust, queue builder, with tests.
   - [x] C3b. `/review` page (spaced cards, mastery summary, rust), battle misses feed the SRS.
-  - [ ] C3c. Daily Review extras once their modes exist: one estimation (Fermi Forge), one micro-Siege, one past-LLD review question; rust on Patternling sprites.
+  - [ ] C3c. Daily Review extras once their modes exist.
+    - [x] C3c1. One estimation a day from Fermi Forge, spaced like a card (landed with D7b).
+    - [ ] C3c2. One review question on a past LLD problem (from the `lib/mock` banks, for workshops the player has passed); rust on Patternling sprites.
+    - [ ] C3c3. One micro-Siege (blocked on D5).
 - [x] C4. **SOLID Square** (CUR L2): art (district tiles, 2 trainers, a master, a backdrop), lessons, 40 cards, 8 refactor exercises, a gym.
   - [x] C4a. 43-card SOLID Square deck (`content/cards/solid-square.ts`) verified by `content:verify` (predict cards run natively).
   - [x] C4b. Wire the deck: district battle route, SRS deck selection on `/review`, tests.
@@ -259,7 +262,7 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
 - [ ] D6. **Systemling art:** 15 component creatures (64×64, full animation sets), in batches of 4–5 per run.
 - [ ] D7. **Fermi Forge** (GDD §5.7) with estimation solvers and tests, plus numbers cards.
   - [x] D7a. Pure `lib/forge/` (seeded variants, quantity parser, tolerance grading with named mistakes, stars), six scenarios (URL shortener, nines, chat, photo sharing, news feed, live stream) and the `/forge-estimates` pages; best stars saved (save v4); desktop + iPhone 14 screenshots. Done ahead of C14c2: it is the first playable system-design mode and unblocks part of C3c.
-  - [ ] D7b. Numbers cards in Daily Review (powers of two, approximate latencies with the date checked, nines to downtime), values from solvers where they can be computed; then the "one estimation" half of C3c.
+  - [x] D7b. Numbers cards in Daily Review (powers of two, approximate latencies with the date checked, nines to downtime), values from solvers where they can be computed; then the "one estimation" half of C3c.
   - [ ] D7c. Forge art: a drawn, animated forge scene and hammer strike on a hit or miss, reduced-motion aware.
   - [ ] D7d. More scenarios (rate limiter, search autocomplete, object storage, ad-click aggregation, Bloom filter sizing), including shard-count steps.
 

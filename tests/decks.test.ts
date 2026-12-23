@@ -41,5 +41,6 @@ describe("battle scenes", () => {
     expect(getDeck("creational-foundry").scene).toBe("foundry");
     expect(getDeck("structural-bridges").scene).toBe("bridges");
     expect(getDeck("behavioural-theatre").scene).toBe("theatre");
+    expect(getDeck("fermi-numbers").scene).toBe("foundry");
   });
 });

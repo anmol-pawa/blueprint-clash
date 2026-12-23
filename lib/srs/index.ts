@@ -29,6 +29,11 @@ export function reviewCard(card: SrsCard | undefined, correct: boolean, now: num
   return { due: now + intervalDays * DAY_MS, intervalDays, ease: Math.min(MAX_EASE, +(c.ease + 0.05).toFixed(2)), reps, lapses: c.lapses };
 }
 
+/** When the card was last answered, read back from its schedule (holds for every card written by an unassisted `reviewCard`). */
+export function lastAnsweredAt(card: SrsCard): number {
+  return card.due - (card.reps === 0 ? RELEARN_MS : card.intervalDays * DAY_MS);
+}
+
 /** Seen (answered wrong, relearning) → Learning (1-2 successes) → Practiced (3+) → Mastered (21+ days) → Ingrained (60+ days). */
 export function masteryState(card: SrsCard | undefined): MasteryState {
   if (!card) return "unseen";

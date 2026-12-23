@@ -84,3 +84,9 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Why: ROUTINE_V2 coverage check. System design had simulator models but no player-facing mode, while the mocks without their own bank already work with the general question pool. The first unchecked box (C3c) is also blocked on Fermi Forge.
 - Alternatives: C14c2 (lower marginal value per run); D3f (one more simulator model, still nothing to play); the Siege UI (blocked on D4).
 - Model choices: later estimates use the solved value, not the player's; whole-number answers accept one either side; save schema v4 adds `forge` records with a migration from v3.
+
+## 2026-12-23 - D7b (numbers cards and the daily estimate) ahead of C14c2
+- What: did D7b, which unblocked the first unchecked box (C3c), and split C3c into C3c1 to C3c3. C3c2 turned out not to be blocked any more: the mock review banks exist.
+- Model choices: a daily estimate is an SRS card with the id `forge:<scenario>.<step>`, so there is no save schema change. "Done today" is read back from the card's schedule. Only a first-try hit counts as remembered; a second-try hit returns like a miss, because the hint gave the method away.
+- Latency figures: rounded (100 ns memory, 100 us NVMe, 0.5 ms in a zone, 1 ms across zones), labelled approximate and dated. Checked against drive datasheets and published cloud measurements; memory and same-zone figures rest on thinner evidence, so cards ask for order and ratio, not exact values.
+- Alternatives: a separate daily record in the save (a migration for one date); a whole scenario per day (too long for a 10-minute review); C14c2 (lower value while H1 had no cards).
