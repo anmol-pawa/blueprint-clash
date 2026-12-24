@@ -1,5 +1,6 @@
 import { sfx } from "@/game/audio/synth";
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
+import { CAVERNS_FRAMES, CAVERNS_H, CAVERNS_W, cavernsRGBA } from "./cavernsArt";
 import { PixelSprite } from "@/game/sprites/texture";
 import type { SpriteDef } from "@/game/sprites/pixel";
 import type { BattleScene } from "@/lib/battle/scene";
@@ -49,7 +50,7 @@ export class BattleStage {
     this.host.appendChild(this.app.canvas);
     this.app.canvas.style.imageRendering = "pixelated";
     this.app.stage.addChild(this.root);
-    this.root.addChild(this.scene === "solid-square" ? this.solidSquareBackdrop() : this.scene === "foundry" ? this.foundryBackdrop() : this.scene === "bridges" ? this.bridgesBackdrop() : this.scene === "docks" ? this.docksBackdrop() : this.scene === "theatre" ? this.theatreBackdrop() : this.backdrop());
+    this.root.addChild(this.scene === "solid-square" ? this.solidSquareBackdrop() : this.scene === "foundry" ? this.foundryBackdrop() : this.scene === "bridges" ? this.bridgesBackdrop() : this.scene === "docks" ? this.docksBackdrop() : this.scene === "theatre" ? this.theatreBackdrop() : this.scene === "caverns" ? this.cavernsBackdrop() : this.backdrop());
     this.foe = new PixelSprite(this.foeDef, 1);
     this.player = new PixelSprite(this.playerDef, 1);
     this.foe.position.set(FOE_HOME.x + 140, FOE_HOME.y);
@@ -347,6 +348,28 @@ export class BattleStage {
     return c;
   }
 
+  /** Cache Caverns: painted frames of a crystal cave; one still frame under reduced motion. */
+  private cavernsBackdrop(): Container {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const textures = Array.from({ length: still ? 1 : CAVERNS_FRAMES }, (_, f) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = CAVERNS_W;
+      canvas.height = CAVERNS_H;
+      canvas.getContext("2d")!.putImageData(new ImageData(cavernsRGBA(f), CAVERNS_W, CAVERNS_H), 0, 0);
+      const tex = Texture.from(canvas);
+      tex.source.scaleMode = "nearest";
+      return tex;
+    });
+    const sprite = new Sprite(textures[0]);
+    let clock = 0;
+    this.animateBackdrop = (dt) => {
+      clock += dt;
+      sprite.texture = textures[Math.floor(clock * 3) % textures.length];
+    };
+    return sprite;
+  }
+  private animateBackdrop?: (dt: number) => void;
+
   private update(dt: number): void {
     if (this.frozen > 0) {
       this.frozen -= dt;
@@ -360,6 +383,7 @@ export class BattleStage {
         t.done();
       }
     }
+    this.animateBackdrop?.(dt);
     this.player.update(dt);
     this.foe.update(dt);
     if (this.shake > 0.05) {

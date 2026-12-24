@@ -1373,3 +1373,13 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed that a wrong pick made rust vanish; a missed Patternling now stays rusty.
 - Known gaps: problems solved before today were not recorded; mock scorecards are still not saved; a mock played to the end in a browser is still untested.
 - Next: C14c2 (review banks for `ride-sharing`, `food-delivery`, `hotel-booking`, `shopping-cart`), as C3c3 waits for the Siege.
+
+## 2026-12-24: E4a Cache Caverns, the first system-design district with content
+- Start-of-run hygiene: lock was free, main green (CI and Pages), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: system-design topics H2 to H12 had no cards or lessons, so E4 was split into E4a to E4d and E4a done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/cache-caverns.ts`: 42 cards on where to cache, write patterns, invalidation races, stampedes, eviction and hit-ratio maths. Playable at `/battle?deck=cache-caverns` (home tile) and in the Daily Review. Figures come from solvers.
+- New `lib/sim/stampede.ts` and `stampedeSim.ts`: rebuilds after one expiry with no protection, with merging per server and with probabilistic early refresh.
+- New backdrop `game/battle/cavernsArt.ts`: a painted crystal cave with a niche of stored chests, moving water, drips, a lantern and glints; a still frame under reduced motion.
+- Tests: `tests/sim-stampede.test.ts` checks the closed forms against the simulator; `tests/cache-cards.test.ts` pins eight answers worked by hand, checks the quoted LRU hit ratios against an exact LRU simulation, and fails if the right option is too often the longest one (it was on 27 of 42 cards in the first draft, now under 40 %).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (62 files, 1227 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass (131 tests, under 6 minutes). `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export at 1280x900, iPhone 14 and with reduced motion: a battle played to the end on each (a defeat, answering at random), plus the Daily Review picker and the home tile. No console errors, no horizontal overflow.
+- Known gaps: the foe is still the recoloured Draftling; no lessons, trainers, tiles or boss for the district yet; the stampede model does not slow the rebuild under load. The length check covers only this deck: older decks may have the same giveaway.
+- Next: E4b (a lesson format for system design, then the caching lessons), or C14c2.
