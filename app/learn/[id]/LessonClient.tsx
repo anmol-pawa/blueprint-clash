@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useLessonDone } from "@/components/lessons/useLessonDone";
 import { Prose } from "@/components/Prose";
 import type { Lesson } from "@/lib/lessons/model";
-import { indexedDbSaveStore, loadSave, updateSave, type SaveStore } from "@/lib/save/store";
 
 function Code({ title, code, tone }: { title: string; code: string; tone: string }) {
   return (
@@ -14,42 +13,8 @@ function Code({ title, code, tone }: { title: string; code: string; tone: string
   );
 }
 
-export function LessonClient({ lesson, nextId }: { lesson: Lesson; nextId: string | null }) {
-  const store = useRef<SaveStore | null>(null);
-  const [done, setDone] = useState(false);
-  const [persist, setPersist] = useState(true);
-
-  useEffect(() => {
-    let live = true;
-    void (async () => {
-      try {
-        store.current = indexedDbSaveStore();
-        const { data, warning } = await loadSave(store.current, Date.now());
-        if (!live) return;
-        setDone(data.lessonsDone.includes(lesson.id));
-        if (warning) setPersist(false);
-      } catch {
-        if (live) setPersist(false);
-      }
-    })();
-    return () => {
-      live = false;
-    };
-  }, [lesson.id]);
-
-  const markDone = async () => {
-    setDone(true);
-    const s = store.current;
-    if (!s || !persist) return;
-    try {
-      const { data } = await loadSave(s, Date.now());
-      await updateSave(s, data, (d) => {
-        if (!d.lessonsDone.includes(lesson.id)) d.lessonsDone.push(lesson.id);
-      }, Date.now());
-    } catch {
-      setPersist(false);
-    }
-  };
+export function LessonClient({ lesson, deckId, nextId }: { lesson: Lesson; deckId: string; nextId: string | null }) {
+  const { done, persist, markDone } = useLessonDone(lesson.id);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4 p-3">
@@ -86,7 +51,7 @@ export function LessonClient({ lesson, nextId }: { lesson: Lesson; nextId: strin
         <button onClick={() => void markDone()} disabled={done} className="px-btn px-btn-primary min-h-12 flex-1 px-3">
           {done ? "Learned ✓" : "Mark as learned"}
         </button>
-        <Link href="/battle?deck=solid-square" className="px-btn flex min-h-12 flex-1 items-center justify-center px-3 text-center">Drill with cards</Link>
+        <Link href={`/battle?deck=${deckId}`} className="px-btn flex min-h-12 flex-1 items-center justify-center px-3 text-center">Drill with cards</Link>
         {nextId && <Link href={`/learn/${nextId}`} className="px-btn flex min-h-12 flex-1 items-center justify-center px-3">Next lesson</Link>}
       </footer>
       {!persist && <p className="text-xs text-white/50">Progress is not being saved in this browser.</p>}

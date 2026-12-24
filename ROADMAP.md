@@ -275,7 +275,7 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
 - [ ] E3. Load Balancer Junction (H3)
 - [ ] E4. Cache Caverns (H4), with the *Thundering Herd* boss
   - [x] E4a. Concept deck `content/cards/cache-caverns.ts` (42 cards over placement, patterns, invalidation, stampedes, eviction and hit-ratio maths, in battles and the Daily Review), the stampede model `lib/sim/stampede.ts` with its simulator, and the crystal-cave battle backdrop. Done ahead of C14c2: the first system-design district with content.
-  - [ ] E4b. Lesson format for system design (the current `Lesson` needs C++ before/after programs): requirement, options, the deciding factor, a figure from the simulator, what breaks at 10x; then the H4 lessons (patterns, invalidation races, stampedes, hit ratio).
+  - [x] E4b. Lesson format for system design (`lib/lessons/system.ts`): requirement, prediction, options with costs, the deciding factor, figures from a solver (chart, bars, step-through race, table), what breaks at 10x; the four H4 lessons (patterns, invalidation races, stampedes, hit ratio); the write-pattern load model and the exhaustive race checker. Lessons for the other districts can now be written.
   - [ ] E4c. Cavern tiles, trainers and master, and the *Thundering Herd* boss (96x96); a trainer duel and the master fight.
   - [ ] E4d. Siege levels and boss wave (blocked on D5), plus a cache-sizing Fermi set.
 - [ ] E5. Data Vaults (H5)

@@ -44,6 +44,11 @@ export function getDeck(id: string | null | undefined): Deck {
   return DECKS.find((d) => d.id === id) ?? DECKS.find((d) => d.id === DEFAULT_DECK_ID)!;
 }
 
+/** The deck that drills a card topic prefix such as "H4.stampede", for the link at the end of a lesson. */
+export function deckForTopic(prefix: string): Deck {
+  return DECKS.find((d) => d.cards.some((c) => c.topic.startsWith(prefix))) ?? getDeck(null);
+}
+
 /** Reads `?deck=` from a location search string such as `?deck=solid-square`. */
 export function deckIdFromSearch(search: string): string {
   return getDeck(new URLSearchParams(search).get("deck")).id;

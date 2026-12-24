@@ -103,3 +103,11 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Order: E4 before E1 to E3, because every number on the cards could come from an existing solver. E4b (a lesson format for system design) unblocks lessons for every other district.
 - Model choices: the stampede model keeps the rebuild time constant under load, so its counts are a lower bound; the cards say so. The hit-ratio cards use 20,000 keys to stay cheap while the page loads.
 - Alternatives: C14c2; D3f and D4 (still nothing to play); a deck without a backdrop of its own (the two newest decks already borrow one).
+
+## 2026-12-24 - E4b (system design lessons) ahead of C14c2
+- What: a separate `SystemLesson` type and four caching lessons, instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. System design still had no lessons, and the format unblocks them for every other district. C3c3 waits for the Siege.
+- Model choices: invalidation races are checked by walking every order of a few atomic steps, so "can this end stale?" is an exhaustive answer for that small cast, not an opinion. The lessons say what the model leaves out (evictions, replica reads). The write-pattern loads assume memory for every key and steady state.
+- The player predicts before the explanation opens; it can be skipped, and is not asked again once a lesson is learned. The prediction is not graded into the SRS: the cards do that.
+- Figures are solved at build time and sent as plain points, so the lesson pages load no simulator.
+- Alternatives: extending `Lesson` with optional C++ fields (every reader would need to handle both shapes); charts with sliders that run the model live (worth adding once the Siege exists); C14c2.

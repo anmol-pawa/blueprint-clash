@@ -10,7 +10,7 @@ interface Row {
   oneLiner: string;
 }
 
-export function LearnIndex({ lessons }: { lessons: Row[] }) {
+export function LearnIndex({ sections }: { sections: { id: string; title: string; blurb: string; lessons: Row[] }[] }) {
   const [done, setDone] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
@@ -32,19 +32,31 @@ export function LearnIndex({ lessons }: { lessons: Row[] }) {
         <h1 className="font-display text-2xl text-[var(--accent)]">Lessons</h1>
         <Link href="/" className="px-btn flex min-h-11 items-center px-3 text-sm">Home</Link>
       </header>
-      <p className="text-sm text-white/70">Each lesson: the smell, a C++ before and after, how to say it in an interview, and what over-applying it costs. Then drill it with cards.</p>
-      <ul className="flex flex-col gap-2">
-        {lessons.map((l) => (
-          <li key={l.id}>
-            <Link href={`/learn/${l.id}`} className="px-btn flex min-h-12 flex-col items-start gap-1 p-3 text-left">
-              <span className="text-sm text-[var(--accent-2)]">
-                {l.level} · {l.title} {done.includes(l.id) ? "✓" : ""}
-              </span>
-              <span className="text-xs text-white/70">{l.oneLiner}</span>
-            </Link>
-          </li>
+      <nav className="flex gap-2" aria-label="Lesson groups">
+        {sections.map((s) => (
+          <a key={s.id} href={`#${s.id}`} className="px-btn flex min-h-11 flex-1 items-center justify-center px-3 text-center text-sm">{s.title}</a>
         ))}
-      </ul>
+      </nav>
+      {sections.map((s) => (
+        <section key={s.id} id={s.id} className="flex scroll-mt-3 flex-col gap-2">
+          <h2 className="font-display mt-2 text-xl text-[var(--accent-2)]">
+            {s.title} <span className="text-sm text-white/60">{s.lessons.filter((l) => done.includes(l.id)).length} of {s.lessons.length} learned</span>
+          </h2>
+          <p className="text-sm text-white/70">{s.blurb}</p>
+          <ul className="flex flex-col gap-2">
+            {s.lessons.map((l) => (
+              <li key={l.id}>
+                <Link href={`/learn/${l.id}`} className="px-btn flex min-h-12 flex-col items-start gap-1 p-3 text-left">
+                  <span className="text-sm text-[var(--accent-2)]">
+                    {l.level} · {l.title} {done.includes(l.id) ? "✓" : ""}
+                  </span>
+                  <span className="text-xs text-white/70">{l.oneLiner}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
   );
 }
