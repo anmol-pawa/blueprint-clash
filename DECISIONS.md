@@ -96,3 +96,10 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Rust: a Patternling is an SRS card (`duel:<id>`) reviewed by the first pick of a design duel, with no save schema change. Alternatives: deriving rust from the concept decks (cards carry topics, not a pattern each) or from mastery points (they have no date).
 - Drawing: rust is a pure recolour of the existing frames (`game/sprites/rust.ts`), so all 21 creatures get it with no extra art. Alternative: hand-drawn rusty variants (42 more sheets).
 - Scope: 16 design problems were added because only 5 of the 21 Patternlings had one, so the other 16 could never rust or be befriended in a duel. Several briefs are arguable (Strategy or Template Method, Observer or Mediator); the runner-up gets its own explanation of when it would win.
+
+## 2026-12-24 - E4a (Cache Caverns deck) ahead of C14c2
+- What: split E4 into E4a to E4d and did E4a (concept deck, stampede model, battle backdrop) instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. System-design topics H2 to H12 had no cards and no lessons at all, while the simulator already had tested cache models to draw on. The mocks without their own bank already work with the general question pool. Caching comes up in most system design rounds, so it went first.
+- Order: E4 before E1 to E3, because every number on the cards could come from an existing solver. E4b (a lesson format for system design) unblocks lessons for every other district.
+- Model choices: the stampede model keeps the rebuild time constant under load, so its counts are a lower bound; the cards say so. The hit-ratio cards use 20,000 keys to stay cheap while the page loads.
+- Alternatives: C14c2; D3f and D4 (still nothing to play); a deck without a backdrop of its own (the two newest decks already borrow one).

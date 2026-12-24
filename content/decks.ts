@@ -8,6 +8,7 @@ import { BEHAVIOURAL_THEATRE_DECK } from "./cards/behavioural-theatre";
 import { MODELLING_DECK } from "./cards/modelling";
 import { CONCURRENCY_DOCKS_DECK } from "./cards/concurrency-docks";
 import { FERMI_NUMBERS_DECK } from "./cards/fermi-numbers";
+import { CACHE_CAVERNS_DECK } from "./cards/cache-caverns";
 
 /** A district concept deck. Card ids are globally unique, so one SRS map serves every deck. */
 export interface Deck {
@@ -33,6 +34,7 @@ export const DECKS: readonly Deck[] = [
   { id: "concurrency-docks", title: "Concurrency Docks", district: "Threads, mutexes, condition variables, atomics, deadlock and thread pools", cards: CONCURRENCY_DOCKS_DECK, scene: "docks" },
   // The estimation district (H1) borrows the Foundry's furnaces until it has its own art (D7c, E1).
   { id: "fermi-numbers", title: "Numbers to Know", district: "Powers of two, conversions, latency and nines", cards: FERMI_NUMBERS_DECK, scene: "foundry" },
+  { id: "cache-caverns", title: "Cache Caverns", district: "Where to cache, write patterns, invalidation, stampedes, eviction and hit ratios", cards: CACHE_CAVERNS_DECK, scene: "caverns" },
 ];
 
 export const DEFAULT_DECK_ID = "old-town";
