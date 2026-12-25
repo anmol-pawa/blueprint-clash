@@ -30,7 +30,17 @@ const bar = (label: string, l: { reads: number; writes: number }, note?: string)
 });
 
 // ---- Races -------------------------------------------------------------------------------------------------
-const race = (label: string, setup: RaceSetup, verdict: string) => ({ label, startCache: setup.cached ? 0 : null, events: exploreRaces(setup).witness!, verdict });
+const versionName = (v: number | null) => (v === null ? "empty" : v === 0 ? "old value" : `version ${v}`);
+const raceStores = (db: number, cache: number | null) => {
+  const stale = cache !== null && cache < db;
+  return [{ name: "Database", value: versionName(db) }, { name: "Cache", value: versionName(cache) + (stale ? " (stale)" : ""), bad: stale }];
+};
+const race = (label: string, setup: RaceSetup, verdict: string) => ({
+  label,
+  start: raceStores(0, setup.cached ? 0 : null),
+  events: exploreRaces(setup).witness!.map((e) => ({ actor: e.actor, text: e.text, stores: raceStores(e.db, e.cache) })),
+  verdict,
+});
 const PROTOCOLS: [RaceProtocol, string][] = [
   ["delete-first", "Delete, then commit"],
   ["delete-after", "Commit, then delete"],

@@ -1,5 +1,3 @@
-import type { RaceEvent } from "@/lib/sim/cacheRace";
-
 /** A line chart with labelled ticks. Values come from a solver; `log` axes need positive data. */
 export interface CurveFigure {
   kind: "curve";
@@ -38,11 +36,18 @@ export interface BarsFigure {
   caption: string;
 }
 
+/** What one store holds at some point of a run. `bad` marks a value that is wrong. */
+export interface StoreState {
+  name: string;
+  value: string;
+  bad?: boolean;
+}
+
 /** A run of concurrent steps that the player walks through one at a time. */
 export interface RaceFigure {
   kind: "race";
   title: string;
-  runs: { label: string; startCache: number | null; events: RaceEvent[]; verdict: string }[];
+  runs: { label: string; start: StoreState[]; events: { actor: string; text: string; stores: StoreState[] }[]; verdict: string }[];
   caption: string;
 }
 
@@ -122,6 +127,7 @@ export function validateSystemLessons(lessons: readonly SystemLesson[]): string[
       if (f.kind === "bars" && f.rows.some((r) => r.values.length !== f.parts.length)) err(`${f.title}: bars and parts differ`);
       if (f.kind === "matrix" && f.rows.some((r) => r.cells.length !== f.columns.length)) err(`${f.title}: cells and columns differ`);
       if (f.kind === "race" && f.runs.some((r) => r.events.length === 0)) err(`${f.title}: an empty run`);
+      if (f.kind === "race" && f.runs.some((r) => r.events.some((e) => e.stores.length !== r.start.length))) err(`${f.title}: stores come and go during a run`);
     }
   }
   return errs;

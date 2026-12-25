@@ -25,6 +25,9 @@ describe("system design lessons", () => {
   it("cover the Shard Archipelago topics", () => {
     expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H6").map((l) => l.id)).toEqual(["shard-partition-key", "shard-rebalancing", "shard-hot-key", "shard-cross-shard"]);
   });
+  it("cover the Replication Mirrors topics", () => {
+    expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H7").map((l) => l.id)).toEqual(["replica-lag", "replica-failover", "replica-split-brain", "replica-quorums"]);
+  });
   it("every lesson of both kinds drills a deck that has its topic", () => {
     for (const l of [...ALL_LESSONS, ...ALL_SYSTEM_LESSONS]) expect(deckForTopic(l.cardTopic).cards.some((c) => c.topic.startsWith(l.cardTopic)), l.id).toBe(true);
     expect(deckForTopic("H4.stampede").id).toBe("cache-caverns");

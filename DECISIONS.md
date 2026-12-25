@@ -119,3 +119,10 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Fixed partitions are presented as an equal of the ring, not a footnote: the deciding factor is who changes the set of nodes, and how often.
 - Art: the canvas, dithering and noise of the caverns moved to `game/battle/paint.ts`. The caverns were compared with the version before, pixel by pixel, and did not change.
 - Alternatives: C14c2; E4c (cavern trainers and boss: depth in a district that already teaches, while eleven others had nothing); H7 replication next, for which the solvers are also ready.
+
+## 2026-12-25 - E7a (Replication Mirrors deck, lessons and backdrop) ahead of C14c2
+- What: split E7 into E7a to E7d and did E7a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Replication, quorums and consistency had no cards or lessons, and they come up in most system design rounds. The lag, failover and quorum models were already tested. C3c3 waits for the Siege.
+- Model choices: split brain is checked by walking every order of a few atomic steps, as in the caching races, so "can an order get lost?" is an exhaustive answer for that small cast. It shows a gap that many explanations skip: comparing terms on writes is not enough unless the new leader announces its term before it reads.
+- `RaceFigure` now lists named stores per step instead of a database and a cache. Alternative: a second figure type with a copy of the same controls.
+- Alternatives: C14c2; D3f with H11 (retries and circuit breakers: their models do not exist yet); E4c or E6c (bosses for districts that already teach).

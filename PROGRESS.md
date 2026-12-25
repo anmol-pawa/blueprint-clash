@@ -1407,3 +1407,16 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed a table headed "Protocol" in every lesson, a clipped axis label, a line that started below its chart, a banner that cut off the crystals, and the right prediction listed first in three of four lessons. All fixed; the line below its chart and the order of predictions are now covered by checks.
 - Known gaps: resharding without downtime has cards but no lesson; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
 - Next: E6b, or cards and lessons for H7 (replication: its solvers are ready), or C14c2.
+
+## 2026-12-25: E7a Replication Mirrors: cards, lessons, split-brain checker and backdrop
+- Start-of-run hygiene: lock was free, main green (CI and Pages), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: replication, quorums and consistency had tested models but no cards or lessons, so E7 was split into E7a to E7d and E7a done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/replication-mirrors.ts`: 41 cards on lag, failover, quorums, write conflicts, consistency models and maths. Playable at `/battle?deck=replication-mirrors` (home tile) and in the Daily Review.
+- Four lessons in `content/system-lessons/replication-mirrors.ts`: replication lag, who confirms a write, split brain and fencing, quorums.
+- New `lib/sim/fencing.ts`: every order of the steps of a replaced leader, the failover and the new leader, under four protocols. Only the one where the new leader announces its term before it reads never loses a confirmed order.
+- The step-through figure now takes any named stores and gives three actors a lane each. The caching lesson uses it with the same content as before.
+- New backdrop `game/battle/mirrorsArt.ts`: a lighthouse on a mountain lake under an aurora, reflected in the water, with two tall mirrors that show its beacon one and two frames late.
+- Tests: `tests/sim-fencing.test.ts` (run counts and losses worked by hand) and `tests/replication-content.test.ts` (answers and lesson numbers worked by hand; the right option may be neither the longest nor the shortest too often).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (68 files, 1273 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass (131 tests). `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export at 1280x900, iPhone 14 and with reduced motion: all four lessons, both bad runs stepped to the end, a lesson marked as learned, and a battle lost on each. No console errors, no horizontal overflow.
+- The screenshots showed a banner that cut off the lighthouse, a table header that broke in the wrong place on the phone, and two actors sharing a lane. All fixed.
+- Known gaps: conflicts and consistency models have cards but no lesson; the split-brain model has one late write and a store that never fails; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
+- Next: E7b, or cards and lessons for H8 (messaging: its queue model is ready), or C14c2.

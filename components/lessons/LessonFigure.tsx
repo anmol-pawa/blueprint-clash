@@ -115,8 +115,6 @@ function Bars({ figure: f }: { figure: BarsFigure }) {
   );
 }
 
-const versionName = (v: number | null) => (v === null ? "empty" : v === 0 ? "old value" : `version ${v}`);
-
 function Store({ name, value, tone }: { name: string; value: string; tone: string }) {
   return (
     <div className={`flex-1 rounded border-2 bg-[#071027] p-2 text-center ${tone}`}>
@@ -129,11 +127,10 @@ function Store({ name, value, tone }: { name: string; value: string; tone: strin
 function Race({ figure: f }: { figure: RaceFigure }) {
   const [run, setRun] = useState(0);
   const [step, setStep] = useState(0);
-  const { events, startCache, verdict } = f.runs[run];
-  const now = step === 0 ? { db: 0, cache: startCache } : events[step - 1];
+  const { events, start, verdict } = f.runs[run];
+  const now = step === 0 ? start : events[step - 1].stores;
   const actors = [...new Set(events.map((e) => e.actor))];
   const over = step === events.length;
-  const stale = now.cache !== null && now.cache < now.db;
   return (
     <Frame title={f.title} caption={f.caption}>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a run">
@@ -142,14 +139,13 @@ function Race({ figure: f }: { figure: RaceFigure }) {
         ))}
       </div>
       <div className="mt-3 flex gap-2">
-        <Store name="Database" value={versionName(now.db)} tone="border-slate-500" />
-        <Store name="Cache" value={versionName(now.cache) + (stale ? " (stale)" : "")} tone={stale ? "border-red-400 text-red-200" : "border-slate-500"} />
+        {now.map((s) => <Store key={s.name} name={s.name} value={s.value} tone={s.bad ? "border-red-400 text-red-200" : "border-slate-500"} />)}
       </div>
       <ol className="mt-3 flex flex-col gap-1.5">
         {events.map((e, i) => {
           const lane = actors.indexOf(e.actor);
           return (
-            <li key={i} className={`w-[86%] rounded-r border-l-4 bg-white/5 px-2 py-1.5 text-sm ${lane ? "self-end" : ""} ${i < step ? "" : "opacity-25"} ${i === step - 1 ? "bg-white/15" : ""}`} style={{ borderColor: SERIES[lane] }} aria-hidden={i >= step}>
+            <li key={i} className={`${actors.length > 2 ? "w-[78%]" : "w-[86%]"} rounded-r border-l-4 bg-white/5 px-2 py-1.5 text-sm ${lane === 0 ? "" : lane === actors.length - 1 ? "self-end" : "self-center"} ${i < step ? "" : "opacity-25"} ${i === step - 1 ? "bg-white/15" : ""}`} style={{ borderColor: SERIES[lane] }} aria-hidden={i >= step}>
               <strong>{e.actor}</strong> {i < step ? e.text : "…"}
             </li>
           );
