@@ -280,6 +280,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [ ] E4d. Siege levels and boss wave (blocked on D5), plus a cache-sizing Fermi set.
 - [ ] E5. Data Vaults (H5)
 - [ ] E6. Shard Archipelago (H6), with the *Hot Key Hydra* boss
+  - [x] E6a. Concept deck `content/cards/shard-archipelago.ts` (38 cards over partition keys, consistent hashing, hot keys, cross-shard work, resharding and maths), four lessons (partition key, rebalancing, hot keys, cross-shard queries), the planning model `lib/sim/shardPlan.ts`, and the sunset archipelago backdrop on a shared painter. Done ahead of C14c2 (coverage).
+  - [ ] E6b. A lesson on resharding without downtime, with the copy race as a step-through figure (extend the race checker of `lib/sim/cacheRace.ts` or write a sibling).
+  - [ ] E6c. Island tiles, trainers and master, and the *Hot Key Hydra* boss (96x96); a trainer duel and the master fight.
+  - [ ] E6d. Siege levels and boss wave (blocked on D5), plus a shard-count Fermi set (see D7d).
 - [ ] E7. Replication Mirrors (H7), with the *Split-Brain Twins* boss
 - [ ] E8. Message Harbor (H8)
 - [ ] E9. API Forge (H9)

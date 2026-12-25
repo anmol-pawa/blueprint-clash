@@ -165,6 +165,7 @@ If a crash must not leave an old value behind either, let the database drive the
       {
         kind: "matrix",
         title: "Can an old value stay until it expires?",
+        rowHeader: "Protocol",
         columns: ["Everyone finishes", "A writer crashes midway"],
         rows: PROTOCOLS.map(([p, label]) => ({ label, cells: [verdict(p, false), verdict(p, true)] })),
         caption: "Every order of one reader with one or two writers was checked, starting with and without a cached value. The model assumes that nothing is evicted and that reads go to the primary database. A crash right after the commit leaves the old value behind in every protocol that commits first.",

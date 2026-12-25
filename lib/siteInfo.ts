@@ -68,6 +68,7 @@ export const PLAYABLE_MODES: readonly PlayableMode[] = [
   { href: "/forge-estimates", title: "Fermi Forge", blurb: "Size a system on the back of an envelope: traffic, storage, bandwidth, servers. Wrong turns are named, and every replay has new numbers." },
   { href: "/battle?deck=fermi-numbers", title: "Numbers to Know battle", blurb: "28 cards on powers of two, conversions, latency and nines: the figures to have ready before you estimate." },
   { href: "/battle?deck=cache-caverns", title: "Cache Caverns battle", blurb: "42 cards on caching: write patterns, invalidation races, stampedes, eviction and what a hit ratio is worth." },
+  { href: "/battle?deck=shard-archipelago", title: "Shard Archipelago battle", blurb: "38 cards on sharding: partition keys, consistent hashing, hot keys, cross-shard queries and moving data without downtime." },
   { href: "/refactor", title: "Refactor Arena", blurb: "Legacy C++ that works but smells: restructure it under a green test suite until the hidden goal tests pass, with a diff a reviewer can read." },
   { href: "/board", title: "Design Board drills", blurb: "Draw the classes for a short brief, tag who owns each responsibility, then compare with a reference." },
   { href: "/race", title: "Race Hunter", blurb: "Schedule threads step by step to break a program, then let the explorer check every interleaving of the fix." },

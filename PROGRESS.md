@@ -1395,3 +1395,15 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed two blank prediction options (a negative rotation, now covered by a test), dimmed answers and wrapped percentages in a table on the phone; all fixed.
 - Known gaps: predictions are not recorded; only Cache Caverns has a banner; the race model has no evictions or replica reads; the pages have no sliders.
 - Next: E4c (cavern tiles, trainers, master and the *Thundering Herd* boss), lessons for another district (H5 to H7 have the most ready solvers), or C14c2.
+
+## 2026-12-25: E6a Shard Archipelago: cards, lessons and backdrop
+- Start-of-run hygiene: lock was free, main green (CI and Pages), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: sharding had a tested model but no cards or lessons, so E6 was split into E6a to E6d and E6a done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/shard-archipelago.ts`: 38 cards on partition keys, consistent hashing, hot keys, cross-shard work, resharding and maths. Playable at `/battle?deck=shard-archipelago` (home tile) and in the Daily Review.
+- Four lessons in `content/system-lessons/shard-archipelago.ts`: partition key, adding a node, hot keys, queries without the key.
+- New `lib/sim/shardPlan.ts`: keys moved when mod N changes size, shards needed around a hot key, and capacity when some queries ask every shard.
+- New backdrop `game/battle/archipelagoArt.ts`: a sunset sea with crystal shards on islands joined by rope bridges, moving water, a courier boat and glints. The painting tools are now shared in `game/battle/paint.ts`; the Cache Caverns art is pixel-identical to before.
+- Tests: `tests/sim-shard-plan.test.ts` (every residue counted for sizes up to 24, hashed keys, a random run for the capacity formula) and `tests/shard-content.test.ts` (answers and lesson numbers worked by hand, the uneven ring against randomly built rings, answer length).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (66 files, 1259 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass. `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export at 1280x900, iPhone 14 and with reduced motion: all four lessons, a lesson marked as learned, the review picker, a battle lost on each, and one won on desktop with the right answers. No console errors, no horizontal overflow.
+- The screenshots showed a table headed "Protocol" in every lesson, a clipped axis label, a line that started below its chart, a banner that cut off the crystals, and the right prediction listed first in three of four lessons. All fixed; the line below its chart and the order of predictions are now covered by checks.
+- Known gaps: resharding without downtime has cards but no lesson; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
+- Next: E6b, or cards and lessons for H7 (replication: its solvers are ready), or C14c2.

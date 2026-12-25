@@ -50,6 +50,8 @@ export interface RaceFigure {
 export interface MatrixFigure {
   kind: "matrix";
   title: string;
+  /** What the rows are, above the first column. */
+  rowHeader: string;
   columns: string[];
   rows: { label: string; cells: { ok: boolean; text: string }[] }[];
   caption: string;
@@ -115,6 +117,7 @@ export function validateSystemLessons(lessons: readonly SystemLesson[]): string[
         const xs = f.series.flatMap((s) => s.points.map((p) => p[0])), ys = f.series.flatMap((s) => s.points.map((p) => p[1]));
         if (f.series.some((s) => s.points.length !== f.readouts.length || s.points.some((p, i) => p[0] !== f.series[0].points[i][0]))) err(`${f.title}: series do not share their x values`);
         if (![...xs, ...ys].every(Number.isFinite) || (f.xLog && Math.min(...xs) <= 0) || (f.yLog && Math.min(...ys) <= 0)) err(`${f.title}: values do not fit the axes`);
+        if (Math.min(...ys) < f.yTicks[0].at) err(`${f.title}: a line falls below the lowest tick, outside the chart`);
       }
       if (f.kind === "bars" && f.rows.some((r) => r.values.length !== f.parts.length)) err(`${f.title}: bars and parts differ`);
       if (f.kind === "matrix" && f.rows.some((r) => r.cells.length !== f.columns.length)) err(`${f.title}: cells and columns differ`);
@@ -127,6 +130,6 @@ export function validateSystemLessons(lessons: readonly SystemLesson[]): string[
 /** How far to rotate the prediction's options, so that the right one is not always first. Stable per lesson. */
 export function rotationFor(id: string, options: number): number {
   let h = 0x811c9dc5; // FNV-1a
-  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
+  for (const c of `predict:${id}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
   return ((h ^ (h >>> 16)) >>> 0) % options;
 }

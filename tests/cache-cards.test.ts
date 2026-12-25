@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CACHE_CAVERNS_DECK } from "@/content/cards/cache-caverns";
-import { CAVERNS_FRAMES, CAVERNS_H, CAVERNS_PALETTE, CAVERNS_W, paintCaverns } from "@/game/battle/cavernsArt";
+import { CAVERNS_FRAMES, CAVERNS_PALETTE, paintCaverns } from "@/game/battle/cavernsArt";
+import { SCENE_H, SCENE_W } from "@/game/battle/paint";
 import { validateCards } from "@/lib/battle/cards";
 import { zipfPopularity } from "@/lib/sim/cache";
 import { simulateLru } from "@/lib/sim/cacheSim";
@@ -56,7 +57,7 @@ describe("Cache Caverns backdrop", () => {
   it("paints every pixel from the palette, the same way every time", () => {
     for (let f = 0; f < CAVERNS_FRAMES; f++) {
       const px = paintCaverns(f);
-      expect(px.length).toBe(CAVERNS_W * CAVERNS_H);
+      expect(px.length).toBe(SCENE_W * SCENE_H);
       expect(px.every((v) => v < CAVERNS_PALETTE.length)).toBe(true);
       expect(paintCaverns(f)).toEqual(px);
     }

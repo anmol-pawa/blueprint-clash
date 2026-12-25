@@ -111,3 +111,11 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - The player predicts before the explanation opens; it can be skipped, and is not asked again once a lesson is learned. The prediction is not graded into the SRS: the cards do that.
 - Figures are solved at build time and sent as plain points, so the lesson pages load no simulator.
 - Alternatives: extending `Lesson` with optional C++ fields (every reader would need to handle both shapes); charts with sliders that run the model live (worth adding once the Siege exists); C14c2.
+
+## 2026-12-25 - E6a (Shard Archipelago deck, lessons and backdrop) ahead of C14c2
+- What: split E6 into E6a to E6d and did E6a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Of the system-design topics, only estimation and caching had cards, and only caching had lessons. Sharding comes up in most design rounds, and its placement model was already tested. C3c3 waits for the Siege.
+- Model choices: the hot-key figure uses the average over placements and spreads all other keys evenly, so real shards need headroom; a query that asks every shard counts as one full operation on each. Both are stated in the captions.
+- Fixed partitions are presented as an equal of the ring, not a footnote: the deciding factor is who changes the set of nodes, and how often.
+- Art: the canvas, dithering and noise of the caverns moved to `game/battle/paint.ts`. The caverns were compared with the version before, pixel by pixel, and did not change.
+- Alternatives: C14c2; E4c (cavern trainers and boss: depth in a district that already teaches, while eleven others had nothing); H7 replication next, for which the solvers are also ready.

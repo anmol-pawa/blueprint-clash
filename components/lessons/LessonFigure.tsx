@@ -172,7 +172,7 @@ function Matrix({ figure: f }: { figure: MatrixFigure }) {
       <table className="w-full border-collapse text-left text-sm">
         <thead>
           <tr className="align-bottom text-xs text-white/70">
-            <th className="py-1 pr-2 font-normal">Protocol</th>
+            <th className="py-1 pr-2 font-normal">{f.rowHeader}</th>
             {f.columns.map((c) => <th key={c} className="py-1 pr-2 font-normal">{c}</th>)}
           </tr>
         </thead>
