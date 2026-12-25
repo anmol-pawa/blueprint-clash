@@ -10,6 +10,7 @@ import { CONCURRENCY_DOCKS_DECK } from "./cards/concurrency-docks";
 import { FERMI_NUMBERS_DECK } from "./cards/fermi-numbers";
 import { CACHE_CAVERNS_DECK } from "./cards/cache-caverns";
 import { SHARD_ARCHIPELAGO_DECK } from "./cards/shard-archipelago";
+import { REPLICATION_MIRRORS_DECK } from "./cards/replication-mirrors";
 
 /** A district concept deck. Card ids are globally unique, so one SRS map serves every deck. */
 export interface Deck {
@@ -37,6 +38,7 @@ export const DECKS: readonly Deck[] = [
   { id: "fermi-numbers", title: "Numbers to Know", district: "Powers of two, conversions, latency and nines", cards: FERMI_NUMBERS_DECK, scene: "foundry" },
   { id: "cache-caverns", title: "Cache Caverns", district: "Where to cache, write patterns, invalidation, stampedes, eviction and hit ratios", cards: CACHE_CAVERNS_DECK, scene: "caverns" },
   { id: "shard-archipelago", title: "Shard Archipelago", district: "Partition keys, consistent hashing, hot keys, cross-shard queries and resharding", cards: SHARD_ARCHIPELAGO_DECK, scene: "archipelago" },
+  { id: "replication-mirrors", title: "Replication Mirrors", district: "Replication lag, failover, split brain, quorums, conflicts and consistency models", cards: REPLICATION_MIRRORS_DECK, scene: "mirrors" },
 ];
 
 export const DEFAULT_DECK_ID = "old-town";

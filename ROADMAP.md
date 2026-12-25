@@ -285,6 +285,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [ ] E6c. Island tiles, trainers and master, and the *Hot Key Hydra* boss (96x96); a trainer duel and the master fight.
   - [ ] E6d. Siege levels and boss wave (blocked on D5), plus a shard-count Fermi set (see D7d).
 - [ ] E7. Replication Mirrors (H7), with the *Split-Brain Twins* boss
+  - [x] E7a. Concept deck `content/cards/replication-mirrors.ts` (41 cards over lag, failover, quorums, conflicts, consistency models and maths), four lessons (replication lag, who confirms a write, split brain and fencing, quorums), the exhaustive failover checker `lib/sim/fencing.ts`, and the lighthouse backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E7b. Two lessons that so far have only cards: write conflicts (last write wins, version vectors, CRDTs, with a merge figure from a solver) and choosing a consistency model (CAP and PACELC stated precisely, with histories checked for linearisability).
+  - [ ] E7c. Mirror hall tiles, trainers and master, and the *Split-Brain Twins* boss (96x96); a trainer duel and the master fight.
+  - [ ] E7d. Siege levels and boss wave (blocked on D5), plus a replica-count Fermi set.
 - [ ] E8. Message Harbor (H8)
 - [ ] E9. API Forge (H9)
 - [ ] E10. Consensus Citadel (H10), with the Raft trace simulator
