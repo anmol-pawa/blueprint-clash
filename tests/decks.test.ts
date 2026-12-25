@@ -35,7 +35,7 @@ describe("deck registry", () => {
 
 describe("battle scenes", () => {
   it("every deck names a backdrop and SOLID Square has its own", () => {
-    for (const d of DECKS) expect(["old-town", "solid-square", "foundry", "bridges", "theatre", "docks", "caverns"]).toContain(d.scene);
+    for (const d of DECKS) expect(["old-town", "solid-square", "foundry", "bridges", "theatre", "docks", "caverns", "archipelago"]).toContain(d.scene);
     expect(getDeck("solid-square").scene).toBe("solid-square");
     expect(getDeck("old-town").scene).toBe("old-town");
     expect(getDeck("creational-foundry").scene).toBe("foundry");
@@ -43,5 +43,6 @@ describe("battle scenes", () => {
     expect(getDeck("behavioural-theatre").scene).toBe("theatre");
     expect(getDeck("fermi-numbers").scene).toBe("foundry");
     expect(getDeck("cache-caverns").scene).toBe("caverns");
+    expect(getDeck("shard-archipelago").scene).toBe("archipelago");
   });
 });

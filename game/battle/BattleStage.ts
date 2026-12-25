@@ -1,6 +1,8 @@
 import { sfx } from "@/game/audio/synth";
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
-import { CAVERNS_FRAMES, CAVERNS_H, CAVERNS_W, cavernsRGBA } from "./cavernsArt";
+import { ARCHIPELAGO_SCENE } from "./archipelagoArt";
+import { CAVERNS_SCENE } from "./cavernsArt";
+import { SCENE_H, SCENE_W, sceneRGBA, type PaintedScene } from "./paint";
 import { PixelSprite } from "@/game/sprites/texture";
 import type { SpriteDef } from "@/game/sprites/pixel";
 import type { BattleScene } from "@/lib/battle/scene";
@@ -50,7 +52,7 @@ export class BattleStage {
     this.host.appendChild(this.app.canvas);
     this.app.canvas.style.imageRendering = "pixelated";
     this.app.stage.addChild(this.root);
-    this.root.addChild(this.scene === "solid-square" ? this.solidSquareBackdrop() : this.scene === "foundry" ? this.foundryBackdrop() : this.scene === "bridges" ? this.bridgesBackdrop() : this.scene === "docks" ? this.docksBackdrop() : this.scene === "theatre" ? this.theatreBackdrop() : this.scene === "caverns" ? this.cavernsBackdrop() : this.backdrop());
+    this.root.addChild(this.scene === "solid-square" ? this.solidSquareBackdrop() : this.scene === "foundry" ? this.foundryBackdrop() : this.scene === "bridges" ? this.bridgesBackdrop() : this.scene === "docks" ? this.docksBackdrop() : this.scene === "theatre" ? this.theatreBackdrop() : this.scene === "caverns" ? this.paintedBackdrop(CAVERNS_SCENE) : this.scene === "archipelago" ? this.paintedBackdrop(ARCHIPELAGO_SCENE) : this.backdrop());
     this.foe = new PixelSprite(this.foeDef, 1);
     this.player = new PixelSprite(this.playerDef, 1);
     this.foe.position.set(FOE_HOME.x + 140, FOE_HOME.y);
@@ -348,14 +350,14 @@ export class BattleStage {
     return c;
   }
 
-  /** Cache Caverns: painted frames of a crystal cave; one still frame under reduced motion. */
-  private cavernsBackdrop(): Container {
+  /** A painted, looping scene; one still frame under reduced motion. */
+  private paintedBackdrop(art: PaintedScene): Container {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const textures = Array.from({ length: still ? 1 : CAVERNS_FRAMES }, (_, f) => {
+    const textures = Array.from({ length: still ? 1 : art.frames }, (_, f) => {
       const canvas = document.createElement("canvas");
-      canvas.width = CAVERNS_W;
-      canvas.height = CAVERNS_H;
-      canvas.getContext("2d")!.putImageData(new ImageData(cavernsRGBA(f), CAVERNS_W, CAVERNS_H), 0, 0);
+      canvas.width = SCENE_W;
+      canvas.height = SCENE_H;
+      canvas.getContext("2d")!.putImageData(new ImageData(sceneRGBA(art, f), SCENE_W, SCENE_H), 0, 0);
       const tex = Texture.from(canvas);
       tex.source.scaleMode = "nearest";
       return tex;

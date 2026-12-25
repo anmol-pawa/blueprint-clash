@@ -22,6 +22,9 @@ describe("system design lessons", () => {
   it("cover the Cache Caverns topics", () => {
     expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H4").map((l) => l.id)).toEqual(["cache-patterns", "cache-invalidation-races", "cache-stampede", "cache-hit-ratio"]);
   });
+  it("cover the Shard Archipelago topics", () => {
+    expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H6").map((l) => l.id)).toEqual(["shard-partition-key", "shard-rebalancing", "shard-hot-key", "shard-cross-shard"]);
+  });
   it("every lesson of both kinds drills a deck that has its topic", () => {
     for (const l of [...ALL_LESSONS, ...ALL_SYSTEM_LESSONS]) expect(deckForTopic(l.cardTopic).cards.some((c) => c.topic.startsWith(l.cardTopic)), l.id).toBe(true);
     expect(deckForTopic("H4.stampede").id).toBe("cache-caverns");
@@ -36,6 +39,10 @@ describe("system design lessons", () => {
   });
   it("do not always show the right prediction first", () => {
     expect(new Set(ALL_SYSTEM_LESSONS.map((l) => rotationFor(l.id, l.predict.options.length))).size).toBeGreaterThan(1);
+    for (const level of new Set(ALL_SYSTEM_LESSONS.map((l) => l.level))) {
+      const turns = ALL_SYSTEM_LESSONS.filter((l) => l.level === level).map((l) => rotationFor(l.id, l.predict.options.length));
+      expect(turns.filter((t) => t === 0).length, level).toBeLessThanOrEqual(turns.length / 2);
+    }
     for (let i = 0; i < 500; i++) expect([0, 1, 2, 3]).toContain(rotationFor(`lesson-${i}`, 4)); // never negative
   });
   it("validateSystemLessons catches problems", () => {
