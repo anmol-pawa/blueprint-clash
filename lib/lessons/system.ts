@@ -122,6 +122,7 @@ export function validateSystemLessons(lessons: readonly SystemLesson[]): string[
         const xs = f.series.flatMap((s) => s.points.map((p) => p[0])), ys = f.series.flatMap((s) => s.points.map((p) => p[1]));
         if (f.series.some((s) => s.points.length !== f.readouts.length || s.points.some((p, i) => p[0] !== f.series[0].points[i][0]))) err(`${f.title}: series do not share their x values`);
         if (![...xs, ...ys].every(Number.isFinite) || (f.xLog && Math.min(...xs) <= 0) || (f.yLog && Math.min(...ys) <= 0)) err(`${f.title}: values do not fit the axes`);
+        if (Math.min(...xs) < f.xTicks[0].at) err(`${f.title}: a line starts left of the first tick, outside the chart`);
         if (Math.min(...ys) < f.yTicks[0].at) err(`${f.title}: a line falls below the lowest tick, outside the chart`);
       }
       if (f.kind === "bars" && f.rows.some((r) => r.values.length !== f.parts.length)) err(`${f.title}: bars and parts differ`);

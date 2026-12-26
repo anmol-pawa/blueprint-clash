@@ -126,3 +126,10 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Model choices: split brain is checked by walking every order of a few atomic steps, as in the caching races, so "can an order get lost?" is an exhaustive answer for that small cast. It shows a gap that many explanations skip: comparing terms on writes is not enough unless the new leader announces its term before it reads.
 - `RaceFigure` now lists named stores per step instead of a database and a cache. Alternative: a second figure type with a copy of the same controls.
 - Alternatives: C14c2; D3f with H11 (retries and circuit breakers: their models do not exist yet); E4c or E6c (bosses for districts that already teach).
+
+## 2026-12-26 - E8a (Message Harbor deck, lessons and backdrop) ahead of C14c2
+- What: split E8 into E8a to E8d and did E8a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Queues, ordering and idempotent consumers had no cards or lessons, and they come up in most system design rounds. The queue model was already tested. C3c3 waits for the Siege.
+- Model choices: delivery is checked by walking every order of a few atomic steps, so "can this pay twice?" is an exhaustive answer for that small cast. It shows that looking the id up first is not enough. After the message is handed over, the broker refuses the old consumer's mark, as brokers with group generations or receipt handles do; some simpler queues do not.
+- The consumer-group model deals whole partitions out evenly. A real group may assign them less evenly, so its result is the best case.
+- Alternatives: C14c2; D3f with H11 (their models do not exist yet); E7b (depth in a district that already teaches).

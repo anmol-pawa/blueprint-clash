@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { ARCHIPELAGO_SCENE } from "@/game/battle/archipelagoArt";
 import { CAVERNS_SCENE } from "@/game/battle/cavernsArt";
+import { HARBOR_SCENE } from "@/game/battle/harborArt";
 import { MIRRORS_SCENE } from "@/game/battle/mirrorsArt";
 import { SCENE_H, SCENE_W, sceneRGBA, type PaintedScene } from "@/game/battle/paint";
 
@@ -10,6 +11,7 @@ const SCENES: Record<string, { label: string; art: PaintedScene; focus: string }
   H4: { label: "Cache Caverns", art: CAVERNS_SCENE, focus: "50% 60%" },
   H6: { label: "Shard Archipelago", art: ARCHIPELAGO_SCENE, focus: "50% 45%" },
   H7: { label: "Replication Mirrors", art: MIRRORS_SCENE, focus: "50% 24%" },
+  H8: { label: "Message Harbor", art: HARBOR_SCENE, focus: "50% 22%" },
 };
 
 /** The district's battle backdrop as a strip across the top of a lesson. Holds still under reduced motion. */

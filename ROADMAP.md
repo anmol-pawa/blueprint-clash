@@ -290,6 +290,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [ ] E7c. Mirror hall tiles, trainers and master, and the *Split-Brain Twins* boss (96x96); a trainer duel and the master fight.
   - [ ] E7d. Siege levels and boss wave (blocked on D5), plus a replica-count Fermi set.
 - [ ] E8. Message Harbor (H8)
+  - [x] E8a. Concept deck `content/cards/message-harbor.ts` (44 cards over load, logs, delivery, retries, outbox and sagas, streams and maths), four lessons (bursts, partitions and order, idempotent consumers, outbox), the exhaustive delivery checker `lib/sim/delivery.ts`, the consumer-group model `lib/sim/consumerGroup.ts`, and the harbor backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E8b. Two lessons that so far have only cards: retries and dead-letter queues (attempts, jitter, blocking order; figures from `lib/sim/messageQueue.ts`), and sagas (compensation at every failure point, from a solver, against two-phase commit).
+  - [ ] E8c. Harbor tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
+  - [ ] E8d. Siege levels and boss wave (blocked on D5), plus a queue-sizing Fermi set.
 - [ ] E9. API Forge (H9)
 - [ ] E10. Consensus Citadel (H10), with the Raft trace simulator
 - [ ] E11. Reliability Ramparts (H11), with the *Retry Storm* and *Cascade Golem* bosses
