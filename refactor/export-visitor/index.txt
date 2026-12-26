@@ -1,0 +1,558 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/3t43t3mi3f4pw.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2-ue40fbvxqhl.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/18wye5m2ss2_m.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/43zg9wxzw7ugm.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/blueprint-clash/_next/static/chunks/3zeroxtfe3k95.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"export-visitor","s":[]},"h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"refactor","h":262656,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","refactor","export-visitor",""],"q":"","i":false,"t":{"t":{"s":"","h":262672,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3t43t3mi3f4pw.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"ne7ChOQ_m43apqjvLhYra"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"dynamic_cast chains: export with a Visitor: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/18wye5m2ss2_m.js"
+19:"/blueprint-clash/_next/static/chunks/43zg9wxzw7ugm.js"
+1a:"/blueprint-clash/_next/static/chunks/3zeroxtfe3k95.js"
+1b:I[7668,["$2","$18","$19","$1a"],"RefactorClient"]
+1c:T816,# dynamic_cast export chains
+
+A document editor stores its content as a list of nodes (`Heading`, `Paragraph`, `Image`, `CodeBlock`) and exports it three ways. Each export is a loop with an `if (dynamic_cast...) else if (dynamic_cast...)` chain, and the next request is already queued: a plain-text export, a table-of-contents builder and a link checker. Each one would copy the chain again. Worse, when someone adds a node type, every chain skips it silently. Senior Review flags each chain.
+
+**Your goal:** introduce a Visitor so new operations live outside the node classes, and so a new node type is a compile error in every operation instead of a silent skip. The hidden goal tests write their own visitors against this interface:
+
+```cpp
+class NodeVisitor {
+ public:
+  virtual ~NodeVisitor() = default;
+  virtual void visit(const Heading& heading) = 0;   // one pure visit per node type
+  virtual void visit(const Paragraph& paragraph) = 0;
+  virtual void visit(const Image& image) = 0;
+  virtual void visit(const CodeBlock& code) = 0;
+};
+
+class Node {
+ public:
+  virtual ~Node() = default;
+  virtual void accept(NodeVisitor& visitor) const = 0;
+};
+
+void Document::accept(NodeVisitor& visitor) const;    // visits nodes in order
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green: Markdown and HTML output byte for byte, HTML escaping, heading levels clamped to 1-6, and word counts that include only headings and paragraphs.
+- Keep the file name `doc.h`, the node classes and their getters, `Document::add` and `nodes()`, and the free functions `toMarkdown`, `toHtml` and `wordCount`.
+- Hidden goal tests add a new operation (collect image sources) and a tracing visitor without touching any node class, call `accept` on a single node through a `const Node&`, and check that `NodeVisitor` and `Node` are abstract.
+- You are scored on the suite staying green, the goal tests, the `dynamic-cast-chain` findings removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+1d:T174e,# Editorial: dynamic_cast export chains
+
+## The smell
+Three functions each loop over the nodes and ask every one "what are you?" with a chain of `dynamic_cast`s. The pattern has three costs:
+- **Duplication of the type switch.** The list of node types is written out once per operation. Three operations today, six once the queued requests land.
+- **Silent gaps.** Add a `Table` node and nothing fails to compile. Every chain falls off its last `else if` and the table vanishes from every export. The bug shows up in production as missing content, not in the build.
+- **Cost and coupling.** `dynamic_cast` walks type information at run time (cheap, but not free, and it needs RTTI), and every operation depends on every concrete node class.
+
+Senior Review's `dynamic-cast-chain` rule fires when one function casts twice or more: one cast can be a legitimate escape hatch; a chain is a type switch written by hand.
+
+## Two ways out, and why Visitor here
+The first fix to consider is a virtual function on the base: `virtual std::string toMarkdown() const = 0;`. That is the right answer when the set of **operations** is small and stable and the set of **types** grows. It is the wrong one here: the backlog is new operations (plain text, table of contents, link checking), and each would add a method to every node class. Exporters would also drag HTML escaping and word-splitting into the content model.
+
+Visitor flips the trade-off. The node types are fixed, operations are open: each operation is a class with one `visit` per node type, written without touching the nodes. This is the "expression problem": with classes you can add types cheaply or operations cheaply, not both. Pick the axis that is actually changing.
+
+## How double dispatch works
+`node->accept(visitor)` is a virtual call, so it lands in the concrete node's `accept` (first dispatch, on the node's type). Inside, `visitor.visit(*this)` is another virtual call on the visitor, and because `*this` has the static type `const Heading&`, overload resolution picks `visit(const Heading&)` at compile time (second dispatch, on the visitor's type). No casts, no type tags.
+
+## The safe sequence
+1. Forward-declare the node classes and add `NodeVisitor` with four pure `visit` functions. Nothing uses it yet. Run the suite.
+2. Add the pure `accept` to `Node` and the one-line override to each node. Add `Document::accept`. Run the suite.
+3. Move one export at a time into a visitor, keeping the free function as a wrapper so callers and tests do not change: `MarkdownWriter`, then `HtmlWriter`, then `WordCounter`. Diff each moved branch against the original: this is where escaping or a deliberate skip gets lost. Run the suite after each.
+4. Delete the chains. Senior Review should now show no `dynamic-cast-chain` findings.
+
+## Design notes and trade-offs
+- **Pure visits are the point.** Empty defaults in `NodeVisitor` are tempting (a visitor that cares about images only writes one function), but they recreate the silent skip. Keep them pure and write the empty overrides; each one is a visible decision. If a large hierarchy makes that painful, a separate `DefaultVisitor` base with explicit empty bodies lets each visitor opt in to "ignore by default" knowingly.
+- **Adding a node type is now expensive, on purpose.** A new `Table` means a new `visit` in `NodeVisitor` and in every visitor. That cost is the compiler finding every place that must decide what a table means.
+- **`const` visitors vs result accumulation.** These visitors accumulate into a member and expose `result()`. An alternative is a visitor that returns values; C++ virtual functions cannot be templates, so returning values usually means a templated `accept` over a closed set, or `std::variant`.
+- **`std::variant` + `std::visit`.** If nodes were values (`std::variant<Heading, Paragraph, Image, CodeBlock>`), `std::visit` with an overloaded lambda set gives compile-time exhaustiveness without any `accept` boilerplate or heap allocation. It suits closed hierarchies owned by one team; the class-based Visitor suits hierarchies that also need runtime polymorphism elsewhere (here, `Document` stores `unique_ptr<Node>`).
+- **Cyclic includes.** Visitor couples the visitor interface to every node type and every node to the visitor interface. In one header that is a forward declaration; across files, keep `NodeVisitor` in its own header that only forward-declares the nodes.
+- **Traversal belongs somewhere.** Here `Document::accept` owns the order. For trees (nested lists, sections), decide whether the node's `accept` recurses into children or the visitor drives; mixing both visits nodes twice.
+
+## Over-applying it
+Visitor is heavy for two types or one operation: a virtual function, or even a single `if`, is clearer. It is also the wrong choice when new types arrive often from many teams (plug-in node types), because each one forces edits to every visitor. If you cannot say which axis changes more, start with virtual functions and move to Visitor when the second or third outside operation appears.
+
+## Interview signal
+- **SDE II:** recognises the chain as a type switch, replaces it with polymorphism, implements `accept`/`visit` correctly.
+- **Senior:** chooses Visitor over virtual methods because the operations axis is the one changing, explains double dispatch, keeps visits pure and can say what adding a node type now costs.
+- **Staff:** frames it as the expression problem, compares class-based Visitor with `std::variant` + `std::visit` and with plug-in registries, and plans an incremental migration (wrappers first, one export at a time) that keeps the public API stable.
+
+## Follow-ups
+- Add a `List` node that contains child nodes. Where does traversal live, and how does `MarkdownWriter` know the nesting depth?
+- Add a `PlainTextWriter` and a `TableOfContents` visitor. How many files change?
+- Rewrite the model with `std::variant` and `std::visit`. What do you gain and what do you lose?
+1e:T10c2,#pragma once
+#include <algorithm>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+constexpr int kMinHeadingLevel = 1;
+constexpr int kMaxHeadingLevel = 6;
+
+class Node {
+ public:
+  virtual ~Node() = default;
+};
+
+class Heading : public Node {
+ public:
+  Heading(int level, std::string text)
+      : level_(std::clamp(level, kMinHeadingLevel, kMaxHeadingLevel)), text_(std::move(text)) {}
+  int level() const { return level_; }
+  const std::string& text() const { return text_; }
+
+ private:
+  int level_;
+  std::string text_;
+};
+
+class Paragraph : public Node {
+ public:
+  explicit Paragraph(std::string text) : text_(std::move(text)) {}
+  const std::string& text() const { return text_; }
+
+ private:
+  std::string text_;
+};
+
+class Image : public Node {
+ public:
+  Image(std::string alt, std::string src) : alt_(std::move(alt)), src_(std::move(src)) {}
+  const std::string& alt() const { return alt_; }
+  const std::string& src() const { return src_; }
+
+ private:
+  std::string alt_;
+  std::string src_;
+};
+
+class CodeBlock : public Node {
+ public:
+  CodeBlock(std::string language, std::string source) : language_(std::move(language)), source_(std::move(source)) {}
+  const std::string& language() const { return language_; }
+  const std::string& source() const { return source_; }
+
+ private:
+  std::string language_;
+  std::string source_;
+};
+
+class Document {
+ public:
+  void add(std::unique_ptr<Node> node) { nodes_.push_back(std::move(node)); }
+  const std::vector<std::unique_ptr<Node>>& nodes() const { return nodes_; }
+
+ private:
+  std::vector<std::unique_ptr<Node>> nodes_;
+};
+
+inline std::string escapeHtml(const std::string& text) {
+  std::string out;
+  for (const char c : text) {
+    if (c == '&') out += "&amp;";
+    else if (c == '<') out += "&lt;";
+    else if (c == '>') out += "&gt;";
+    else if (c == '"') out += "&quot;";
+    else out += c;
+  }
+  return out;
+}
+
+inline int countWords(const std::string& text) {
+  std::istringstream in(text);
+  std::string word;
+  int words = 0;
+  while (in >> word) ++words;
+  return words;
+}
+
+// Every export asks each node what it is. A node type nobody listed is skipped silently.
+inline std::string toMarkdown(const Document& doc) {
+  std::string out;
+  for (const auto& node : doc.nodes()) {
+    if (const auto* heading = dynamic_cast<const Heading*>(node.get())) {
+      out += std::string(static_cast<std::size_t>(heading->level()), '#') + " " + heading->text() + "\n\n";
+    } else if (const auto* paragraph = dynamic_cast<const Paragraph*>(node.get())) {
+      out += paragraph->text() + "\n\n";
+    } else if (const auto* image = dynamic_cast<const Image*>(node.get())) {
+      out += "![" + image->alt() + "](" + image->src() + ")\n\n";
+    } else if (const auto* code = dynamic_cast<const CodeBlock*>(node.get())) {
+      out += "```" + code->language() + "\n" + code->source() + "\n```\n\n";
+    }
+  }
+  return out;
+}
+
+inline std::string toHtml(const Document& doc) {
+  std::string out;
+  for (const auto& node : doc.nodes()) {
+    if (const auto* heading = dynamic_cast<const Heading*>(node.get())) {
+      const std::string tag = "h" + std::to_string(heading->level());
+      out += "<" + tag + ">" + escapeHtml(heading->text()) + "</" + tag + ">\n";
+    } else if (const auto* paragraph = dynamic_cast<const Paragraph*>(node.get())) {
+      out += "<p>" + escapeHtml(paragraph->text()) + "</p>\n";
+    } else if (const auto* image = dynamic_cast<const Image*>(node.get())) {
+      out += "<img src=\"" + escapeHtml(image->src()) + "\" alt=\"" + escapeHtml(image->alt()) + "\">\n";
+    } else if (const auto* code = dynamic_cast<const CodeBlock*>(node.get())) {
+      out += "<pre><code class=\"language-" + escapeHtml(code->language()) + "\">" + escapeHtml(code->source()) + "</code></pre>\n";
+    }
+  }
+  return out;
+}
+
+// Prose only: headings and paragraphs count, image captions and code do not.
+inline int wordCount(const Document& doc) {
+  int words = 0;
+  for (const auto& node : doc.nodes()) {
+    if (const auto* heading = dynamic_cast<const Heading*>(node.get())) {
+      words += countWords(heading->text());
+    } else if (const auto* paragraph = dynamic_cast<const Paragraph*>(node.get())) {
+      words += countWords(paragraph->text());
+    }
+  }
+  return words;
+}
+1f:T14f4,#pragma once
+#include <algorithm>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+constexpr int kMinHeadingLevel = 1;
+constexpr int kMaxHeadingLevel = 6;
+
+class Heading;
+class Paragraph;
+class Image;
+class CodeBlock;
+
+// One visit per node type, all pure: adding a node type breaks the build of every visitor until it
+// says what to do with it.
+class NodeVisitor {
+ public:
+  virtual ~NodeVisitor() = default;
+  virtual void visit(const Heading& heading) = 0;
+  virtual void visit(const Paragraph& paragraph) = 0;
+  virtual void visit(const Image& image) = 0;
+  virtual void visit(const CodeBlock& code) = 0;
+};
+
+class Node {
+ public:
+  virtual ~Node() = default;
+  // Double dispatch: the node knows its own type and calls the matching visit.
+  virtual void accept(NodeVisitor& visitor) const = 0;
+};
+
+class Heading final : public Node {
+ public:
+  void accept(NodeVisitor& visitor) const override { visitor.visit(*this); }
+  Heading(int level, std::string text)
+      : level_(std::clamp(level, kMinHeadingLevel, kMaxHeadingLevel)), text_(std::move(text)) {}
+  int level() const { return level_; }
+  const std::string& text() const { return text_; }
+
+ private:
+  int level_;
+  std::string text_;
+};
+
+class Paragraph final : public Node {
+ public:
+  void accept(NodeVisitor& visitor) const override { visitor.visit(*this); }
+  explicit Paragraph(std::string text) : text_(std::move(text)) {}
+  const std::string& text() const { return text_; }
+
+ private:
+  std::string text_;
+};
+
+class Image final : public Node {
+ public:
+  void accept(NodeVisitor& visitor) const override { visitor.visit(*this); }
+  Image(std::string alt, std::string src) : alt_(std::move(alt)), src_(std::move(src)) {}
+  const std::string& alt() const { return alt_; }
+  const std::string& src() const { return src_; }
+
+ private:
+  std::string alt_;
+  std::string src_;
+};
+
+class CodeBlock final : public Node {
+ public:
+  void accept(NodeVisitor& visitor) const override { visitor.visit(*this); }
+  CodeBlock(std::string language, std::string source) : language_(std::move(language)), source_(std::move(source)) {}
+  const std::string& language() const { return language_; }
+  const std::string& source() const { return source_; }
+
+ private:
+  std::string language_;
+  std::string source_;
+};
+
+class Document {
+ public:
+  void add(std::unique_ptr<Node> node) { nodes_.push_back(std::move(node)); }
+  const std::vector<std::unique_ptr<Node>>& nodes() const { return nodes_; }
+  void accept(NodeVisitor& visitor) const {
+    for (const auto& node : nodes_) node->accept(visitor);
+  }
+
+ private:
+  std::vector<std::unique_ptr<Node>> nodes_;
+};
+
+inline std::string escapeHtml(const std::string& text) {
+  std::string out;
+  for (const char c : text) {
+    if (c == '&') out += "&amp;";
+    else if (c == '<') out += "&lt;";
+    else if (c == '>') out += "&gt;";
+    else if (c == '"') out += "&quot;";
+    else out += c;
+  }
+  return out;
+}
+
+inline int countWords(const std::string& text) {
+  std::istringstream in(text);
+  std::string word;
+  int words = 0;
+  while (in >> word) ++words;
+  return words;
+}
+
+class MarkdownWriter final : public NodeVisitor {
+ public:
+  void visit(const Heading& heading) override {
+    out_ += std::string(static_cast<std::size_t>(heading.level()), '#') + " " + heading.text() + "\n\n";
+  }
+  void visit(const Paragraph& paragraph) override { out_ += paragraph.text() + "\n\n"; }
+  void visit(const Image& image) override { out_ += "![" + image.alt() + "](" + image.src() + ")\n\n"; }
+  void visit(const CodeBlock& code) override { out_ += "```" + code.language() + "\n" + code.source() + "\n```\n\n"; }
+  const std::string& result() const { return out_; }
+
+ private:
+  std::string out_;
+};
+
+class HtmlWriter final : public NodeVisitor {
+ public:
+  void visit(const Heading& heading) override {
+    const std::string tag = "h" + std::to_string(heading.level());
+    out_ += "<" + tag + ">" + escapeHtml(heading.text()) + "</" + tag + ">\n";
+  }
+  void visit(const Paragraph& paragraph) override { out_ += "<p>" + escapeHtml(paragraph.text()) + "</p>\n"; }
+  void visit(const Image& image) override {
+    out_ += "<img src=\"" + escapeHtml(image.src()) + "\" alt=\"" + escapeHtml(image.alt()) + "\">\n";
+  }
+  void visit(const CodeBlock& code) override {
+    out_ += "<pre><code class=\"language-" + escapeHtml(code.language()) + "\">" + escapeHtml(code.source()) + "</code></pre>\n";
+  }
+  const std::string& result() const { return out_; }
+
+ private:
+  std::string out_;
+};
+
+// Prose only: headings and paragraphs count, image captions and code do not.
+class WordCounter final : public NodeVisitor {
+ public:
+  void visit(const Heading& heading) override { words_ += countWords(heading.text()); }
+  void visit(const Paragraph& paragraph) override { words_ += countWords(paragraph.text()); }
+  void visit(const Image&) override {}
+  void visit(const CodeBlock&) override {}
+  int result() const { return words_; }
+
+ private:
+  int words_ = 0;
+};
+
+inline std::string toMarkdown(const Document& doc) {
+  MarkdownWriter writer;
+  doc.accept(writer);
+  return writer.result();
+}
+
+inline std::string toHtml(const Document& doc) {
+  HtmlWriter writer;
+  doc.accept(writer);
+  return writer.result();
+}
+
+inline int wordCount(const Document& doc) {
+  WordCounter counter;
+  doc.accept(counter);
+  return counter.result();
+}
+20:T96e,#include <memory>
+#include <string>
+#include "bp_test.h"
+#include "doc.h"
+
+namespace {
+Document sample() {
+  Document doc;
+  doc.add(std::make_unique<Heading>(2, "Getting started"));
+  doc.add(std::make_unique<Paragraph>("Install the tool first."));
+  doc.add(std::make_unique<Image>("setup screen", "img/setup.png"));
+  doc.add(std::make_unique<CodeBlock>("cpp", "int main() { return 0; }"));
+  return doc;
+}
+}  // namespace
+
+TEST(Markdown, RendersEveryNodeKind) {
+  const std::string want =
+      "## Getting started\n\n"
+      "Install the tool first.\n\n"
+      "![setup screen](img/setup.png)\n\n"
+      "```cpp\nint main() { return 0; }\n```\n\n";
+  EXPECT_EQ(toMarkdown(sample()), want);
+}
+
+TEST(Markdown, HeadingLevelIsClamped) {
+  Document doc;
+  doc.add(std::make_unique<Heading>(9, "Deep"));
+  doc.add(std::make_unique<Heading>(0, "Top"));
+  EXPECT_EQ(toMarkdown(doc), std::string("###### Deep\n\n# Top\n\n"));
+  EXPECT_EQ(toHtml(doc), std::string("<h6>Deep</h6>\n<h1>Top</h1>\n"));
+}
+
+TEST(Html, RendersEveryNodeKind) {
+  const std::string want =
+      "<h2>Getting started</h2>\n"
+      "<p>Install the tool first.</p>\n"
+      "<img src=\"img/setup.png\" alt=\"setup screen\">\n"
+      "<pre><code class=\"language-cpp\">int main() { return 0; }</code></pre>\n";
+  EXPECT_EQ(toHtml(sample()), want);
+}
+
+TEST(Html, EscapesText) {
+  Document doc;
+  doc.add(std::make_unique<Heading>(1, "Tom & Jerry"));
+  doc.add(std::make_unique<Paragraph>("Use <b> for \"bold\"."));
+  doc.add(std::make_unique<Image>("a<b", "x.png?a=1&b=2"));
+  doc.add(std::make_unique<CodeBlock>("c++", "if (a < b && c > d) {}"));
+  const std::string want =
+      "<h1>Tom &amp; Jerry</h1>\n"
+      "<p>Use &lt;b&gt; for &quot;bold&quot;.</p>\n"
+      "<img src=\"x.png?a=1&amp;b=2\" alt=\"a&lt;b\">\n"
+      "<pre><code class=\"language-c++\">if (a &lt; b &amp;&amp; c &gt; d) {}</code></pre>\n";
+  EXPECT_EQ(toHtml(doc), want);
+}
+
+TEST(Words, CountsProseOnly) {
+  EXPECT_EQ(wordCount(sample()), 6);
+}
+
+TEST(Words, CollapsesWhitespace) {
+  Document doc;
+  doc.add(std::make_unique<Paragraph>("  one\ttwo \n three  "));
+  doc.add(std::make_unique<Paragraph>(""));
+  doc.add(std::make_unique<Heading>(3, "four"));
+  EXPECT_EQ(wordCount(doc), 4);
+}
+
+TEST(Document, EmptyRendersNothing) {
+  const Document doc;
+  EXPECT_EQ(toMarkdown(doc), std::string(""));
+  EXPECT_EQ(toHtml(doc), std::string(""));
+  EXPECT_EQ(wordCount(doc), 0);
+}
+21:T869,#include <memory>
+#include <string>
+#include <type_traits>
+#include <vector>
+#include "bp_test.h"
+#include "doc.h"
+
+namespace {
+// A brand-new operation written outside the node classes: the reason to choose Visitor.
+class ImageCollector final : public NodeVisitor {
+ public:
+  void visit(const Heading&) override {}
+  void visit(const Paragraph&) override {}
+  void visit(const Image& image) override { sources.push_back(image.src()); }
+  void visit(const CodeBlock&) override {}
+  std::vector<std::string> sources;
+};
+
+class Trace final : public NodeVisitor {
+ public:
+  void visit(const Heading& heading) override { order += "h" + std::to_string(heading.level()) + " "; }
+  void visit(const Paragraph&) override { order += "p "; }
+  void visit(const Image&) override { order += "img "; }
+  void visit(const CodeBlock& code) override { order += "code:" + code.language() + " "; }
+  std::string order;
+};
+
+Document mixed() {
+  Document doc;
+  doc.add(std::make_unique<Heading>(1, "Title"));
+  doc.add(std::make_unique<Image>("a", "one.png"));
+  doc.add(std::make_unique<Paragraph>("text"));
+  doc.add(std::make_unique<CodeBlock>("py", "print(1)"));
+  doc.add(std::make_unique<Image>("b", "two.png"));
+  return doc;
+}
+}  // namespace
+
+TEST(Goal, NewOperationWithoutTouchingNodes) {
+  ImageCollector collector;
+  mixed().accept(collector);
+  const std::vector<std::string> want = {"one.png", "two.png"};
+  EXPECT_TRUE(collector.sources == want);
+}
+
+TEST(Goal, VisitsInDocumentOrder) {
+  Trace trace;
+  mixed().accept(trace);
+  EXPECT_EQ(trace.order, std::string("h1 img p code:py img "));
+}
+
+TEST(Goal, SingleNodeAcceptsAVisitor) {
+  const Paragraph paragraph("solo");
+  const Node& node = paragraph;
+  Trace trace;
+  node.accept(trace);
+  EXPECT_EQ(trace.order, std::string("p "));
+}
+
+TEST(Goal, EveryVisitorMustHandleEveryNode) {
+  // Pure virtual visit functions turn "a new node type" into a compile error in every visitor,
+  // instead of the silent skip the dynamic_cast chains had.
+  EXPECT_TRUE(std::is_abstract<NodeVisitor>::value);
+  EXPECT_TRUE(std::has_virtual_destructor<NodeVisitor>::value);
+  EXPECT_TRUE(std::is_abstract<Node>::value);
+}
+c:["$","$L1b",null,{"bundle":{"id":"export-visitor","title":"dynamic_cast chains: export with a Visitor","goal":"Remove the three `dynamic_cast` chains in `toMarkdown`, `toHtml` and `wordCount`. Add a `NodeVisitor` interface with one pure virtual `visit` per node type, give `Node` a pure virtual `accept(NodeVisitor&) const`, let `Document::accept` walk the nodes in order, and turn each export into a visitor class. The node classes stop growing when a new export is added. Keep every existing test green.","concepts":["Visitor pattern","double dispatch","open/closed for operations","the expression problem","dynamic_cast as a smell","compile-time exhaustiveness"],"targets":["dynamic-cast-chain"],"hints":["Each export function asks every node \"are you a Heading? a Paragraph? ...\". The node already knows what it is: let it say so. And there is a quiet bug class here: a fifth node type would be skipped by all three exports without a warning.","Forward-declare the four node classes, then write `class NodeVisitor` with a virtual destructor and `virtual void visit(const Heading&) = 0;` (and one for each other node). Add `virtual void accept(NodeVisitor& visitor) const = 0;` to `Node`, and in every node `void accept(NodeVisitor& visitor) const override { visitor.visit(*this); }`. Overload resolution on `*this` picks the right `visit`: that is the second dispatch.","Add `void accept(NodeVisitor& visitor) const` to `Document` that calls `accept` on each node in order. Move each chain's branches into a visitor class (`MarkdownWriter`, `HtmlWriter`, `WordCounter`) that accumulates into a private member and exposes `result() const`. Keep `toMarkdown`, `toHtml` and `wordCount` as three-line wrappers so callers do not change, and keep `escapeHtml` where the HTML visitor uses it. Keep every `visit` pure in `NodeVisitor`, even when a visitor ignores a node: write the empty override."],"prompt":"$1c","editorial":"$1d","legacy":[{"path":"doc.h","content":"$1e"}],"reference":[{"path":"doc.h","content":"$1f"}],"tests":[{"path":"behaviour.cpp","content":"$20"}],"goalTests":[{"path":"goal.cpp","content":"$21"}],"par":177,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]

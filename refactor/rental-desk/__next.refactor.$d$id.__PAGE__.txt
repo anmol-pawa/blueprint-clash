@@ -1,0 +1,693 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/3t43t3mi3f4pw.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2-ue40fbvxqhl.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+10:"/blueprint-clash/_next/static/chunks/18wye5m2ss2_m.js"
+11:"/blueprint-clash/_next/static/chunks/43zg9wxzw7ugm.js"
+12:"/blueprint-clash/_next/static/chunks/3zeroxtfe3k95.js"
+13:I[7668,["$2","$10","$11","$12"],"RefactorClient"]
+1f:"ViewportBoundary"
+20:I[97367,["$2"],"$1f"]
+21:"MetadataBoundary"
+22:I[97367,["$2"],"$21"]
+23:"$Sreact.suspense"
+24:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","style"]
+9:X
+c:X
+c:C
+14:T85c,# The nosy front desk
+
+The tool library's `RentalDesk` has worked for a year. It is also the only class that knows anything: it asks each `Rental` for its start, days, daily rate and return day to work out a charge, asks again to write a description, and asks each `Member` for its tier and late returns to decide whether they may borrow. `Rental` and `Member` are bags of getters. The library now wants weekly rentals and a student tier, and every one of those rules would be another `if` inside the desk.
+
+**Your goal:** move each rule to the data it reads, and delete the desk's versions.
+
+```cpp
+class Member {
+ public:
+  int discountPercent() const;                   // 10 for plus, 0 for basic
+  bool mayBorrow(int activeRentals) const;       // tier limit, and fewer than 3 late returns
+  void recordLateReturn();
+  int lateReturns() const;
+  // ...
+};
+
+class Rental {
+ public:
+  int dueDay() const;                            // start + booked days
+  bool isOut() const;
+  bool overdueOn(int today) const;               // out and past the due day
+  int lateDays() const;                          // days past due once returned, else 0
+  void markReturned(int day);
+  long long chargeCents(int discountPercent) const;  // 0 while out
+  std::string describe() const;                  // "#1 drill, day 4-7, returned day 9 (2 late)"
+  // ...
+};
+```
+
+`RentalDesk` keeps `join`, `rent`, `giveBack`, `overdue` and `show`, and no longer has `charge`, `describe`, `isOverdue` or `canBorrow`.
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green: every console answer, every cent.
+- Hidden goal tests build a `Rental` or a `Member` on its own and call the methods above with edge cases (same-day returns, the due day itself, any discount percent, the third late return), and check that the desk no longer has the old methods.
+- Keep the file name `rental.h`, the existing constructors, and `applyLine`.
+- You are scored on the suite staying green, the goal tests, the `feature-envy` finding removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+15:T14b5,# Editorial: the nosy front desk
+
+## The smell
+Count who each line talks to. In `RentalDesk::charge`, every line asks `r` for something (`start`, `days`, `dailyCents`, `returnedOn`) and one asks `m` for its tier; none uses the desk. `describe` is the same, and `r.start() + r.days()` is computed in three places. That is feature envy: a method more interested in another class's data than in its own. The cost is not style. The rules for a rental live in a class that does not own the data, so `Rental` cannot keep its own invariants, every new rule (weekly rates, a student tier) lands in the desk, and the desk drifts towards a god class whose other members are anaemic records.
+
+## The safe sequence
+1. Run the green suite. It pins every console answer, so a rule that changes on the way will show.
+2. Move the smallest, most repeated rule first: `Rental::dueDay()`. Replace all three `r.start() + r.days()` with it. Run the suite.
+3. Move `isOverdue` to `Rental::overdueOn(today)` and the late-day arithmetic to `lateDays()`. In the desk, the old method becomes a call; then delete the old method and run the suite.
+4. Move the charge. It needs one fact the rental does not own: the member's discount. Pass that fact in (`chargeCents(int discountPercent)`) and let the member supply it (`discountPercent()`). Move the expression unchanged; only after the suite is green, name the constants.
+5. Split `canBorrow`. Counting active rentals needs the desk's map, so that stays in the desk as a private `activeRentals`. The decision (tier limit, three late returns) moves to `Member::mayBorrow(activeRentals)`.
+6. Delete the old desk methods. Read the desk again: it finds records, counts, and wires answers; it no longer knows a single pricing rule.
+
+## Design notes and trade-offs
+- **Pass the fact, not the object.** `chargeCents(const Member&)` would move the envy instead of curing it: the rental would now read the member's tier. Passing `discountPercent` keeps each class reading only its own data, and lets a test price a rental with any discount without building a member. The price is a parameter the caller must not forget; a small `Discount` value type is the next step if discounts gain rules of their own.
+- **Not every getter must go.** "Tell, don't ask" is a direction, not a ban. The desk still asks a rental for `member()` (to find the member) and `depositCents()` (to settle), because settling is the desk's job: it combines a rental, a member and a reply. Removing those getters would force the rental to know about members or replies.
+- **When the outside view is right.** A pricing *policy* that must vary independently of the data (per-branch rates, a promotion engine, A/B tests) is better as a separate Strategy object, even though it reads the rental's fields. Then the envy is deliberate and the boundary is an interface. The same holds for serializers, report writers and Visitors, which read other objects by design. The deciding question: does this rule change when the data's meaning changes (move it to the data), or independently of the data (make it a named policy)?
+- **The tier is still a string.** Moving the rules exposes it: `isPlus()` is the only place that compares tiers now, so turning it into an enum or a `Tier` type later is a one-class change. That is the payoff of moving behaviour to the data first.
+- **Information expert.** GRASP's information-expert principle says the same thing from the design side: give a responsibility to the class that has the information to fulfil it. Feature envy is the code-review symptom when that was not done.
+
+## Over-applying it
+Pushing every computation into the entity it reads turns entities into god classes of their own: a `Rental` that formats emails, prices promotions and writes CSV is no better than the desk was. Rules about one rental's own data belong on the rental; rules that combine several objects, or that vary by deployment or customer, belong in a service or a policy that says so in its name. And a struct that is genuinely data (a DTO, a config, a message) is meant to be read from outside.
+
+## Interview signal
+SDE II: moves `charge` and `describe` to `Rental` and keeps the tests green. Senior: notices the one member fact the charge needs and passes it as a value instead of a `Member&`, splits `canBorrow` at the line between desk state and member rules, carries the guards (the one-day minimum, the undiscounted late days) across unchanged, and deletes the old methods. Staff: says which rules should become a policy object rather than entity methods (pricing that changes per branch or promotion), how the tier should become a type, and how to migrate callers of the desk's public `charge` if other teams use it (forward, deprecate, remove, with a date).
+
+## Follow-ups
+- Weekly rentals: 7 booked days cost 5 daily rates. Which class changes, and which test proves the late fee still uses the daily rate?
+- A student tier gets 20% off but may hold only one tool. What changes if the tier is a string, and what if it is a `Tier` type?
+- Branches want their own late-fee multipliers. Does the late fee stay on `Rental`, or become a `LateFeePolicy` passed in? Argue both sides.
+- Another team calls `RentalDesk::charge(r, m)` from their billing job. How do you remove it without breaking them?
+16:T19de,#pragma once
+#include <algorithm>
+#include <map>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+// The tool library's front desk. Members borrow a tool for a booked number of days and leave a deposit;
+// when the tool comes back the desk works out the charge and what is refunded or still owed.
+
+class Member {
+ public:
+  Member(std::string name, std::string tier) : name_(std::move(name)), tier_(std::move(tier)) {}
+  const std::string& name() const { return name_; }
+  const std::string& tier() const { return tier_; }
+  int lateReturns() const { return lateReturns_; }
+  void setLateReturns(int count) { lateReturns_ = count; }
+
+ private:
+  std::string name_;
+  std::string tier_;
+  int lateReturns_ = 0;
+};
+
+class Rental {
+ public:
+  Rental(int id, std::string member, std::string tool, long long dailyCents, int start, int days, long long depositCents)
+      : id_(id), member_(std::move(member)), tool_(std::move(tool)), dailyCents_(dailyCents), start_(start), days_(days),
+        depositCents_(depositCents) {}
+  int id() const { return id_; }
+  const std::string& member() const { return member_; }
+  const std::string& tool() const { return tool_; }
+  long long dailyCents() const { return dailyCents_; }
+  int start() const { return start_; }
+  int days() const { return days_; }
+  long long depositCents() const { return depositCents_; }
+  std::optional<int> returnedOn() const { return returnedOn_; }
+  void setReturnedOn(int day) { returnedOn_ = day; }
+
+ private:
+  int id_;
+  std::string member_;
+  std::string tool_;
+  long long dailyCents_;
+  int start_;
+  int days_;
+  long long depositCents_;
+  std::optional<int> returnedOn_;
+};
+
+class RentalDesk {
+ public:
+  std::string join(const std::string& name, const std::string& tier) {
+    if (tier != "basic" && tier != "plus") return "error: bad tier";
+    if (members_.count(name) > 0) return "error: member exists";
+    members_.emplace(name, Member(name, tier));
+    return "ok";
+  }
+
+  std::string rent(const std::string& member, const std::string& tool, long long dailyCents, int start, int days,
+                   long long depositCents) {
+    const auto m = members_.find(member);
+    if (m == members_.end()) return "error: unknown member";
+    if (!canBorrow(m->second)) return "error: limit reached";
+    const int id = nextId_++;
+    rentals_.emplace(id, Rental(id, member, tool, dailyCents, start, days, depositCents));
+    return "rental " + std::to_string(id);
+  }
+
+  std::string giveBack(int id, int day) {
+    const auto it = rentals_.find(id);
+    if (it == rentals_.end()) return "error: unknown rental";
+    Rental& r = it->second;
+    if (r.returnedOn()) return "error: already returned";
+    if (day < r.start()) return "error: before start";
+    r.setReturnedOn(day);
+    Member& m = members_.at(r.member());
+    if (day > r.start() + r.days()) m.setLateReturns(m.lateReturns() + 1);
+    const long long charge = this->charge(r, m);
+    const long long left = r.depositCents() - charge;
+    const std::string settle = left >= 0 ? "refund " + std::to_string(left) : "owes " + std::to_string(-left);
+    return "rental " + std::to_string(id) + ": charge " + std::to_string(charge) + ", " + settle;
+  }
+
+  std::vector<int> overdue(int today) const {
+    std::vector<int> ids;
+    for (const auto& [id, r] : rentals_) {
+      if (isOverdue(r, today)) ids.push_back(id);
+    }
+    return ids;
+  }
+
+  std::string show(int id) const {
+    const auto it = rentals_.find(id);
+    return it == rentals_.end() ? "error: unknown rental" : describe(it->second);
+  }
+
+  // Booked days at the daily rate (plus members get 10% off those), at least one day; each day past the
+  // booking costs half as much again and is never discounted.
+  long long charge(const Rental& r, const Member& m) const {
+    const int used = std::max(1, *r.returnedOn() - r.start());
+    const long long booked = std::min(used, r.days()) * r.dailyCents();
+    const long long discount = m.tier() == "plus" ? booked * 10 / 100 : 0;
+    const long long late = std::max(0, used - r.days()) * r.dailyCents() * 3 / 2;
+    return booked - discount + late;
+  }
+
+  bool isOverdue(const Rental& r, int today) const {
+    return !r.returnedOn() && today > r.start() + r.days();
+  }
+
+  std::string describe(const Rental& r) const {
+    const int due = r.start() + r.days();
+    std::string text = "#" + std::to_string(r.id()) + " " + r.tool() + ", day " + std::to_string(r.start()) + "-" +
+                       std::to_string(due);
+    if (!r.returnedOn()) return text + ", out";
+    text += ", returned day " + std::to_string(*r.returnedOn());
+    const int late = *r.returnedOn() - due;
+    return late > 0 ? text + " (" + std::to_string(late) + " late)" : text;
+  }
+
+  // Basic members may hold 2 tools, plus members 4; three late returns and nobody borrows again.
+  bool canBorrow(const Member& m) const {
+    int active = 0;
+    for (const auto& [id, r] : rentals_) {
+      if (r.member() == m.name() && !r.returnedOn()) ++active;
+    }
+    if (m.lateReturns() >= 3) return false;
+    return active < (m.tier() == "plus" ? 4 : 2);
+  }
+
+ private:
+  std::map<std::string, Member> members_;
+  std::map<int, Rental> rentals_;
+  int nextId_ = 1;
+};
+
+// The desk console: one command per line, one answer per line.
+inline std::string overdueLine(const std::vector<int>& ids) {
+  if (ids.empty()) return "overdue: none";
+  std::string text = "overdue:";
+  for (const int id : ids) text += " " + std::to_string(id);
+  return text;
+}
+
+inline std::string applyLine(RentalDesk& desk, const std::string& line) {
+  std::istringstream in(line);
+  std::string verb;
+  in >> verb;
+  if (verb == "join") {
+    std::string name;
+    std::string tier;
+    in >> name >> tier;
+    return desk.join(name, tier);
+  }
+  if (verb == "rent") {
+    std::string member;
+    std::string tool;
+    long long daily = 0;
+    int start = 0;
+    int days = 0;
+    long long deposit = 0;
+    if (!(in >> member >> tool >> daily >> start >> days >> deposit) || daily < 0 || days < 1 || deposit < 0) {
+      return "error: bad input";
+    }
+    return desk.rent(member, tool, daily, start, days, deposit);
+  }
+  if (verb == "return") {
+    int id = 0;
+    int day = 0;
+    if (!(in >> id >> day)) return "error: bad input";
+    return desk.giveBack(id, day);
+  }
+  if (verb == "overdue") {
+    int today = 0;
+    if (!(in >> today)) return "error: bad input";
+    return overdueLine(desk.overdue(today));
+  }
+  if (verb == "show") {
+    int id = 0;
+    if (!(in >> id)) return "error: bad input";
+    return desk.show(id);
+  }
+  return "error: unknown command";
+}
+17:T1d0f,#pragma once
+#include <algorithm>
+#include <map>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+// The tool library's front desk. Members borrow a tool for a booked number of days and leave a deposit;
+// when the tool comes back the desk works out the charge and what is refunded or still owed.
+//
+// Each rule lives with the data it reads: a Rental prices, dates and describes itself, a Member knows its
+// discount and its borrowing limit, and the desk only finds records, counts and wires the answers together.
+
+class Member {
+ public:
+  Member(std::string name, std::string tier) : name_(std::move(name)), tier_(std::move(tier)) {}
+  const std::string& name() const { return name_; }
+  int lateReturns() const { return lateReturns_; }
+
+  int discountPercent() const { return isPlus() ? kPlusDiscountPercent : 0; }
+
+  // Basic members may hold 2 tools, plus members 4; three late returns and nobody borrows again.
+  bool mayBorrow(int activeRentals) const {
+    if (lateReturns_ >= kMaxLateReturns) return false;
+    return activeRentals < (isPlus() ? kPlusLimit : kBasicLimit);
+  }
+
+  void recordLateReturn() { ++lateReturns_; }
+
+ private:
+  static constexpr int kPlusDiscountPercent = 10;
+  static constexpr int kMaxLateReturns = 3;
+  static constexpr int kBasicLimit = 2;
+  static constexpr int kPlusLimit = 4;
+
+  bool isPlus() const { return tier_ == "plus"; }
+
+  std::string name_;
+  std::string tier_;
+  int lateReturns_ = 0;
+};
+
+class Rental {
+ public:
+  Rental(int id, std::string member, std::string tool, long long dailyCents, int start, int days, long long depositCents)
+      : id_(id), member_(std::move(member)), tool_(std::move(tool)), dailyCents_(dailyCents), start_(start), days_(days),
+        depositCents_(depositCents) {}
+  int id() const { return id_; }
+  const std::string& member() const { return member_; }
+  long long depositCents() const { return depositCents_; }
+  int start() const { return start_; }
+
+  int dueDay() const { return start_ + days_; }
+  bool isOut() const { return !returnedOn_.has_value(); }
+  bool overdueOn(int today) const { return isOut() && today > dueDay(); }
+  // Days past the due day; 0 while the tool is out or when it came back on time.
+  int lateDays() const { return isOut() ? 0 : std::max(0, *returnedOn_ - dueDay()); }
+
+  void markReturned(int day) { returnedOn_ = day; }
+
+  // Booked days at the daily rate less the member's discount, at least one day; each day past the booking
+  // costs half as much again and is never discounted. 0 while the tool is out.
+  long long chargeCents(int discountPercent) const {
+    if (isOut()) return 0;
+    const int used = std::max(1, *returnedOn_ - start_);
+    const long long booked = std::min(used, days_) * dailyCents_;
+    const long long late = std::max(0, used - days_) * dailyCents_ * kLateNumerator / kLateDenominator;
+    return booked - booked * discountPercent / kPercent + late;
+  }
+
+  std::string describe() const {
+    const std::string text = "#" + std::to_string(id_) + " " + tool_ + ", day " + std::to_string(start_) + "-" +
+                             std::to_string(dueDay());
+    if (isOut()) return text + ", out";
+    const std::string back = text + ", returned day " + std::to_string(*returnedOn_);
+    return lateDays() > 0 ? back + " (" + std::to_string(lateDays()) + " late)" : back;
+  }
+
+ private:
+  static constexpr long long kLateNumerator = 3;  // a late day costs 3/2 of the daily rate
+  static constexpr long long kLateDenominator = 2;
+  static constexpr long long kPercent = 100;
+
+  int id_;
+  std::string member_;
+  std::string tool_;
+  long long dailyCents_;
+  int start_;
+  int days_;
+  long long depositCents_;
+  std::optional<int> returnedOn_;
+};
+
+class RentalDesk {
+ public:
+  std::string join(const std::string& name, const std::string& tier) {
+    if (tier != "basic" && tier != "plus") return "error: bad tier";
+    if (members_.count(name) > 0) return "error: member exists";
+    members_.emplace(name, Member(name, tier));
+    return "ok";
+  }
+
+  std::string rent(const std::string& member, const std::string& tool, long long dailyCents, int start, int days,
+                   long long depositCents) {
+    const auto m = members_.find(member);
+    if (m == members_.end()) return "error: unknown member";
+    if (!m->second.mayBorrow(activeRentals(member))) return "error: limit reached";
+    const int id = nextId_++;
+    rentals_.emplace(id, Rental(id, member, tool, dailyCents, start, days, depositCents));
+    return "rental " + std::to_string(id);
+  }
+
+  std::string giveBack(int id, int day) {
+    const auto it = rentals_.find(id);
+    if (it == rentals_.end()) return "error: unknown rental";
+    Rental& rental = it->second;
+    if (!rental.isOut()) return "error: already returned";
+    if (day < rental.start()) return "error: before start";
+    rental.markReturned(day);
+    Member& member = members_.at(rental.member());
+    if (rental.lateDays() > 0) member.recordLateReturn();
+    const long long charge = rental.chargeCents(member.discountPercent());
+    const long long left = rental.depositCents() - charge;
+    const std::string settle = left >= 0 ? "refund " + std::to_string(left) : "owes " + std::to_string(-left);
+    return "rental " + std::to_string(id) + ": charge " + std::to_string(charge) + ", " + settle;
+  }
+
+  std::vector<int> overdue(int today) const {
+    std::vector<int> ids;
+    for (const auto& [id, rental] : rentals_) {
+      if (rental.overdueOn(today)) ids.push_back(id);
+    }
+    return ids;
+  }
+
+  std::string show(int id) const {
+    const auto it = rentals_.find(id);
+    return it == rentals_.end() ? "error: unknown rental" : it->second.describe();
+  }
+
+ private:
+  int activeRentals(const std::string& member) const {
+    return static_cast<int>(std::count_if(rentals_.begin(), rentals_.end(), [&member](const auto& entry) {
+      return entry.second.member() == member && entry.second.isOut();
+    }));
+  }
+
+  std::map<std::string, Member> members_;
+  std::map<int, Rental> rentals_;
+  int nextId_ = 1;
+};
+
+// The desk console: one command per line, one answer per line.
+inline std::string overdueLine(const std::vector<int>& ids) {
+  if (ids.empty()) return "overdue: none";
+  std::string text = "overdue:";
+  for (const int id : ids) text += " " + std::to_string(id);
+  return text;
+}
+
+inline std::string applyLine(RentalDesk& desk, const std::string& line) {
+  std::istringstream in(line);
+  std::string verb;
+  in >> verb;
+  if (verb == "join") {
+    std::string name;
+    std::string tier;
+    in >> name >> tier;
+    return desk.join(name, tier);
+  }
+  if (verb == "rent") {
+    std::string member;
+    std::string tool;
+    long long daily = 0;
+    int start = 0;
+    int days = 0;
+    long long deposit = 0;
+    if (!(in >> member >> tool >> daily >> start >> days >> deposit) || daily < 0 || days < 1 || deposit < 0) {
+      return "error: bad input";
+    }
+    return desk.rent(member, tool, daily, start, days, deposit);
+  }
+  if (verb == "return") {
+    int id = 0;
+    int day = 0;
+    if (!(in >> id >> day)) return "error: bad input";
+    return desk.giveBack(id, day);
+  }
+  if (verb == "overdue") {
+    int today = 0;
+    if (!(in >> today)) return "error: bad input";
+    return overdueLine(desk.overdue(today));
+  }
+  if (verb == "show") {
+    int id = 0;
+    if (!(in >> id)) return "error: bad input";
+    return desk.show(id);
+  }
+  return "error: unknown command";
+}
+18:T13f2,#include <initializer_list>
+#include <string>
+#include "bp_test.h"
+#include "rental.h"
+
+namespace {
+// Runs console lines and returns the last answer.
+std::string run(RentalDesk& desk, std::initializer_list<const char*> lines) {
+  std::string last;
+  for (const char* line : lines) last = applyLine(desk, line);
+  return last;
+}
+}  // namespace
+
+TEST(Join, ChecksTierAndDuplicates) {
+  RentalDesk d;
+  EXPECT_EQ(applyLine(d, "join ana plus"), std::string("ok"));
+  EXPECT_EQ(applyLine(d, "join ana basic"), std::string("error: member exists"));
+  EXPECT_EQ(applyLine(d, "join ben gold"), std::string("error: bad tier"));
+  EXPECT_EQ(applyLine(d, "join ben basic"), std::string("ok"));
+  EXPECT_EQ(applyLine(d, "lend ben drill"), std::string("error: unknown command"));
+}
+
+TEST(Rent, NumbersRentalsAndChecksInput) {
+  RentalDesk d;
+  run(d, {"join ana plus"});
+  EXPECT_EQ(applyLine(d, "rent cai drill 250 4 3 2000"), std::string("error: unknown member"));
+  EXPECT_EQ(applyLine(d, "rent ana drill 250 4 0 2000"), std::string("error: bad input"));
+  EXPECT_EQ(applyLine(d, "rent ana drill -5 4 3 2000"), std::string("error: bad input"));
+  EXPECT_EQ(applyLine(d, "rent ana drill 250 4"), std::string("error: bad input"));
+  EXPECT_EQ(applyLine(d, "rent ana drill 250 4 3 2000"), std::string("rental 1"));
+  EXPECT_EQ(applyLine(d, "rent ana sander 300 5 2 1000"), std::string("rental 2"));
+}
+
+TEST(Rent, LimitsDependOnTierAndFreeUpOnReturn) {
+  RentalDesk d;
+  run(d, {"join ben basic", "join ana plus"});
+  EXPECT_EQ(run(d, {"rent ben drill 250 1 3 0", "rent ben saw 250 1 3 0"}), std::string("rental 2"));
+  EXPECT_EQ(applyLine(d, "rent ben ladder 100 1 3 0"), std::string("error: limit reached"));
+  EXPECT_EQ(run(d, {"rent ana a 100 1 3 0", "rent ana b 100 1 3 0", "rent ana c 100 1 3 0", "rent ana d 100 1 3 0"}),
+            std::string("rental 6"));
+  EXPECT_EQ(applyLine(d, "rent ana e 100 1 3 0"), std::string("error: limit reached"));
+  run(d, {"return 1 2"});
+  EXPECT_EQ(applyLine(d, "rent ben ladder 100 2 3 0"), std::string("rental 7"));
+}
+
+TEST(Return, OnTimeRefundsTheRestOfTheDeposit) {
+  RentalDesk d;
+  run(d, {"join ben basic", "rent ben drill 250 4 3 2000"});
+  EXPECT_EQ(applyLine(d, "return 1 6"), std::string("rental 1: charge 500, refund 1500"));
+}
+
+TEST(Return, SameDayReturnPaysOneDay) {
+  RentalDesk d;
+  run(d, {"join ben basic", "rent ben drill 250 4 3 2000"});
+  EXPECT_EQ(applyLine(d, "return 1 4"), std::string("rental 1: charge 250, refund 1750"));
+}
+
+TEST(Return, LateDaysCostHalfAgainAndAreNotDiscounted) {
+  RentalDesk d;
+  run(d, {"join ana plus", "join ben basic", "rent ana saw 400 4 3 2000", "rent ben saw 400 4 3 2000"});
+  // Plus: 3 booked days 1200 less 10% = 1080, 2 late days at 600 = 1200 (no discount).
+  EXPECT_EQ(applyLine(d, "return 1 9"), std::string("rental 1: charge 2280, owes 280"));
+  EXPECT_EQ(applyLine(d, "return 2 9"), std::string("rental 2: charge 2400, owes 400"));
+  // A plus discount rounds down: 3 x 333 = 999, less 99.
+  run(d, {"rent ana tent 333 1 3 1000"});
+  EXPECT_EQ(applyLine(d, "return 3 4"), std::string("rental 3: charge 900, refund 100"));
+}
+
+TEST(Return, ErrorsComeInOrder) {
+  RentalDesk d;
+  run(d, {"join ben basic", "rent ben drill 250 4 3 2000"});
+  EXPECT_EQ(applyLine(d, "return 9 6"), std::string("error: unknown rental"));
+  EXPECT_EQ(applyLine(d, "return 1 3"), std::string("error: before start"));
+  EXPECT_EQ(applyLine(d, "return 1"), std::string("error: bad input"));
+  run(d, {"return 1 5"});
+  EXPECT_EQ(applyLine(d, "return 1 2"), std::string("error: already returned"));
+}
+
+TEST(Overdue, ListsOutRentalsPastTheirDueDay) {
+  RentalDesk d;
+  run(d, {"join ana plus", "rent ana drill 250 4 3 0", "rent ana saw 250 2 3 0", "rent ana tent 250 1 9 0"});
+  EXPECT_EQ(applyLine(d, "overdue 5"), std::string("overdue: none"));
+  EXPECT_EQ(applyLine(d, "overdue 7"), std::string("overdue: 2"));  // the drill is due on day 7: not late yet
+  EXPECT_EQ(applyLine(d, "overdue 8"), std::string("overdue: 1 2"));
+  run(d, {"return 2 8"});
+  EXPECT_EQ(applyLine(d, "overdue 11"), std::string("overdue: 1 3"));
+}
+
+TEST(Show, DescribesOutAndReturnedRentals) {
+  RentalDesk d;
+  run(d, {"join ana plus", "rent ana drill 250 4 3 0", "rent ana saw 250 2 3 0", "rent ana tent 250 1 2 0"});
+  EXPECT_EQ(applyLine(d, "show 1"), std::string("#1 drill, day 4-7, out"));
+  run(d, {"return 2 5", "return 3 6"});
+  EXPECT_EQ(applyLine(d, "show 2"), std::string("#2 saw, day 2-5, returned day 5"));
+  EXPECT_EQ(applyLine(d, "show 3"), std::string("#3 tent, day 1-3, returned day 6 (3 late)"));
+  EXPECT_EQ(applyLine(d, "show 4"), std::string("error: unknown rental"));
+}
+
+TEST(Member, ThreeLateReturnsStopBorrowing) {
+  RentalDesk d;
+  run(d, {"join ana plus", "rent ana a 100 1 1 0", "rent ana b 100 1 1 0", "rent ana c 100 1 1 0"});
+  run(d, {"return 1 2", "return 2 3"});  // on time, then one late
+  EXPECT_EQ(applyLine(d, "rent ana d 100 3 1 0"), std::string("rental 4"));
+  run(d, {"return 3 4", "return 4 9"});  // two more late: three in all
+  EXPECT_EQ(applyLine(d, "rent ana e 100 9 1 0"), std::string("error: limit reached"));
+}
+19:Tdfd,#include <string>
+#include <type_traits>
+#include <utility>
+#include "bp_test.h"
+#include "rental.h"
+
+namespace {
+// Detects whether the desk still reaches into rentals and members to work out their rules.
+template <class T, class = void>
+struct DeskPricesRentals : std::false_type {};
+template <class T>
+struct DeskPricesRentals<T, std::void_t<decltype(std::declval<const T&>().charge(std::declval<const Rental&>(), std::declval<const Member&>()))>> : std::true_type {};
+
+template <class T, class = void>
+struct DeskDescribesRentals : std::false_type {};
+template <class T>
+struct DeskDescribesRentals<T, std::void_t<decltype(std::declval<const T&>().describe(std::declval<const Rental&>()))>> : std::true_type {};
+
+template <class T, class = void>
+struct DeskDatesRentals : std::false_type {};
+template <class T>
+struct DeskDatesRentals<T, std::void_t<decltype(std::declval<const T&>().isOverdue(std::declval<const Rental&>(), 0))>> : std::true_type {};
+
+template <class T, class = void>
+struct DeskJudgesMembers : std::false_type {};
+template <class T>
+struct DeskJudgesMembers<T, std::void_t<decltype(std::declval<const T&>().canBorrow(std::declval<const Member&>()))>> : std::true_type {};
+
+// A drill from day 4, booked for 3 days (due day 7), returned on `day`.
+Rental drillBackOn(int day, long long dailyCents) {
+  Rental r(1, "ana", "drill", dailyCents, 4, 3, 2000);
+  r.markReturned(day);
+  return r;
+}
+}  // namespace
+
+TEST(Goal, TheDeskNoLongerWorksOutOtherObjectsRules) {
+  EXPECT_FALSE(DeskPricesRentals<RentalDesk>::value);
+  EXPECT_FALSE(DeskDescribesRentals<RentalDesk>::value);
+  EXPECT_FALSE(DeskDatesRentals<RentalDesk>::value);
+  EXPECT_FALSE(DeskJudgesMembers<RentalDesk>::value);
+}
+
+TEST(Goal, ARentalPricesItself) {
+  EXPECT_EQ(drillBackOn(4, 250).chargeCents(0), 250LL);   // same day: one day
+  EXPECT_EQ(drillBackOn(6, 250).chargeCents(0), 500LL);
+  EXPECT_EQ(drillBackOn(7, 250).chargeCents(10), 675LL);  // 750 less 10%
+  EXPECT_EQ(drillBackOn(9, 400).chargeCents(0), 2400LL);  // 1200 booked + 2 late days at 600
+  EXPECT_EQ(drillBackOn(9, 400).chargeCents(10), 2280LL); // the discount spares the late days
+  EXPECT_EQ(drillBackOn(5, 333).chargeCents(25), 250LL);  // any percent, rounded down: 333 - 83
+  const Rental out(2, "ana", "saw", 250, 4, 3, 0);
+  EXPECT_EQ(out.chargeCents(0), 0LL);
+}
+
+TEST(Goal, ARentalKnowsItsDates) {
+  Rental r(1, "ana", "drill", 250, 4, 3, 0);
+  EXPECT_EQ(r.dueDay(), 7);
+  EXPECT_TRUE(r.isOut());
+  EXPECT_FALSE(r.overdueOn(7));
+  EXPECT_TRUE(r.overdueOn(8));
+  EXPECT_EQ(r.lateDays(), 0);
+  r.markReturned(10);
+  EXPECT_FALSE(r.isOut());
+  EXPECT_FALSE(r.overdueOn(12));
+  EXPECT_EQ(r.lateDays(), 3);
+  EXPECT_EQ(drillBackOn(7, 250).lateDays(), 0);
+}
+
+TEST(Goal, ARentalDescribesItself) {
+  EXPECT_EQ(Rental(3, "ben", "tent", 100, 1, 2, 0).describe(), std::string("#3 tent, day 1-3, out"));
+  EXPECT_EQ(drillBackOn(6, 250).describe(), std::string("#1 drill, day 4-7, returned day 6"));
+  EXPECT_EQ(drillBackOn(8, 250).describe(), std::string("#1 drill, day 4-7, returned day 8 (1 late)"));
+}
+
+TEST(Goal, AMemberOwnsItsDiscountAndLimit) {
+  const Member basic("ben", "basic");
+  EXPECT_EQ(basic.discountPercent(), 0);
+  EXPECT_TRUE(basic.mayBorrow(1));
+  EXPECT_FALSE(basic.mayBorrow(2));
+  Member plus("ana", "plus");
+  EXPECT_EQ(plus.discountPercent(), 10);
+  EXPECT_TRUE(plus.mayBorrow(3));
+  EXPECT_FALSE(plus.mayBorrow(4));
+  plus.recordLateReturn();
+  plus.recordLateReturn();
+  EXPECT_TRUE(plus.mayBorrow(0));
+  plus.recordLateReturn();
+  EXPECT_FALSE(plus.mayBorrow(0));
+  EXPECT_EQ(plus.lateReturns(), 3);
+}
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L13",null,{"bundle":{"id":"rental-desk","title":"The nosy front desk: move the rules to the data","goal":"`RentalDesk` asks each `Rental` and `Member` for their parts and works out their rules itself. Move the behaviour to the data: a `Rental` prices (`chargeCents`), dates (`dueDay`, `overdueOn`, `lateDays`) and describes itself, a `Member` knows its `discountPercent` and whether it `mayBorrow`, and the desk keeps only what needs the desk: finding records, counting active rentals, and wiring answers together. Every console answer stays the same.","concepts":["feature envy","Move Method","tell, don't ask","information expert","encapsulation","passing the outside fact in"],"targets":["feature-envy"],"hints":["Read `RentalDesk::charge` and `RentalDesk::describe`. How many of the lines touch the desk's own members, and how many ask `r` for something? A method that only talks to another object is a method of that object, waiting to move.","Move one rule at a time, starting with the smallest: `dueDay()` on `Rental` (the expression `r.start() + r.days()` appears three times), then `overdueOn`, `lateDays`, `describe`. For the charge, notice it needs one fact from the member: the discount. Do not pass the whole `Member` in; ask the member for `discountPercent()` and pass that number to `Rental::chargeCents(int discountPercent)`.","`canBorrow` is half desk, half member: counting active rentals needs the desk's map, but the limits and the late-return rule belong to the member. Keep a private `activeRentals(name)` in the desk and move the decision to `Member::mayBorrow(int activeRentals)`. Then delete the desk's old `charge`, `describe`, `isOverdue` and `canBorrow` instead of leaving them beside the new ones. Two traps: a same-day return still pays one day, and the plus discount applies only to the booked days, never to late days."],"prompt":"$14","editorial":"$15","legacy":[{"path":"rental.h","content":"$16"}],"reference":[{"path":"rental.h","content":"$17"}],"tests":[{"path":"behaviour.cpp","content":"$18"}],"goalTests":[{"path":"goal.cpp","content":"$19"}],"par":162,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}],["$L1a","$L1b","$L1c"],"$L1d"]}],"p":"$@1e","v":null,"s":"$9"}}]]
+d:[["children",{"s":{"n":"id","t":"d","k":"rental-desk","s":[]},"h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@e","v":"$c","s":"$9"},"c":"$Qf"}]]
+a:[["children",{"s":"refactor","h":262240,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":262224,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3t43t3mi3f4pw.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L20",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L22",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$23",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"The nosy front desk: move the rules to the data: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L24","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@25","v":null,"s":"$9"}},"u":"$@26","b":"ne7ChOQ_m43apqjvLhYra"}
+27:I[97367,["$2"],"OutletBoundary"]
+1a:["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/18wye5m2ss2_m.js","async":true}]
+1b:["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/43zg9wxzw7ugm.js","async":true}]
+1c:["$","script","script-2",{"src":"/blueprint-clash/_next/static/chunks/3zeroxtfe3k95.js","async":true}]
+1d:["$","$L27",null,{"children":["$","$23",null,{"name":"Next.MetadataOutlet","children":"$@28"}]}]
+9:300
+28:null
+26:true
+9:C
+e:"$undefined"
+b:"$undefined"
+8:"$undefined"
+25:"$undefined"
+1e:"$undefined"

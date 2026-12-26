@@ -1,0 +1,35 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/3t43t3mi3f4pw.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2-ue40fbvxqhl.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+e:"/blueprint-clash/_next/static/chunks/31-5fr32l177x.js"
+f:"/blueprint-clash/_next/static/chunks/2ldhbz_3nz-pj.js"
+10:"/blueprint-clash/_next/static/chunks/2hv8d14_k_on7.js"
+11:"/blueprint-clash/_next/static/chunks/3crt9ucp754s8.js"
+12:"/blueprint-clash/_next/static/chunks/3-mer02pr3yeb.js"
+13:I[97682,["$2","$e","$f","$10","$11","$12"],"ReviewClient"]
+14:I[97367,["$2"],"OutletBoundary"]
+15:"$Sreact.suspense"
+18:"ViewportBoundary"
+19:I[97367,["$2"],"$18"]
+1a:"MetadataBoundary"
+1b:I[97367,["$2"],"$1a"]
+1c:I[27201,["$2"],"IconMark"]
+:HL["/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","style"]
+9:X
+c:X
+c:C
+d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L13",null,{"workshopTitles":{"atm":"ATM (cash machine)","food-delivery":"Food delivery","ride-sharing":"Ride sharing","car-rental":"Car rental","elevator-system":"Elevator system","event-bus":"Event bus (pub-sub)","shopping-cart":"Shopping cart and discount engine","payment-processor":"Payment processor with retries and idempotency keys","file-system":"In-memory file system","hotel-booking":"Hotel booking","kv-store":"Key-value store with TTL and transactions","library-management":"Library management","logger-framework":"Logger Framework","lru-lfu-cache":"LRU / LFU Cache","notification-service":"Notification service","parking-lot":"Parking lot","rate-limiter":"Rate limiter library","snake-and-ladder":"Snake and Ladder","job-queue":"Job queue with retries and a dead-letter queue","card-game":"Card game framework: a round skeleton, house rules and a second game","brokerage":"Stock brokerage: FIFO lots, commissions and corporate actions","meeting-rooms":"Meeting room scheduler","qa-site":"Stack Overflow-lite","connection-pool":"Connection pool","workflow-engine":"Workflow engine","circuit-breaker":"Circuit breaker library","scoreboard":"Cricket scoreboard","order-book":"Order book: price-time priority, time in force and amends","chess":"Chess: piece rules, check detection, castling, en passant and undo","task-scheduler":"Task scheduler (cron)","spreadsheet":"Spreadsheet with formulas","splitwise":"Splitwise (expense sharing)","text-editor":"Text editor with undo and redo","ticket-booking":"Movie ticket booking with seat holds","tic-tac-toe":"Tic-tac-toe to Connect-N","vending-machine":"Vending machine"}}],[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/31-5fr32l177x.js","async":true}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/2ldhbz_3nz-pj.js","async":true}],["$","script","script-2",{"src":"/blueprint-clash/_next/static/chunks/2hv8d14_k_on7.js","async":true}],["$","script","script-3",{"src":"/blueprint-clash/_next/static/chunks/3crt9ucp754s8.js","async":true}],["$","script","script-4",{"src":"/blueprint-clash/_next/static/chunks/3-mer02pr3yeb.js","async":true}]],["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":"$@17","v":null,"s":"$9"}}]]
+a:[["children",{"s":"review","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","precedence":"next"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3t43t3mi3f4pw.js","async":true}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]]}],["$","$L7",null,{}]]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Daily Review: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L1c","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1d","v":null,"s":"$9"}},"u":"$@1e","b":"ne7ChOQ_m43apqjvLhYra"}
+16:null
+9:300
+1e:true
+9:C
+b:"$undefined"
+8:"$undefined"
+1d:"$undefined"
+17:"$undefined"

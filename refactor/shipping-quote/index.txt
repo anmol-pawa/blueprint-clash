@@ -1,0 +1,472 @@
+1:"$Sreact.fragment"
+2:"/blueprint-clash/_next/static/chunks/3t43t3mi3f4pw.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/blueprint-clash/_next/static/chunks/2-ue40fbvxqhl.js"
+6:I[22016,["$2","$5"],""]
+7:I[64576,["$2"],"PwaRegister"]
+d:I[97367,["$2"],"OutletBoundary"]
+e:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$2"],"$10"]
+13:"MetadataBoundary"
+14:I[97367,["$2"],"$13"]
+16:I[68027,["$2"],"default",1]
+:HL["/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","style"]
+:HL["/blueprint-clash/_next/static/media/486a103cae33528f-s.p.309ilb452anpd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/blueprint-clash/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+9:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lc",[["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/18wye5m2ss2_m.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/blueprint-clash/_next/static/chunks/43zg9wxzw7ugm.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/blueprint-clash/_next/static/chunks/3zeroxtfe3k95.js","async":true,"nonce":"$undefined"}]],["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":{"n":"id","t":"d","k":"shipping-quote","s":[]},"h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qb"}]]
+8:[["children",{"s":"refactor","h":262656,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
+0:{"P":null,"c":["","refactor","shipping-quote",""],"q":"","i":false,"t":{"t":{"s":"","h":262672,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/blueprint-clash/_next/static/chunks/3t43t3mi3f4pw.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"r7opxW_variable auY9QW_variable u-EJdW_variable h-full","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center","children":[["$","div",null,{"className":"font-display text-5xl text-[var(--accent)]","children":"404"}],["$","p",null,{"className":"text-white/60","children":"This room is not on the blueprint yet."}],["$","$L6",null,{"href":"/","className":"text-sm text-white/80 underline","children":"Back to the title screen"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L7",null,{}]]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[["$","link","0",{"rel":"stylesheet","href":"/blueprint-clash/_next/static/chunks/0x12xm_iimwn-.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"ne7ChOQ_m43apqjvLhYra"}
+9:C
+12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0a1530"}]]
+17:I[27201,["$2"],"IconMark"]
+f:null
+15:[["$","title","0",{"children":"The 70-line quote: extract the steps, keep the outline: Blueprint Clash"}],["$","meta","1",{"name":"description","content":"A creature-tactics RPG that teaches low-level design in C++ and high-level system design, from fundamentals to big-tech interview level."}],["$","link","2",{"rel":"manifest","href":"/blueprint-clash/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Blueprint Clash"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","6",{"rel":"icon","href":"/blueprint-clash/icon.png?icon.27re_xscs-jmw.png","sizes":"256x256","type":"image/png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blueprint-clash/apple-icon.png?apple-icon.2rac1w0yc3rju.png","sizes":"180x180","type":"image/png"}],["$","$L17","8",{}]]
+18:"/blueprint-clash/_next/static/chunks/18wye5m2ss2_m.js"
+19:"/blueprint-clash/_next/static/chunks/43zg9wxzw7ugm.js"
+1a:"/blueprint-clash/_next/static/chunks/3zeroxtfe3k95.js"
+1b:I[7668,["$2","$18","$19","$1a"],"RefactorClient"]
+1c:T71d,# The 70-line quote
+
+`ShippingCalculator::quote` has priced parcels correctly for years. It validates, weighs, picks a zone, prices, adds express, remote-area and fuel surcharges, and writes the receipt, all in one function. The pricing team now wants to change the volumetric divisor and add a peak-season surcharge, and nobody can test one rule without building a whole shipment and reading a whole receipt.
+
+**Your goal:** extract the steps into these free functions, and make `quote` call them.
+
+```cpp
+namespace shipping {
+std::string problemWith(const Shipment& s);               // "" when it can ship, else the first problem
+int billableGrams(const Parcel& p);                       // max(actual, volumetric), up to the next 500 g
+std::string zoneFor(const std::string& from, const std::string& to);  // "domestic", "eu" or "world"
+long long baseCents(const std::string& zone, int grams);  // first kilo + each started kilo
+long long expressCents(long long cents);                  // 3/2, rounded down
+long long remoteCents(const Shipment& s, const std::string& zone);    // 0 unless domestic and remote
+long long fuelCents(long long subtotal);                  // 8%, rounded down
+}
+```
+
+**Rules of the arena**
+
+- The green suite (`tests_behaviour.cpp`, read-only) must stay green: every receipt line, every cent, every error message.
+- Hidden goal tests call each step directly with edge cases (one gram over a step, symmetric zones, the first bad parcel), and check that the steps add up to `quote`.
+- Keep the file name `shipping.h` and the existing types (`Parcel`, `Shipment`, `Quote`, `ShippingCalculator`).
+- You are scored on the suite staying green, the goal tests, the `long-function` finding removed with no new serious finding, and a diff a reviewer can read (par is 1.5 times the reference diff).
+1d:T111a,# Editorial: the 70-line quote
+
+## The smell
+`quote` does six jobs, and its comments say so. Each job is a business rule (what can ship, what a parcel weighs, where it goes, what it costs), yet none of them can be called alone: to test "one gram over 500 g bills as 1 kg" you build a shipment, quote it, and read the total back through express, remote and fuel. A rule buried this deep gets changed by editing the middle of a long function and hoping the receipt tests notice.
+
+## The safe sequence
+1. Run the green suite. It pins every receipt line, so it will catch a reordered step.
+2. Name the literals first (`kMaxParcelGrams`, `kFuelPercent`, the tariff table). It is a pure rename, and it shows which numbers belong to which step.
+3. Extract the steps that only *read*: `parcelProblem`/`problemWith`, `billableGrams` for one parcel, `zoneFor`, `fuelCents`. Each takes its inputs as parameters and returns a value. Run the suite after each one, and replace the inline code with the call in the same step, so the old lines are gone, not duplicated.
+4. Look at what is left: `price` changes four times (base, express, remote, fuel). That running total is the order of the business rules, so it stays in `quote`; extract what each step *computes* (`baseCents`, `expressCents`, `remoteCents`), not the mutation.
+5. Read `quote` top to bottom. It should read like the comments did: validate, weigh, zone, price, receipt.
+
+## Design notes and trade-offs
+- **Free functions, not private methods.** The steps need no state, so they are free functions in a namespace: callable from tests without a calculator, and impossible to couple to members later by accident. Private methods would remove the finding but keep the rules untestable except through `quote`; the usual workaround (making them public or befriending a test) is a sign they wanted to be free functions. If the steps later need configuration (a tariff table per customer), they move into a small `Tariff` or `PricingRules` object passed in, which is the next refactor, not this one.
+- **Keep the accumulator visible.** A tempting alternative is a `PriceBuilder` that every step mutates. It hides the one thing a reviewer must check, the order of surcharges, behind method calls. Pure steps plus one visible running total keep the order in a single screen.
+- **Granularity.** Splitting until every function is three lines makes the reader jump around. A step earns a name when it is a rule someone could change on its own (the volumetric divisor, the fuel rate) or a condition worth testing alone. `line()` exists only because the receipt format repeats five times.
+- **Header-only `inline`.** The arena keeps one header, so the steps are `inline`. In a real codebase the namespace would have a `.cpp` and only the steps other code needs would be in the header; the rest go in an anonymous namespace and are tested through those.
+- **Integer cents stay.** `price * 3 / 2` and `price * 8 / 100` truncate. That is the contract the tests pin; a cleanup is not the moment to switch to `double` or to "fix" rounding.
+
+## Over-applying it
+A 40-line function that reads straight down (a parser over one grammar, a `switch` over message types with one line per case) is often clearer long than chopped into helpers that each make sense only in context. Extract when the pieces are rules someone will change or test on their own, or when locals live far from their use. Do not extract to satisfy a line counter: the rule's 40-line limit is a prompt to look, not a verdict.
+
+## Interview signal
+SDE II: extracts the steps and keeps the tests green. Senior: spots the accumulating local and the loop that checks two rules per parcel before moving anything, extracts read-only steps first, and replaces rather than copies. Staff: says which steps deserve to be public, where the tariff data should live once it varies by customer or season, and how to ship a rule change (a versioned tariff, a shadow quote compared against the old one) without a big-bang release.
+
+## Follow-ups
+- Peak season adds 12% between base and express, but only for domestic standard parcels. Where does it go, and which test proves the order?
+- The volumetric divisor becomes per-customer. What changes in `billableGrams`'s signature, and who supplies the value?
+- Quotes must be reproducible for audits a year later. What do you store with each quote?
+1e:Td28,#pragma once
+#include <algorithm>
+#include <cstddef>
+#include <string>
+#include <vector>
+
+struct Parcel {
+  int lengthCm = 0;
+  int widthCm = 0;
+  int heightCm = 0;
+  int weightGrams = 0;
+};
+
+struct Shipment {
+  std::vector<Parcel> parcels;
+  std::string fromCountry;
+  std::string toCountry;
+  std::string toPostcode;
+  std::string service;  // "standard" or "express"
+};
+
+struct Quote {
+  std::string error;  // empty when the shipment can ship
+  std::string zone;
+  int billableGrams = 0;
+  long long cents = 0;
+  std::vector<std::string> lines;  // the receipt, in order
+};
+
+class ShippingCalculator {
+ public:
+  Quote quote(const Shipment& s) const {
+    Quote q;
+    // check the shipment
+    if (s.service != "standard" && s.service != "express") {
+      q.error = "unknown service";
+      return q;
+    }
+    if (s.parcels.empty()) {
+      q.error = "no parcels";
+      return q;
+    }
+    for (std::size_t i = 0; i < s.parcels.size(); ++i) {
+      const Parcel& p = s.parcels[i];
+      if (p.lengthCm <= 0 || p.widthCm <= 0 || p.heightCm <= 0 || p.weightGrams <= 0) {
+        q.error = "parcel " + std::to_string(i + 1) + ": bad size";
+        return q;
+      }
+      if (p.weightGrams > 30000) {
+        q.error = "parcel " + std::to_string(i + 1) + ": over 30 kg";
+        return q;
+      }
+    }
+    // weigh: the larger of actual and volumetric weight, up to the next 500 g
+    int billable = 0;
+    for (const Parcel& p : s.parcels) {
+      const long long volume = 1LL * p.lengthCm * p.widthCm * p.heightCm;
+      const int volumetric = static_cast<int>((volume + 4) / 5);  // 5000 cm3 per kg
+      const int heavier = std::max(p.weightGrams, volumetric);
+      billable += (heavier + 499) / 500 * 500;
+    }
+    q.billableGrams = billable;
+    // zone
+    static const std::vector<std::string> eu = {"AT", "BE", "DE", "ES", "FR", "IE", "IT", "NL", "PL", "PT"};
+    const bool fromEu = std::find(eu.begin(), eu.end(), s.fromCountry) != eu.end();
+    const bool toEu = std::find(eu.begin(), eu.end(), s.toCountry) != eu.end();
+    if (s.fromCountry == s.toCountry) {
+      q.zone = "domestic";
+    } else if (fromEu && toEu) {
+      q.zone = "eu";
+    } else {
+      q.zone = "world";
+    }
+    // price: a first kilo, then each started kilo
+    const int kg = (billable + 999) / 1000;
+    long long price = 0;
+    if (q.zone == "domestic") {
+      price = 450 + 90LL * (kg - 1);
+    } else if (q.zone == "eu") {
+      price = 900 + 180LL * (kg - 1);
+    } else {
+      price = 1500 + 400LL * (kg - 1);
+    }
+    q.lines.push_back(q.zone + " " + std::to_string(kg) + " kg: " + std::to_string(price));
+    if (s.service == "express") {
+      price = price * 3 / 2;
+      q.lines.push_back("express: " + std::to_string(price));
+    }
+    // remote areas (domestic only), per parcel
+    const std::string area = s.toPostcode.substr(0, 2);
+    if (q.zone == "domestic" && (area == "HS" || area == "ZE" || area == "KW")) {
+      const long long remote = 350LL * static_cast<long long>(s.parcels.size());
+      q.lines.push_back("remote area: " + std::to_string(remote));
+      price += remote;
+    }
+    // fuel on everything so far, rounded down
+    const long long fuel = price * 8 / 100;
+    q.lines.push_back("fuel 8%: " + std::to_string(fuel));
+    q.cents = price + fuel;
+    q.lines.push_back("total: " + std::to_string(q.cents));
+    return q;
+  }
+};
+1f:T1598,#pragma once
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <string>
+#include <vector>
+
+struct Parcel {
+  int lengthCm = 0;
+  int widthCm = 0;
+  int heightCm = 0;
+  int weightGrams = 0;
+};
+
+struct Shipment {
+  std::vector<Parcel> parcels;
+  std::string fromCountry;
+  std::string toCountry;
+  std::string toPostcode;
+  std::string service;  // "standard" or "express"
+};
+
+struct Quote {
+  std::string error;  // empty when the shipment can ship
+  std::string zone;
+  int billableGrams = 0;
+  long long cents = 0;
+  std::vector<std::string> lines;  // the receipt, in order
+};
+
+// Each step of a quote, pure and testable on its own. ShippingCalculator::quote reads as their outline.
+namespace shipping {
+
+constexpr int kMaxParcelGrams = 30000;
+constexpr long long kCubicCmPerGram = 5;  // a volumetric divisor of 5000 cm3 per kg
+constexpr int kWeightStepGrams = 500;
+constexpr int kGramsPerKilo = 1000;
+constexpr long long kRemoteCentsPerParcel = 350;
+constexpr long long kFuelPercent = 8;
+constexpr long long kPercent = 100;
+constexpr long long kExpressNumerator = 3;  // express costs 3/2 of the base price, rounded down
+constexpr long long kExpressDenominator = 2;
+
+struct Tariff {
+  long long firstKiloCents;
+  long long extraKiloCents;
+};
+
+constexpr Tariff kDomesticTariff{450, 90};
+constexpr Tariff kEuTariff{900, 180};
+constexpr Tariff kWorldTariff{1500, 400};
+
+inline bool isService(const std::string& service) { return service == "standard" || service == "express"; }
+
+// "" when the parcel can ship. Size is checked before weight, as the counter staff do.
+inline std::string parcelProblem(const Parcel& p) {
+  if (p.lengthCm <= 0 || p.widthCm <= 0 || p.heightCm <= 0 || p.weightGrams <= 0) return "bad size";
+  if (p.weightGrams > kMaxParcelGrams) return "over 30 kg";
+  return "";
+}
+
+// "" when the shipment can ship; otherwise the first problem, parcels in order.
+inline std::string problemWith(const Shipment& s) {
+  if (!isService(s.service)) return "unknown service";
+  if (s.parcels.empty()) return "no parcels";
+  for (std::size_t i = 0; i < s.parcels.size(); ++i) {
+    const std::string problem = parcelProblem(s.parcels[i]);
+    if (!problem.empty()) return "parcel " + std::to_string(i + 1) + ": " + problem;
+  }
+  return "";
+}
+
+// The larger of actual and volumetric weight, rounded up to the next 500 g.
+inline int billableGrams(const Parcel& p) {
+  const long long volume = 1LL * p.lengthCm * p.widthCm * p.heightCm;
+  const int volumetric = static_cast<int>((volume + kCubicCmPerGram - 1) / kCubicCmPerGram);
+  const int heavier = std::max(p.weightGrams, volumetric);
+  return (heavier + kWeightStepGrams - 1) / kWeightStepGrams * kWeightStepGrams;
+}
+
+// Each parcel is rounded on its own, then summed.
+inline int totalBillableGrams(const Shipment& s) {
+  int total = 0;
+  for (const Parcel& p : s.parcels) total += billableGrams(p);
+  return total;
+}
+
+inline bool inEu(const std::string& country) {
+  static const std::array<const char*, 10> members = {"AT", "BE", "DE", "ES", "FR", "IE", "IT", "NL", "PL", "PT"};
+  return std::find(members.begin(), members.end(), country) != members.end();
+}
+
+inline std::string zoneFor(const std::string& from, const std::string& to) {
+  if (from == to) return "domestic";
+  if (inEu(from) && inEu(to)) return "eu";
+  return "world";
+}
+
+inline Tariff tariffFor(const std::string& zone) {
+  if (zone == "domestic") return kDomesticTariff;
+  if (zone == "eu") return kEuTariff;
+  return kWorldTariff;
+}
+
+inline int startedKilos(int grams) { return (grams + kGramsPerKilo - 1) / kGramsPerKilo; }
+
+// A first kilo, then each started kilo.
+inline long long baseCents(const std::string& zone, int grams) {
+  const Tariff t = tariffFor(zone);
+  return t.firstKiloCents + t.extraKiloCents * (startedKilos(grams) - 1);
+}
+
+inline long long expressCents(long long cents) { return cents * kExpressNumerator / kExpressDenominator; }
+
+// Remote areas are a domestic surcharge, per parcel; abroad the partner carrier prices them.
+inline long long remoteCents(const Shipment& s, const std::string& zone) {
+  const std::string area = s.toPostcode.substr(0, 2);
+  const bool remote = area == "HS" || area == "ZE" || area == "KW";
+  if (zone != "domestic" || !remote) return 0;
+  return kRemoteCentsPerParcel * static_cast<long long>(s.parcels.size());
+}
+
+// Fuel is charged on everything before it, rounded down.
+inline long long fuelCents(long long subtotal) { return subtotal * kFuelPercent / kPercent; }
+
+inline std::string line(const std::string& label, long long cents) { return label + ": " + std::to_string(cents); }
+
+}  // namespace shipping
+
+class ShippingCalculator {
+ public:
+  Quote quote(const Shipment& s) const {
+    using namespace shipping;
+    Quote q;
+    q.error = problemWith(s);
+    if (!q.error.empty()) return q;
+    q.billableGrams = totalBillableGrams(s);
+    q.zone = zoneFor(s.fromCountry, s.toCountry);
+
+    long long price = baseCents(q.zone, q.billableGrams);
+    q.lines.push_back(line(q.zone + " " + std::to_string(startedKilos(q.billableGrams)) + " kg", price));
+    if (s.service == "express") {
+      price = expressCents(price);
+      q.lines.push_back(line("express", price));
+    }
+    const long long remote = remoteCents(s, q.zone);
+    if (remote > 0) {
+      price += remote;
+      q.lines.push_back(line("remote area", remote));
+    }
+    const long long fuel = fuelCents(price);
+    q.lines.push_back(line("fuel 8%", fuel));
+    q.cents = price + fuel;
+    q.lines.push_back(line("total", q.cents));
+    return q;
+  }
+};
+20:Tc95,#include <string>
+#include <vector>
+#include "bp_test.h"
+#include "shipping.h"
+
+namespace {
+Quote quoteFor(const Shipment& s) {
+  const ShippingCalculator calc;
+  return calc.quote(s);
+}
+}  // namespace
+
+TEST(Validation, ServiceAndEmptyShipmentsAreRefused) {
+  EXPECT_EQ(quoteFor(Shipment{{{20, 20, 20, 1000}}, "GB", "GB", "", "overnight"}).error, std::string("unknown service"));
+  EXPECT_EQ(quoteFor(Shipment{{}, "GB", "GB", "", "standard"}).error, std::string("no parcels"));
+  EXPECT_EQ(quoteFor(Shipment{{}, "GB", "GB", "", "standard"}).cents, 0LL);
+}
+
+TEST(Validation, FirstBadParcelWins) {
+  // Parcel 1 is too heavy and parcel 2 has no size: the report names the first parcel that fails any check.
+  const Quote q = quoteFor(Shipment{{{20, 20, 20, 31000}, {0, 10, 10, 100}}, "GB", "GB", "", "standard"});
+  EXPECT_EQ(q.error, std::string("parcel 1: over 30 kg"));
+  EXPECT_EQ(quoteFor(Shipment{{{20, 20, 20, 1000}, {0, 10, 10, 100}}, "GB", "GB", "", "standard"}).error,
+            std::string("parcel 2: bad size"));
+  EXPECT_TRUE(q.lines.empty());
+}
+
+TEST(Domestic, StandardQuoteReadsAsAReceipt) {
+  const Quote q = quoteFor(Shipment{{{30, 20, 10, 1200}}, "GB", "GB", "LS1 4AP", "standard"});
+  EXPECT_EQ(q.error, std::string(""));
+  EXPECT_EQ(q.zone, std::string("domestic"));
+  EXPECT_EQ(q.billableGrams, 1500);
+  EXPECT_EQ(q.cents, 583LL);
+  const std::vector<std::string> lines = {"domestic 2 kg: 540", "fuel 8%: 43", "total: 583"};
+  EXPECT_EQ(q.lines, lines);
+}
+
+TEST(Weight, BulkyBoxesPayForTheirVolume) {
+  // 60 x 40 x 40 cm weighs 3 kg but bills as 19.5 kg.
+  const Quote q = quoteFor(Shipment{{{60, 40, 40, 3000}}, "GB", "GB", "M1 1AA", "standard"});
+  EXPECT_EQ(q.billableGrams, 19500);
+  EXPECT_EQ(q.cents, 2332LL);
+}
+
+TEST(Eu, EachParcelIsRoundedBeforeSumming) {
+  const Quote q = quoteFor(Shipment{{{20, 20, 20, 800}, {30, 30, 20, 2600}}, "FR", "DE", "10115", "standard"});
+  EXPECT_EQ(q.zone, std::string("eu"));
+  EXPECT_EQ(q.billableGrams, 6000);
+  EXPECT_EQ(q.cents, 1944LL);
+}
+
+TEST(Express, FuelIsChargedOnTheExpressPrice) {
+  const Quote q = quoteFor(Shipment{{{40, 30, 20, 4200}}, "DE", "DE", "80331", "express"});
+  const std::vector<std::string> lines = {"domestic 5 kg: 810", "express: 1215", "fuel 8%: 97", "total: 1312"};
+  EXPECT_EQ(q.lines, lines);
+  EXPECT_EQ(q.cents, 1312LL);
+}
+
+TEST(Remote, SurchargeIsPerParcelAndAfterExpress) {
+  const Quote two = quoteFor(Shipment{{{10, 10, 10, 400}, {20, 10, 10, 900}}, "GB", "GB", "HS2 9AA", "standard"});
+  EXPECT_EQ(two.cents, 1339LL);
+  const Quote fast = quoteFor(Shipment{{{10, 10, 10, 400}}, "GB", "GB", "ZE1 0AA", "express"});
+  const std::vector<std::string> lines = {"domestic 1 kg: 450", "express: 675", "remote area: 350", "fuel 8%: 82", "total: 1107"};
+  EXPECT_EQ(fast.lines, lines);
+}
+
+TEST(World, OutsideTheEuAndNoRemoteSurcharge) {
+  const Quote q = quoteFor(Shipment{{{25, 25, 25, 5100}}, "FR", "US", "10001", "standard"});
+  EXPECT_EQ(q.zone, std::string("world"));
+  EXPECT_EQ(q.billableGrams, 5500);
+  EXPECT_EQ(q.cents, 3780LL);
+  // A remote postcode abroad is the partner carrier's problem: no surcharge line.
+  EXPECT_EQ(quoteFor(Shipment{{{10, 10, 10, 400}}, "US", "GB", "HS2 9AA", "standard"}).cents, 1620LL);
+}
+21:T9e7,#include <string>
+#include "bp_test.h"
+#include "shipping.h"
+
+// The steps of a quote, called on their own: each edge case is one line here instead of a whole shipment.
+
+TEST(Goal, BillableWeightRoundsUpToHalfKilos) {
+  EXPECT_EQ(shipping::billableGrams(Parcel{10, 10, 10, 500}), 500);   // volumetric 200 g
+  EXPECT_EQ(shipping::billableGrams(Parcel{10, 10, 10, 501}), 1000);  // one gram over is the next step
+  EXPECT_EQ(shipping::billableGrams(Parcel{1, 1, 1, 1}), 500);
+  EXPECT_EQ(shipping::billableGrams(Parcel{33, 33, 33, 1}), 7500);    // 35937 cm3 -> 7188 g volumetric
+  EXPECT_EQ(shipping::billableGrams(Parcel{50, 40, 30, 2000}), 12000);
+}
+
+TEST(Goal, ZonesAreSymmetric) {
+  EXPECT_EQ(shipping::zoneFor("JP", "JP"), std::string("domestic"));
+  EXPECT_EQ(shipping::zoneFor("FR", "DE"), std::string("eu"));
+  EXPECT_EQ(shipping::zoneFor("DE", "FR"), std::string("eu"));
+  EXPECT_EQ(shipping::zoneFor("GB", "FR"), std::string("world"));
+  EXPECT_EQ(shipping::zoneFor("FR", "US"), std::string("world"));
+}
+
+TEST(Goal, BaseChargesEachStartedKilo) {
+  EXPECT_EQ(shipping::baseCents("domestic", 500), 450LL);
+  EXPECT_EQ(shipping::baseCents("domestic", 1000), 450LL);
+  EXPECT_EQ(shipping::baseCents("domestic", 1500), 540LL);
+  EXPECT_EQ(shipping::baseCents("eu", 2000), 1080LL);
+  EXPECT_EQ(shipping::baseCents("world", 3500), 2700LL);
+}
+
+TEST(Goal, ProblemsComeFirstParcelFirst) {
+  EXPECT_EQ(shipping::problemWith(Shipment{{{10, 10, 10, 100}}, "GB", "GB", "", "standard"}), std::string(""));
+  EXPECT_EQ(shipping::problemWith(Shipment{{{10, 10, 10, 30000}}, "GB", "GB", "", "express"}), std::string(""));
+  EXPECT_EQ(shipping::problemWith(Shipment{{{10, 10, 10, 30001}, {10, 0, 10, 5}}, "GB", "GB", "", "standard"}),
+            std::string("parcel 1: over 30 kg"));
+  EXPECT_EQ(shipping::problemWith(Shipment{{}, "GB", "GB", "", "economy"}), std::string("unknown service"));
+}
+
+TEST(Goal, FuelIsEightPercentRoundedDown) {
+  EXPECT_EQ(shipping::fuelCents(0), 0LL);
+  EXPECT_EQ(shipping::fuelCents(1000), 80LL);
+  EXPECT_EQ(shipping::fuelCents(1249), 99LL);
+  EXPECT_EQ(shipping::fuelCents(1250), 100LL);
+}
+
+TEST(Goal, TheStepsAddUpToTheQuote) {
+  const Shipment s{{{40, 30, 20, 4200}, {10, 10, 10, 300}}, "GB", "GB", "KW1 4AA", "express"};
+  const long long price = shipping::expressCents(shipping::baseCents("domestic", 5500)) + shipping::remoteCents(s, "domestic");
+  const ShippingCalculator calc;
+  EXPECT_EQ(calc.quote(s).cents, price + shipping::fuelCents(price));
+  EXPECT_EQ(shipping::remoteCents(s, "world"), 0LL);
+}
+c:["$","$L1b",null,{"bundle":{"id":"shipping-quote","title":"The 70-line quote: extract the steps, keep the outline","goal":"Break `ShippingCalculator::quote` into named steps in `namespace shipping` (`problemWith`, `billableGrams`, `zoneFor`, `baseCents`, `expressCents`, `remoteCents`, `fuelCents`) so that each rule can be tested on its own, and leave `quote` as a short outline that calls them. Every receipt line and every cent stays the same.","concepts":["Extract Function","long functions","accumulating locals","pure functions","testable seams","named constants"],"targets":["long-function"],"hints":["The comments in `quote` already name its steps: check, weigh, zone, price, remote, fuel. Each comment is a function name waiting to happen. Which locals does each step read, and which does it change?","Extract the steps that only read (`problemWith`, `billableGrams` for one parcel, `zoneFor`, `fuelCents`) first: they take their inputs as parameters and return a value, with no `Quote` in sight. Leave the one local that keeps changing, `price`, in `quote`: it is the running total that ties the steps together, and its order is the business rule.","Write the steps as `inline` free functions in `namespace shipping` above the class, give the literals names (`kMaxParcelGrams`, `kFuelPercent`...), and make `quote` call them in the old order: validate, weigh, zone, base, express, remote, fuel, total. Two traps: the old loop checks size and weight together, parcel by parcel, so the first failing parcel wins; and fuel is charged on the price after express and remote, not before."],"prompt":"$1c","editorial":"$1d","legacy":[{"path":"shipping.h","content":"$1e"}],"reference":[{"path":"shipping.h","content":"$1f"}],"tests":[{"path":"behaviour.cpp","content":"$20"}],"goalTests":[{"path":"goal.cpp","content":"$21"}],"par":237,"driver":{"path":"driver.cpp","content":"#define BP_TEST_MAIN\n#include \"bp_test.h\"\n","readOnly":true}}}]
