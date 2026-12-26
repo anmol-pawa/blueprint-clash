@@ -12,6 +12,7 @@ import { lagAt, ReplicaSet, staleShareAt, type ReplicaTick } from "./replicaSet"
 import { RateLimitGate, type RateLimitTick } from "./rateLimitGate";
 import { ShardSet, type ShardTick } from "./shardSet";
 import { poolOf, topologicalOrder, type ComponentSpec, type EdgeSpec, type Topology } from "./topology";
+import { attemptsPerCall } from "./retries";
 
 /** Above this utilisation the analytic M/M/c latency is replaced by backlog drain time. */
 export const SATURATION_RHO = 0.95;
@@ -85,17 +86,6 @@ export interface TickResult {
 }
 
 export const edgeKey = (e: Pick<EdgeSpec, "from" | "to">): string => `${e.from}->${e.to}`;
-
-/** Attempts per call when each attempt fails with probability f and up to r retries follow. */
-export function attemptsPerCall(f: number, retries: number): number {
-  let sum = 0;
-  let p = 1;
-  for (let k = 0; k <= retries; k++) {
-    sum += p;
-    p *= f;
-  }
-  return sum;
-}
 
 export class Simulation {
   private readonly order: string[];
