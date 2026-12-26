@@ -1432,3 +1432,15 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed a chart line that started outside its axis, a caption that described flat stretches the chart does not have, a banner that cut off the crate, and a ship's bow that floated. All fixed.
 - Known gaps: retries, sagas and streams have cards but no lesson; the delivery model has one message and no client retries; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
 - Next: E8b, or cards and lessons for H11 with D3f (retries and circuit breakers), or C14c2.
+
+## 2026-12-26: E11a and D3f1 Reliability Ramparts: cards, lessons, failure models and backdrop
+- Start-of-run hygiene: lock was free, main green (CI and Pages), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: reliability had no models, lessons or deck, so E11 and D3f were split, and E11a and D3f1 done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/reliability-ramparts.ts`: 43 cards on timeouts, retries, breakers, overload, redundancy, releases and maths. Playable at `/battle?deck=reliability-ramparts` (home tile) and in the Daily Review.
+- Four lessons in `content/system-lessons/reliability-ramparts.ts`: slow dependencies, retry storms, circuit breakers, failover.
+- New models: `lib/sim/circuitBreaker.ts`, `retries.ts`, `retryStorm.ts`, `bulkhead.ts`, `failover.ts` (see ARCHITECTURE). `attemptsPerCall` moved from `tick.ts` to `retries.ts`.
+- New backdrop `game/battle/rampartsArt.ts`: a mountain fortress in the rain, with two burning beacons, one that has gone out, and waving banners.
+- Tests: `tests/sim-reliability.test.ts` (closed forms against simulation) and `tests/reliability-content.test.ts` (answers and lesson numbers worked by hand, answer length, the backdrop's loop).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (72 files, 1326 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass (131 tests). `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export at 1280x900, iPhone 14 and with reduced motion: all four lessons, both breaker runs stepped to the end, and a battle lost on each. No console errors, no horizontal overflow.
+- The screenshots showed a banner that cut off the beacons, a step-through that gave every moment its own lane, and a chart line that recovered before the repair without an explanation. All fixed.
+- Known gaps: overload and releases have cards but no lesson; the tick model has no breaker or budget yet; the foe is still the recoloured Draftling; no trainers, tiles or bosses for the district; in battles the left health bar shows the foe, who stands on the right (older than this change); frame rate and load time were not measured.
+- Next: E11b or D3f2, cards and lessons for H5 (databases) or H10 (consensus), or C14c2.

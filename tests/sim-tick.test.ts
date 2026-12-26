@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mmc } from "@/lib/sim/queueing";
-import { Simulation, attemptsPerCall } from "@/lib/sim/tick";
+import { attemptsPerCall } from "@/lib/sim/retries";
+import { Simulation } from "@/lib/sim/tick";
 import { piecewiseRate, topologicalOrder, type ComponentSpec, type Topology } from "@/lib/sim/topology";
 
 const comp = (id: string, o: Partial<ComponentSpec> = {}): ComponentSpec => ({

@@ -133,3 +133,10 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Model choices: delivery is checked by walking every order of a few atomic steps, so "can this pay twice?" is an exhaustive answer for that small cast. It shows that looking the id up first is not enough. After the message is handed over, the broker refuses the old consumer's mark, as brokers with group generations or receipt handles do; some simpler queues do not.
 - The consumer-group model deals whole partitions out evenly. A real group may assign them less evenly, so its result is the best case.
 - Alternatives: C14c2; D3f with H11 (their models do not exist yet); E7b (depth in a district that already teaches).
+
+## 2026-12-26 - E11a with D3f1 (Reliability Ramparts deck, lessons and backdrop) ahead of C14c2
+- What: split E11 into E11a to E11d and D3f into D3f1 and D3f2, and did E11a and D3f1 instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Timeouts, retries, circuit breakers and failover had no lessons and only a few cards inside the messaging deck, and nearly every system design round asks what happens when a part fails. C3c3 waits for the Siege.
+- Model choices: the service works through its queue in order and does not notice that a caller has given up. That waste is what makes a retry storm outlive its cause; a service that drops expired work behaves like the "short queue" line. The older tick model wastes nothing, so its storm always ends. D3f2 should bring the two together.
+- Failover times and success rates in the last lesson are assumptions, and the lesson says so. The point it makes, that shared faults dominate once switching is fast, depends on them.
+- Alternatives: C14c2; E8b or E7b (depth in districts that already teach); H10 consensus (its Raft simulator does not exist yet).

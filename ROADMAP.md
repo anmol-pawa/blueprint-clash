@@ -257,6 +257,8 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
       - [x] D3e3a. Rate limiter in the tick model (`ComponentSpec.rateLimit`: token bucket and fixed window, fluid state scaled by the exact Poisson efficiency), the `rate-limit` preset with limiter fields and charts; desktop + iPhone 14 screenshots.
       - [x] D3e3b. CDN in the tick model (`ComponentSpec.cdn`: regions, TTL or LRU edges, optional shield, purge) plus a `/dev/sim` preset and charts; desktop + iPhone 14 screenshots.
   - [ ] D3f. Circuit breaker (closed/open/half-open) and retries with backoff and budgets: amplification vs the independent-failure closed form; tick model and presets.
+    - [x] D3f1. Pure models: the breaker state machine and its accidental trips `lib/sim/circuitBreaker.ts`, retry load and storm recovery in closed form `lib/sim/retries.ts`, and the event simulator `lib/sim/retryStorm.ts` (budget, backoff, short queue, breaker); closed form vs simulation tests.
+    - [ ] D3f2. Breaker, retry budget and wasted work on abandoned calls in the tick model (today it wastes none, so its retry storm always recovers) plus `/dev/sim` presets and charts; desktop + iPhone 14 screenshots.
 - [ ] D4. **Chaos scheduler and bottleneck analyser.**
 - [ ] D5. **Siege UI:** the pixel city grid canvas, component palette, wiring, config panels, live cost, wave playback with request particles and component strain/faint animations, the report screen, 3 iterations and stars.
 - [ ] D6. **Systemling art:** 15 component creatures (64×64, full animation sets), in batches of 4–5 per run.
@@ -297,6 +299,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
 - [ ] E9. API Forge (H9)
 - [ ] E10. Consensus Citadel (H10), with the Raft trace simulator
 - [ ] E11. Reliability Ramparts (H11), with the *Retry Storm* and *Cascade Golem* bosses
+  - [x] E11a. Concept deck `content/cards/reliability-ramparts.ts` (43 cards over timeouts, retries, breakers, overload, redundancy, releases and maths), four lessons (slow dependencies, retry storms, circuit breakers, failover), the models `lib/sim/bulkhead.ts` and `lib/sim/failover.ts` with D3f1, and the storm fortress backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E11b. Two lessons that so far have only cards: overload (load shedding by priority, cascading failure after a lost server, figures from a solver) and safe releases (rolling, blue-green, canary: how many users a bad version reaches before it is noticed; schema changes in steps).
+  - [ ] E11c. Rampart tiles, trainers and master, and the *Retry Storm* and *Cascade Golem* bosses (96x96); a trainer duel and the master fight.
+  - [ ] E11d. Siege levels and boss wave (blocked on D5), plus an availability Fermi set.
 - [ ] E12. Observatory and Security Gate (H12)
 - [ ] E13. Platform Port and Big Data Badlands (H13), with the *Region Kraken* boss
 
