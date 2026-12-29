@@ -301,6 +301,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [ ] E8c. Harbor tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
   - [ ] E8d. Siege levels and boss wave (blocked on D5), plus a queue-sizing Fermi set.
 - [ ] E9. API Forge (H9)
+  - [x] E9a. Concept deck `content/cards/api-forge.ts` (51 cards over resources and methods, errors, paging, idempotency keys, rate limits, sessions and tokens, webhooks and long jobs, versions and maths), four lessons (idempotency keys, paging, rate limits, session or token), the exhaustive checker `lib/sim/idempotency.ts`, the models `lib/sim/pagination.ts` and `tokenLife.ts`, and the mountain-smithy backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E9b. Two lessons that so far have only cards: long jobs and webhooks (polling, webhooks and a list of changes, compared by requests and delay from a solver; lost, repeated and reordered events) and changing an API without breaking clients (which old clients survive which change, checked by a small schema model).
+  - [ ] E9c. Forge tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
+  - [ ] E9d. Siege levels and boss wave (blocked on D5), plus a rate-limit Fermi set (see D7d).
 - [ ] E10. Consensus Citadel (H10), with the Raft trace simulator
 - [ ] E11. Reliability Ramparts (H11), with the *Retry Storm* and *Cascade Golem* bosses
   - [x] E11a. Concept deck `content/cards/reliability-ramparts.ts` (43 cards over timeouts, retries, breakers, overload, redundancy, releases and maths), four lessons (slow dependencies, retry storms, circuit breakers, failover), the models `lib/sim/bulkhead.ts` and `lib/sim/failover.ts` with D3f1, and the storm fortress backdrop. Done ahead of C14c2 (coverage).

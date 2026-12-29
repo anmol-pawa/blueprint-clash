@@ -72,6 +72,7 @@ export const PLAYABLE_MODES: readonly PlayableMode[] = [
   { href: "/battle?deck=shard-archipelago", title: "Shard Archipelago battle", blurb: "38 cards on sharding: partition keys, consistent hashing, hot keys, cross-shard queries and moving data without downtime." },
   { href: "/battle?deck=replication-mirrors", title: "Replication Mirrors battle", blurb: "41 cards on replication: lag, failover, split brain, quorums, write conflicts and what consistency models promise." },
   { href: "/battle?deck=message-harbor", title: "Message Harbor battle", blurb: "44 cards on messaging: queues and logs, ordering, delivery guarantees, retries, the outbox, sagas and streams." },
+  { href: "/battle?deck=api-forge", title: "API Forge battle", blurb: "51 cards on API design: methods and errors, paging, idempotency keys, rate limits, sessions and tokens, webhooks and versions." },
   { href: "/battle?deck=reliability-ramparts", title: "Reliability Ramparts battle", blurb: "43 cards on reliability: timeouts, retry storms, circuit breakers, load shedding, redundancy and safe releases." },
   { href: "/refactor", title: "Refactor Arena", blurb: "Legacy C++ that works but smells: restructure it under a green test suite until the hidden goal tests pass, with a diff a reviewer can read." },
   { href: "/board", title: "Design Board drills", blurb: "Draw the classes for a short brief, tag who owns each responsibility, then compare with a reference." },

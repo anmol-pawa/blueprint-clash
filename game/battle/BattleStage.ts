@@ -2,6 +2,7 @@ import { sfx } from "@/game/audio/synth";
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import { ARCHIPELAGO_SCENE } from "./archipelagoArt";
 import { CAVERNS_SCENE } from "./cavernsArt";
+import { FORGE_SCENE } from "./forgeArt";
 import { HARBOR_SCENE } from "./harborArt";
 import { MIRRORS_SCENE } from "./mirrorsArt";
 import { RAMPARTS_SCENE } from "./rampartsArt";
@@ -56,7 +57,7 @@ export class BattleStage {
     this.host.appendChild(this.app.canvas);
     this.app.canvas.style.imageRendering = "pixelated";
     this.app.stage.addChild(this.root);
-    this.root.addChild(this.scene === "solid-square" ? this.solidSquareBackdrop() : this.scene === "foundry" ? this.foundryBackdrop() : this.scene === "bridges" ? this.bridgesBackdrop() : this.scene === "docks" ? this.docksBackdrop() : this.scene === "theatre" ? this.theatreBackdrop() : this.scene === "caverns" ? this.paintedBackdrop(CAVERNS_SCENE) : this.scene === "archipelago" ? this.paintedBackdrop(ARCHIPELAGO_SCENE) : this.scene === "mirrors" ? this.paintedBackdrop(MIRRORS_SCENE) : this.scene === "harbor" ? this.paintedBackdrop(HARBOR_SCENE) : this.scene === "ramparts" ? this.paintedBackdrop(RAMPARTS_SCENE) : this.scene === "vaults" ? this.paintedBackdrop(VAULTS_SCENE) : this.backdrop());
+    this.root.addChild(this.scene === "solid-square" ? this.solidSquareBackdrop() : this.scene === "foundry" ? this.foundryBackdrop() : this.scene === "bridges" ? this.bridgesBackdrop() : this.scene === "docks" ? this.docksBackdrop() : this.scene === "theatre" ? this.theatreBackdrop() : this.scene === "caverns" ? this.paintedBackdrop(CAVERNS_SCENE) : this.scene === "archipelago" ? this.paintedBackdrop(ARCHIPELAGO_SCENE) : this.scene === "mirrors" ? this.paintedBackdrop(MIRRORS_SCENE) : this.scene === "harbor" ? this.paintedBackdrop(HARBOR_SCENE) : this.scene === "ramparts" ? this.paintedBackdrop(RAMPARTS_SCENE) : this.scene === "vaults" ? this.paintedBackdrop(VAULTS_SCENE) : this.scene === "forge" ? this.paintedBackdrop(FORGE_SCENE) : this.backdrop());
     this.foe = new PixelSprite(this.foeDef, 1);
     this.player = new PixelSprite(this.playerDef, 1);
     this.foe.position.set(FOE_HOME.x + 140, FOE_HOME.y);
