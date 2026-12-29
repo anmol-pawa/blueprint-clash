@@ -140,3 +140,11 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Model choices: the service works through its queue in order and does not notice that a caller has given up. That waste is what makes a retry storm outlive its cause; a service that drops expired work behaves like the "short queue" line. The older tick model wastes nothing, so its storm always ends. D3f2 should bring the two together.
 - Failover times and success rates in the last lesson are assumptions, and the lesson says so. The point it makes, that shared faults dominate once switching is fast, depends on them.
 - Alternatives: C14c2; E8b or E7b (depth in districts that already teach); H10 consensus (its Raft simulator does not exist yet).
+
+## 2026-12-29 - E5a (Data Vaults deck, lessons and backdrop) ahead of C14c2
+- What: split E5 into E5a to E5d and did E5a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Indexes, transactions, storage engines and the choice of a store had no cards, lessons or models, and nearly every system design round and many LLD rounds (ticket booking, wallets) ask about them. C3c3 waits for the Siege.
+- Model choices: isolation is checked by walking every order of the steps, as in the caching races, so "can the seat be sold twice?" is an exhaustive answer for two transactions. Serializable is modelled with locks because that is exact and small; PostgreSQL detects conflicts instead, and the caption says so.
+- The LSM model merges whole levels. Real engines merge smaller pieces, so the figures are for comparing designs and not for sizing a product. The lesson puts ids in order of time first, because that removes the problem without a new database.
+- The table of store types is a judgement and not computed. Its caption calls it a tendency.
+- Alternatives: C14c2; H10 consensus (its Raft simulator does not exist yet); H9 API design next.

@@ -68,6 +68,7 @@ export const PLAYABLE_MODES: readonly PlayableMode[] = [
   { href: "/forge-estimates", title: "Fermi Forge", blurb: "Size a system on the back of an envelope: traffic, storage, bandwidth, servers. Wrong turns are named, and every replay has new numbers." },
   { href: "/battle?deck=fermi-numbers", title: "Numbers to Know battle", blurb: "28 cards on powers of two, conversions, latency and nines: the figures to have ready before you estimate." },
   { href: "/battle?deck=cache-caverns", title: "Cache Caverns battle", blurb: "42 cards on caching: write patterns, invalidation races, stampedes, eviction and what a hit ratio is worth." },
+  { href: "/battle?deck=data-vaults", title: "Data Vaults battle", blurb: "47 cards on databases: choosing a store, indexes, storage engines, transactions, data modelling and vector search." },
   { href: "/battle?deck=shard-archipelago", title: "Shard Archipelago battle", blurb: "38 cards on sharding: partition keys, consistent hashing, hot keys, cross-shard queries and moving data without downtime." },
   { href: "/battle?deck=replication-mirrors", title: "Replication Mirrors battle", blurb: "41 cards on replication: lag, failover, split brain, quorums, write conflicts and what consistency models promise." },
   { href: "/battle?deck=message-harbor", title: "Message Harbor battle", blurb: "44 cards on messaging: queues and logs, ordering, delivery guarantees, retries, the outbox, sagas and streams." },

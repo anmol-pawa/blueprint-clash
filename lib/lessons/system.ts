@@ -114,6 +114,7 @@ export function validateSystemLessons(lessons: readonly SystemLesson[]): string[
     if (l.options.length < 3) err("fewer than three options is an answer, not a trade-off");
     for (const o of l.options) if (Object.values(o).some((v) => v.trim() === "")) err(`option ${o.name} has an empty field`);
     if (l.predict.options.length < 3 || new Set(l.predict.options).size !== l.predict.options.length) err("a prediction needs three or more distinct options");
+    if (l.predict.explain.includes("**")) err("the prediction is shown as plain text, without Markdown");
     if (l.figures.length === 0) err("no figure");
     for (const f of l.figures) {
       if (f.caption.trim() === "") err(`${f.title}: no caption`);
