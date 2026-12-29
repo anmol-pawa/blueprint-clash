@@ -148,3 +148,11 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - The LSM model merges whole levels. Real engines merge smaller pieces, so the figures are for comparing designs and not for sizing a product. The lesson puts ids in order of time first, because that removes the problem without a new database.
 - The table of store types is a judgement and not computed. Its caption calls it a tendency.
 - Alternatives: C14c2; H10 consensus (its Raft simulator does not exist yet); H9 API design next.
+
+## 2026-12-29 - E9a (API Forge deck, lessons and backdrop) ahead of C14c2
+- What: split E9 into E9a to E9d and did E9a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. API design had no cards, lessons or models of its own, and nearly every system design round has an API step. Idempotency keys, paging and rate limits are also asked on their own. C3c3 waits for the Siege.
+- Model choices: idempotency is checked by walking every order of up to three tries and one crash, as in the isolation and caching checkers. The payment company is assumed to charge once per key; the lesson says what is left to do if it does not.
+- A signed token is modelled as a cached answer with a fixed lifetime. Sessions kept by a gateway and tokens then follow one formula, and the lesson can ask the question that decides: how long may a locked account go on?
+- Sessions are recommended for a single application. Many courses present tokens as the default; the lesson gives the reason for each side.
+- Alternatives: C14c2; H10 consensus (its Raft simulator does not exist yet); E5b.

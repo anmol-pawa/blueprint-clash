@@ -25,6 +25,9 @@ describe("system design lessons", () => {
   it("cover the Data Vaults topics", () => {
     expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H5").map((l) => l.id)).toEqual(["data-isolation", "data-index", "data-engine", "data-model"]);
   });
+  it("cover the API Forge topics", () => {
+    expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H9").map((l) => l.id)).toEqual(["api-idempotency", "api-paging", "api-rate-limit", "api-sessions"]);
+  });
   it("cover the Shard Archipelago topics", () => {
     expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H6").map((l) => l.id)).toEqual(["shard-partition-key", "shard-rebalancing", "shard-hot-key", "shard-cross-shard"]);
   });

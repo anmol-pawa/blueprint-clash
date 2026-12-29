@@ -1457,3 +1457,15 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed asterisks printed in a prediction, table rows that did not match the numbers in the text, and dotted lamp light that looked like rain. All fixed.
 - Known gaps: vector search has cards but no lesson; phantoms and retries are not in the isolation model; the table of store types is a judgement; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
 - Next: cards and lessons for H9 (API design), E5b, or C14c2.
+
+## 2026-12-29: E9a API Forge: cards, lessons, idempotency checker, paging and token models, and backdrop
+- Start-of-run hygiene: lock was free, main green (CI and Pages, tests also locally), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: API design had no models, cards or lessons, so E9 was split into E9a to E9d and E9a done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/api-forge.ts`: 51 cards on resources and methods, errors, paging, idempotency keys, rate limits, sessions and tokens, webhooks and long jobs, versions and maths. Playable at `/battle?deck=api-forge` (home tile) and in the Daily Review.
+- Four lessons in `content/system-lessons/api-forge.ts`: idempotency keys, paging, rate limits, session or token.
+- New models: `lib/sim/idempotency.ts`, `pagination.ts`, `tokenLife.ts` (see ARCHITECTURE).
+- New backdrop `game/battle/forgeArt.ts`: a mountain smithy at night with a turning water wheel, a furnace, sparks and a rack of forged keys.
+- Tests: `tests/sim-api.test.ts` (which design fails; run count against a second walk; paging against hand counts; login calls and deny list against simulation) and `tests/api-content.test.ts` (answers and lesson numbers worked by hand, answer length, the backdrop's loop).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (76 files, 1372 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass (131 tests). `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export at 1280x900, iPhone 14 and with reduced motion: all four lessons, both failing runs stepped to the end, lessons marked as learned, and a battle lost on each. No console errors from the app, no horizontal overflow.
+- The screenshots showed a flume that began in mid-air and axis labels that ran into each other. Both fixed.
+- Known gaps: webhooks, long jobs and versions have cards but no lesson; refused payments are not in the idempotency model; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
+- Next: E9b, H10 (consensus, with its Raft simulator), or C14c2.
