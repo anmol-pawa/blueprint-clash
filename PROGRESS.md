@@ -1444,3 +1444,16 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed a banner that cut off the beacons, a step-through that gave every moment its own lane, and a chart line that recovered before the repair without an explanation. All fixed.
 - Known gaps: overload and releases have cards but no lesson; the tick model has no breaker or budget yet; the foe is still the recoloured Draftling; no trainers, tiles or bosses for the district; in battles the left health bar shows the foe, who stands on the right (older than this change); frame rate and load time were not measured.
 - Next: E11b or D3f2, cards and lessons for H5 (databases) or H10 (consensus), or C14c2.
+
+## 2026-12-29: E5a Data Vaults: cards, lessons, isolation checker, database models and backdrop
+- Start-of-run hygiene: lock was free, main green (CI and Pages, tests also locally), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: databases had no models, cards or lessons, so E5 was split into E5a to E5d and E5a done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/data-vaults.ts`: 47 cards on choosing a store, indexes, storage engines, transactions, modelling, vector search and maths. Playable at `/battle?deck=data-vaults` (home tile) and in the Daily Review.
+- Four lessons in `content/system-lessons/data-vaults.ts`: isolation (lost update and write skew), indexes, B-tree or LSM tree, join or copy.
+- New models: `lib/sim/isolation.ts`, `accessPath.ts`, `storageEngine.ts`, `dataModel.ts` (see ARCHITECTURE).
+- New backdrop `game/battle/vaultsArt.ts`: a records hall with a round steel door and a turning wheel, walls of drawers that light up in turn, and capsules in a glass tube.
+- The lesson validator now refuses Markdown in the text after a prediction, which is shown as plain text.
+- Tests: `tests/sim-data.test.ts` (runs counted by hand; LSM counter against merging real sorted runs; page, index and Bloom filter formulas against simulation) and `tests/data-content.test.ts` (answers and lesson numbers worked by hand, answer length, the backdrop's loop).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (74 files, 1352 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass (131 tests). `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export at 1280x900, iPhone 14 and with reduced motion: all four lessons, both broken runs stepped to the end, lessons marked as learned, and a battle lost on each. No console errors, no horizontal overflow.
+- The screenshots showed asterisks printed in a prediction, table rows that did not match the numbers in the text, and dotted lamp light that looked like rain. All fixed.
+- Known gaps: vector search has cards but no lesson; phantoms and retries are not in the isolation model; the table of store types is a judgement; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
+- Next: cards and lessons for H9 (API design), E5b, or C14c2.

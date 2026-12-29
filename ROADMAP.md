@@ -281,6 +281,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [ ] E4c. Cavern tiles, trainers and master, and the *Thundering Herd* boss (96x96); a trainer duel and the master fight.
   - [ ] E4d. Siege levels and boss wave (blocked on D5), plus a cache-sizing Fermi set.
 - [ ] E5. Data Vaults (H5)
+  - [x] E5a. Concept deck `content/cards/data-vaults.ts` (47 cards over choosing a store, indexes, storage engines, transactions, modelling, vector search and maths), four lessons (isolation, indexes, B-tree vs LSM tree, join or copy), the exhaustive isolation checker `lib/sim/isolation.ts`, the models `lib/sim/accessPath.ts`, `storageEngine.ts` and `dataModel.ts`, and the records-hall backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E5b. Two lessons that so far have only cards: vector search (recall against work, from an exact and an approximate search over seeded vectors; filters; pgvector or a separate store) and modelling for a wide-column or single-table store (from a list of queries to keys, with partition sizes from a solver).
+  - [ ] E5c. Vault tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
+  - [ ] E5d. Siege levels and boss wave (blocked on D5), plus an index-and-storage Fermi set.
 - [ ] E6. Shard Archipelago (H6), with the *Hot Key Hydra* boss
   - [x] E6a. Concept deck `content/cards/shard-archipelago.ts` (38 cards over partition keys, consistent hashing, hot keys, cross-shard work, resharding and maths), four lessons (partition key, rebalancing, hot keys, cross-shard queries), the planning model `lib/sim/shardPlan.ts`, and the sunset archipelago backdrop on a shared painter. Done ahead of C14c2 (coverage).
   - [ ] E6b. A lesson on resharding without downtime, with the copy race as a step-through figure (extend the race checker of `lib/sim/cacheRace.ts` or write a sibling).

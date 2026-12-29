@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { ARCHIPELAGO_SCENE } from "@/game/battle/archipelagoArt";
 import { CAVERNS_SCENE } from "@/game/battle/cavernsArt";
 import { HARBOR_SCENE } from "@/game/battle/harborArt";
+import { VAULTS_SCENE } from "@/game/battle/vaultsArt";
 import { MIRRORS_SCENE } from "@/game/battle/mirrorsArt";
 import { RAMPARTS_SCENE } from "@/game/battle/rampartsArt";
 import { SCENE_H, SCENE_W, sceneRGBA, type PaintedScene } from "@/game/battle/paint";
@@ -10,6 +11,7 @@ import { SCENE_H, SCENE_W, sceneRGBA, type PaintedScene } from "@/game/battle/pa
 /** Districts that have a painted scene. The others show no banner until their art lands. */
 const SCENES: Record<string, { label: string; art: PaintedScene; focus: string }> = {
   H4: { label: "Cache Caverns", art: CAVERNS_SCENE, focus: "50% 60%" },
+  H5: { label: "Data Vaults", art: VAULTS_SCENE, focus: "50% 20%" },
   H6: { label: "Shard Archipelago", art: ARCHIPELAGO_SCENE, focus: "50% 45%" },
   H7: { label: "Replication Mirrors", art: MIRRORS_SCENE, focus: "50% 24%" },
   H8: { label: "Message Harbor", art: HARBOR_SCENE, focus: "50% 22%" },

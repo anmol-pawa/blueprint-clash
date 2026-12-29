@@ -22,6 +22,9 @@ describe("system design lessons", () => {
   it("cover the Cache Caverns topics", () => {
     expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H4").map((l) => l.id)).toEqual(["cache-patterns", "cache-invalidation-races", "cache-stampede", "cache-hit-ratio"]);
   });
+  it("cover the Data Vaults topics", () => {
+    expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H5").map((l) => l.id)).toEqual(["data-isolation", "data-index", "data-engine", "data-model"]);
+  });
   it("cover the Shard Archipelago topics", () => {
     expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H6").map((l) => l.id)).toEqual(["shard-partition-key", "shard-rebalancing", "shard-hot-key", "shard-cross-shard"]);
   });
@@ -58,6 +61,7 @@ describe("system design lessons", () => {
     const l = lesson("cache-stampede");
     const bad = { ...l, level: "H5", requirement: "Make it fast.", options: l.options.slice(0, 2), figures: [], mistakes: " " };
     expect(validateSystemLessons([l, bad])).toHaveLength(6);
+    expect(validateSystemLessons([{ ...l, predict: { ...l.predict, explain: "This is **bold**." } }])).toHaveLength(1);
   });
 });
 
