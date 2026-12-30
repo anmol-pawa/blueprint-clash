@@ -4,6 +4,7 @@ import { ARCHIPELAGO_SCENE } from "@/game/battle/archipelagoArt";
 import { CAVERNS_SCENE } from "@/game/battle/cavernsArt";
 import { HARBOR_SCENE } from "@/game/battle/harborArt";
 import { FORGE_SCENE } from "@/game/battle/forgeArt";
+import { JUNCTION_SCENE } from "@/game/battle/junctionArt";
 import { VAULTS_SCENE } from "@/game/battle/vaultsArt";
 import { MIRRORS_SCENE } from "@/game/battle/mirrorsArt";
 import { RAMPARTS_SCENE } from "@/game/battle/rampartsArt";
@@ -11,6 +12,7 @@ import { SCENE_H, SCENE_W, sceneRGBA, type PaintedScene } from "@/game/battle/pa
 
 /** Districts that have a painted scene. The others show no banner until their art lands. */
 const SCENES: Record<string, { label: string; art: PaintedScene; focus: string }> = {
+  H3: { label: "Load Balancer Junction", art: JUNCTION_SCENE, focus: "50% 5%" },
   H4: { label: "Cache Caverns", art: CAVERNS_SCENE, focus: "50% 60%" },
   H5: { label: "Data Vaults", art: VAULTS_SCENE, focus: "50% 20%" },
   H6: { label: "Shard Archipelago", art: ARCHIPELAGO_SCENE, focus: "50% 45%" },

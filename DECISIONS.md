@@ -156,3 +156,11 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - A signed token is modelled as a cached answer with a fixed lifetime. Sessions kept by a gateway and tokens then follow one formula, and the lesson can ask the question that decides: how long may a locked account go on?
 - Sessions are recommended for a single application. Many courses present tokens as the default; the lesson gives the reason for each side.
 - Alternatives: C14c2; H10 consensus (its Raft simulator does not exist yet); E5b.
+
+## 2026-12-30 - E3a (Load Balancer Junction deck, lessons and backdrop) ahead of C14c2
+- What: split E3 into E3a to E3d and did E3a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Load balancing, health checks and autoscaling had no cards or lessons, and nearly every system design round has a balancer in the drawing. The balancer and autoscaler models were already tested. C3c3 waits for the Siege.
+- Order: the H3 lessons come first in the list of system lessons, before caching, as in the curriculum.
+- Model choices: the lesson on algorithms shows a group of old and new servers first, because that is where round robin visibly fails; with equal servers that handle many requests at once, the rules differ much less, and the caption says so. Refused requests in the autoscaling lesson are not sent again, which is the kindest case.
+- The table of what each health check notices is a judgement and not computed. Its caption says so. Shallow checks are recommended for taking servers out; deep ones are presented with the case in which they are right.
+- Alternatives: C14c2; H10 consensus (needs the Raft simulator first, more than one run); H1 requirements and estimation (Fermi Forge covers part of it).

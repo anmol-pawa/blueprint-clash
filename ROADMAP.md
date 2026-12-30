@@ -275,6 +275,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
 - [ ] E1. Requirements and estimation (CUR H1)
 - [ ] E2. Network Heights (H2)
 - [ ] E3. Load Balancer Junction (H3)
+  - [x] E3a. Concept deck `content/cards/balancer-junction.ts` (45 cards over layer 4 and 7, algorithms, health checks, sticky sessions and draining, regions, autoscaling and maths), four lessons (algorithm, health checks, sticky sessions, autoscaling), the models `lib/sim/healthCheck.ts`, `stickyLoad.ts` and `scaleRun.ts`, and the railway-junction backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E3b. A lesson that so far has only cards: balancing between regions (DNS, anycast, room for a lost region; how many users still reach a dead region after t seconds, from a solver), and what keeps the balancer itself from being the single point of failure.
+  - [ ] E3c. Junction tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
+  - [ ] E3d. Siege levels and boss wave (blocked on D5), plus a fleet-size Fermi set.
 - [ ] E4. Cache Caverns (H4), with the *Thundering Herd* boss
   - [x] E4a. Concept deck `content/cards/cache-caverns.ts` (42 cards over placement, patterns, invalidation, stampedes, eviction and hit-ratio maths, in battles and the Daily Review), the stampede model `lib/sim/stampede.ts` with its simulator, and the crystal-cave battle backdrop. Done ahead of C14c2: the first system-design district with content.
   - [x] E4b. Lesson format for system design (`lib/lessons/system.ts`): requirement, prediction, options with costs, the deciding factor, figures from a solver (chart, bars, step-through race, table), what breaks at 10x; the four H4 lessons (patterns, invalidation races, stampedes, hit ratio); the write-pattern load model and the exhaustive race checker. Lessons for the other districts can now be written.

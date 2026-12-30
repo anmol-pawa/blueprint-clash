@@ -8,6 +8,7 @@ import { BEHAVIOURAL_THEATRE_DECK } from "./cards/behavioural-theatre";
 import { MODELLING_DECK } from "./cards/modelling";
 import { CONCURRENCY_DOCKS_DECK } from "./cards/concurrency-docks";
 import { FERMI_NUMBERS_DECK } from "./cards/fermi-numbers";
+import { BALANCER_JUNCTION_DECK } from "./cards/balancer-junction";
 import { CACHE_CAVERNS_DECK } from "./cards/cache-caverns";
 import { DATA_VAULTS_DECK } from "./cards/data-vaults";
 import { SHARD_ARCHIPELAGO_DECK } from "./cards/shard-archipelago";
@@ -40,6 +41,7 @@ export const DECKS: readonly Deck[] = [
   { id: "concurrency-docks", title: "Concurrency Docks", district: "Threads, mutexes, condition variables, atomics, deadlock and thread pools", cards: CONCURRENCY_DOCKS_DECK, scene: "docks" },
   // The estimation district (H1) borrows the Foundry's furnaces until it has its own art (D7c, E1).
   { id: "fermi-numbers", title: "Numbers to Know", district: "Powers of two, conversions, latency and nines", cards: FERMI_NUMBERS_DECK, scene: "foundry" },
+  { id: "balancer-junction", title: "Load Balancer Junction", district: "Layer 4 and 7, algorithms, health checks, sticky sessions, draining, regions and autoscaling", cards: BALANCER_JUNCTION_DECK, scene: "junction" },
   { id: "cache-caverns", title: "Cache Caverns", district: "Where to cache, write patterns, invalidation, stampedes, eviction and hit ratios", cards: CACHE_CAVERNS_DECK, scene: "caverns" },
   { id: "data-vaults", title: "Data Vaults", district: "Choosing a store, indexes, storage engines, transactions, data modelling and vector search", cards: DATA_VAULTS_DECK, scene: "vaults" },
   { id: "shard-archipelago", title: "Shard Archipelago", district: "Partition keys, consistent hashing, hot keys, cross-shard queries and resharding", cards: SHARD_ARCHIPELAGO_DECK, scene: "archipelago" },
