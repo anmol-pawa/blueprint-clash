@@ -164,3 +164,11 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Model choices: the lesson on algorithms shows a group of old and new servers first, because that is where round robin visibly fails; with equal servers that handle many requests at once, the rules differ much less, and the caption says so. Refused requests in the autoscaling lesson are not sent again, which is the kindest case.
 - The table of what each health check notices is a judgement and not computed. Its caption says so. Shallow checks are recommended for taking servers out; deep ones are presented with the case in which they are right.
 - Alternatives: C14c2; H10 consensus (needs the Raft simulator first, more than one run); H1 requirements and estimation (Fermi Forge covers part of it).
+
+## 2026-12-30 - E10a (Consensus Citadel deck, lessons, Raft checker and backdrop) ahead of C14c2
+- What: split E10 into E10a to E10e and did E10a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Consensus, clocks and unique ids had no cards, lessons or models, and Senior and Staff rounds ask about them. C3c3 waits for the Siege.
+- Raft checker before the playable simulator: the lesson needs runs that are proven shortest, and E10b can reuse the rules. Three nodes are enough to show the problem with entries of earlier terms, which is usually drawn with five.
+- Model choices: a whole log is copied in one step, so late messages are not covered; the caption says that it is a check and not a proof. Pause lengths in the election lesson are an assumption, labelled as one.
+- UUIDv7 is recommended when 128 bits are fine; the lesson gives the case for each other kind, and says that the id shows when it was made.
+- Alternatives: C14c2; H2 networking; H12 observability and security (both still without content).

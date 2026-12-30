@@ -310,6 +310,11 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [ ] E9c. Forge tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
   - [ ] E9d. Siege levels and boss wave (blocked on D5), plus a rate-limit Fermi set (see D7d).
 - [ ] E10. Consensus Citadel (H10), with the Raft trace simulator
+  - [x] E10a. Concept deck `content/cards/consensus-citadel.ts` (47 cards over failures, Raft, elections, time and order, locks and gossip, unique ids and maths), four lessons (when a write is safe, election timeouts, clocks and order, unique ids), the exhaustive Raft checker `lib/sim/raft.ts`, the models `lib/sim/election.ts`, `clocks.ts` and `uniqueIds.ts`, and the snow-citadel backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E10b. Playable Raft trace simulator: the player crashes nodes, cuts links and sends orders, and watches terms, logs and the commit index; messages under way and late (the checker of E10a copies a log in one step), with the safety rules checked after every step.
+  - [ ] E10c. Two lessons that so far have only cards: locks and leases with a coordination service (what a lock is for, fencing, what happens when the service is down), and gossip with failure detection (rounds to reach everybody and false alarms, from a solver).
+  - [ ] E10d. Citadel tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
+  - [ ] E10e. Siege levels and boss wave (blocked on D5), plus an id-size Fermi set.
 - [ ] E11. Reliability Ramparts (H11), with the *Retry Storm* and *Cascade Golem* bosses
   - [x] E11a. Concept deck `content/cards/reliability-ramparts.ts` (43 cards over timeouts, retries, breakers, overload, redundancy, releases and maths), four lessons (slow dependencies, retry storms, circuit breakers, failover), the models `lib/sim/bulkhead.ts` and `lib/sim/failover.ts` with D3f1, and the storm fortress backdrop. Done ahead of C14c2 (coverage).
   - [ ] E11b. Two lessons that so far have only cards: overload (load shedding by priority, cascading failure after a lost server, figures from a solver) and safe releases (rolling, blue-green, canary: how many users a bad version reaches before it is noticed; schema changes in steps).

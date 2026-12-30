@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { ARCHIPELAGO_SCENE } from "@/game/battle/archipelagoArt";
 import { CAVERNS_SCENE } from "@/game/battle/cavernsArt";
+import { CITADEL_SCENE } from "@/game/battle/citadelArt";
 import { HARBOR_SCENE } from "@/game/battle/harborArt";
 import { FORGE_SCENE } from "@/game/battle/forgeArt";
 import { JUNCTION_SCENE } from "@/game/battle/junctionArt";
@@ -19,6 +20,7 @@ const SCENES: Record<string, { label: string; art: PaintedScene; focus: string }
   H7: { label: "Replication Mirrors", art: MIRRORS_SCENE, focus: "50% 24%" },
   H8: { label: "Message Harbor", art: HARBOR_SCENE, focus: "50% 22%" },
   H9: { label: "API Forge", art: FORGE_SCENE, focus: "50% 40%" },
+  H10: { label: "Consensus Citadel", art: CITADEL_SCENE, focus: "50% 0%" },
   H11: { label: "Reliability Ramparts", art: RAMPARTS_SCENE, focus: "50% 6%" },
 };
 
