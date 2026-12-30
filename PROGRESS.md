@@ -1469,3 +1469,15 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed a flume that began in mid-air and axis labels that ran into each other. Both fixed.
 - Known gaps: webhooks, long jobs and versions have cards but no lesson; refused payments are not in the idempotency model; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
 - Next: E9b, H10 (consensus, with its Raft simulator), or C14c2.
+
+## 2026-12-30: E3a Load Balancer Junction: cards, lessons, health check, session and scaling models, and backdrop
+- Start-of-run hygiene: lock was free, main green (CI and Pages; lint, typecheck and tests also locally), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: load balancing had tested models but no cards or lessons, so E3 was split into E3a to E3d and E3a done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/balancer-junction.ts`: 45 cards on layer 4 and 7, algorithms, health checks, sticky sessions and draining, regions, autoscaling and maths. Playable at `/battle?deck=balancer-junction` (home tile) and in the Daily Review.
+- Four lessons in `content/system-lessons/balancer-junction.ts`: choosing a server, health checks, sticky sessions with layer 4 and 7, autoscaling.
+- New models: `lib/sim/healthCheck.ts`, `stickyLoad.ts`, `scaleRun.ts` (see ARCHITECTURE).
+- New backdrop `game/battle/junctionArt.ts`: a railway junction in autumn with a signal box, a goods train on a viaduct, one track that splits into five, and four signals that turn green in turn.
+- Tests: `tests/sim-balancing.test.ts` (models against simulation and hand counts) and `tests/balancer-content.test.ts` (answers and lesson numbers worked by hand, answer length, card count on the home tile, the backdrop's loop).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (78 files, 1393 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass. `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export at 1280x900, iPhone 14 and with reduced motion: all four lessons, a lesson marked as learned, and a battle played to the end on each. No console errors, no horizontal overflow.
+- The screenshots showed a banner that cut off the signals, a line that fell slowly where the change is immediate, and a piece of advice that contradicted a card. All fixed.
+- Known gaps: balancing between regions has cards but no lesson; response times over load are for servers that handle one request at a time; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
+- Next: H10 (consensus, with its Raft simulator, in several runs), H2 or H12 cards and lessons, or C14c2.
