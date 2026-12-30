@@ -1481,3 +1481,16 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed a banner that cut off the signals, a line that fell slowly where the change is immediate, and a piece of advice that contradicted a card. All fixed.
 - Known gaps: balancing between regions has cards but no lesson; response times over load are for servers that handle one request at a time; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
 - Next: H10 (consensus, with its Raft simulator, in several runs), H2 or H12 cards and lessons, or C14c2.
+
+## 2026-12-30: E10a Consensus Citadel: cards, lessons, Raft checker, election, clock and id models, and backdrop
+- Start-of-run hygiene: lock was free, main green (CI and Pages; lint, typecheck and tests also locally), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: consensus had no models, cards or lessons, so E10 was split into E10a to E10e and E10a done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/consensus-citadel.ts`: 47 cards on failures, Raft, elections, time and order, locks and gossip, unique ids and maths. Playable at `/battle?deck=consensus-citadel` (home tile) and in the Daily Review.
+- Four lessons in `content/system-lessons/consensus-citadel.ts`: when a write is safe, election timeouts, clocks and order, unique ids.
+- New models: `lib/sim/raft.ts`, `election.ts`, `clocks.ts`, `uniqueIds.ts` (see ARCHITECTURE).
+- New backdrop `game/battle/citadelArt.ts`: a white citadel in the snow at dawn. The crystal on the tallest of five towers flares, and its light runs along the chains to the others.
+- The lesson validator now refuses a curve that ends right of its last tick.
+- Tests: `tests/sim-consensus.test.ts` (each design without a rule loses an order, Raft does not up to 5 terms and 3 orders; the other models against simulation and definitions) and `tests/consensus-content.test.ts` (answers and lesson numbers worked by hand, answer length, card count on the home tile, the backdrop's loop).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (80 files, 1415 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass (131 tests). `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export: all four lessons with every step-through run to its end and marked as learned, at 1280x900 and iPhone 14; a battle lost on each and with reduced motion. No console errors, no horizontal overflow.
+- The screenshots showed a banner that cut off the crystals, a chart line that left its chart on the right, and check marks beside plain counts. All fixed.
+- Known gaps: locks and gossip have cards but no lesson; the Raft model has no late messages; the playable Raft simulator is E10b; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
+- Next: E10b, cards and lessons for H12 (observability and security) or H2 (networking), or C14c2.

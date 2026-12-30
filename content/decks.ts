@@ -10,6 +10,7 @@ import { CONCURRENCY_DOCKS_DECK } from "./cards/concurrency-docks";
 import { FERMI_NUMBERS_DECK } from "./cards/fermi-numbers";
 import { BALANCER_JUNCTION_DECK } from "./cards/balancer-junction";
 import { CACHE_CAVERNS_DECK } from "./cards/cache-caverns";
+import { CONSENSUS_CITADEL_DECK } from "./cards/consensus-citadel";
 import { DATA_VAULTS_DECK } from "./cards/data-vaults";
 import { SHARD_ARCHIPELAGO_DECK } from "./cards/shard-archipelago";
 import { MESSAGE_HARBOR_DECK } from "./cards/message-harbor";
@@ -48,6 +49,7 @@ export const DECKS: readonly Deck[] = [
   { id: "replication-mirrors", title: "Replication Mirrors", district: "Replication lag, failover, split brain, quorums, conflicts and consistency models", cards: REPLICATION_MIRRORS_DECK, scene: "mirrors" },
   { id: "message-harbor", title: "Message Harbor", district: "Queues, logs, delivery guarantees, retries, the outbox, sagas and streams", cards: MESSAGE_HARBOR_DECK, scene: "harbor" },
   { id: "api-forge", title: "API Forge", district: "Resources, errors, paging, idempotency keys, rate limits, sessions and tokens, webhooks and versions", cards: API_FORGE_DECK, scene: "forge" },
+  { id: "consensus-citadel", title: "Consensus Citadel", district: "Failures, Raft, elections, clocks and order, locks and gossip, unique ids", cards: CONSENSUS_CITADEL_DECK, scene: "citadel" },
   { id: "reliability-ramparts", title: "Reliability Ramparts", district: "Timeouts, retries, circuit breakers, overload, redundancy and safe releases", cards: RELIABILITY_RAMPARTS_DECK, scene: "ramparts" },
 ];
 
