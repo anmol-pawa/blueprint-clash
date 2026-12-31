@@ -67,6 +67,7 @@ export const PLAYABLE_MODES: readonly PlayableMode[] = [
   { href: "/mock", title: "Machine-coding mock", blurb: "90 minutes in Interview mode: no hints, counts-only tests, two storms, then the interviewer questions your code and fills in a scorecard." },
   { href: "/forge-estimates", title: "Fermi Forge", blurb: "Size a system on the back of an envelope: traffic, storage, bandwidth, servers. Wrong turns are named, and every replay has new numbers." },
   { href: "/battle?deck=fermi-numbers", title: "Numbers to Know battle", blurb: "28 cards on powers of two, conversions, latency and nines: the figures to have ready before you estimate." },
+  { href: "/battle?deck=network-heights", title: "Network Heights battle", blurb: "51 cards on networks: DNS, TCP and UDP, TLS, HTTP versions, live updates, CDNs, proxies and gateways." },
   { href: "/battle?deck=balancer-junction", title: "Load Balancer Junction battle", blurb: "45 cards on spreading load: layer 4 and 7, algorithms, health checks, sticky sessions, regions and autoscaling." },
   { href: "/battle?deck=cache-caverns", title: "Cache Caverns battle", blurb: "42 cards on caching: write patterns, invalidation races, stampedes, eviction and what a hit ratio is worth." },
   { href: "/battle?deck=data-vaults", title: "Data Vaults battle", blurb: "47 cards on databases: choosing a store, indexes, storage engines, transactions, data modelling and vector search." },

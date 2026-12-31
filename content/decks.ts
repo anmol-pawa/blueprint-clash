@@ -12,6 +12,7 @@ import { BALANCER_JUNCTION_DECK } from "./cards/balancer-junction";
 import { CACHE_CAVERNS_DECK } from "./cards/cache-caverns";
 import { CONSENSUS_CITADEL_DECK } from "./cards/consensus-citadel";
 import { DATA_VAULTS_DECK } from "./cards/data-vaults";
+import { NETWORK_HEIGHTS_DECK } from "./cards/network-heights";
 import { SHARD_ARCHIPELAGO_DECK } from "./cards/shard-archipelago";
 import { MESSAGE_HARBOR_DECK } from "./cards/message-harbor";
 import { API_FORGE_DECK } from "./cards/api-forge";
@@ -42,6 +43,7 @@ export const DECKS: readonly Deck[] = [
   { id: "concurrency-docks", title: "Concurrency Docks", district: "Threads, mutexes, condition variables, atomics, deadlock and thread pools", cards: CONCURRENCY_DOCKS_DECK, scene: "docks" },
   // The estimation district (H1) borrows the Foundry's furnaces until it has its own art (D7c, E1).
   { id: "fermi-numbers", title: "Numbers to Know", district: "Powers of two, conversions, latency and nines", cards: FERMI_NUMBERS_DECK, scene: "foundry" },
+  { id: "network-heights", title: "Network Heights", district: "DNS, TCP and UDP, TLS, HTTP versions, live updates, CDNs, proxies and gateways", cards: NETWORK_HEIGHTS_DECK, scene: "heights" },
   { id: "balancer-junction", title: "Load Balancer Junction", district: "Layer 4 and 7, algorithms, health checks, sticky sessions, draining, regions and autoscaling", cards: BALANCER_JUNCTION_DECK, scene: "junction" },
   { id: "cache-caverns", title: "Cache Caverns", district: "Where to cache, write patterns, invalidation, stampedes, eviction and hit ratios", cards: CACHE_CAVERNS_DECK, scene: "caverns" },
   { id: "data-vaults", title: "Data Vaults", district: "Choosing a store, indexes, storage engines, transactions, data modelling and vector search", cards: DATA_VAULTS_DECK, scene: "vaults" },
