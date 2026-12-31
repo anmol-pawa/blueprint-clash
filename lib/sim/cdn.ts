@@ -304,3 +304,12 @@ export function regionalPopularity(keys: number, s: number, regions: number, loc
     return p;
   });
 }
+
+/**
+ * The catalog as a cache sees it when its key holds something that does not change the answer: each object turns into
+ * `variants` entries, all equally likely.
+ */
+export function splitKey(popularity: readonly number[], variants: number): number[] {
+  if (!Number.isInteger(variants) || variants < 1) throw new RangeError("variants must be a positive integer");
+  return popularity.flatMap((p) => Array<number>(variants).fill(p / variants));
+}

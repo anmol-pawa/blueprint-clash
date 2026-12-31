@@ -102,7 +102,7 @@ function Bars({ figure: f }: { figure: BarsFigure }) {
           <li key={r.label} className="text-sm">
             <div className="flex flex-wrap justify-between gap-x-3">
               <span>{r.label}</span>
-              <span className="tabular-nums" aria-label={r.values.map((v, i) => `${f.parts[i]} ${Math.round(v)}`).join(", ")}>{r.text}</span>
+              <span className="tabular-nums" aria-label={r.values.map((v, i) => `${f.parts[i]} ${v < 10 ? Number(v.toPrecision(2)) : Math.round(v)}`).join(", ")}>{r.text}</span>
             </div>
             <div aria-hidden className="mt-1 flex h-3.5 gap-0.5 bg-[#071027]">
               {r.values.map((v, i) => v > 0 && <span key={i} style={{ width: `${(100 * v) / most}%`, background: SERIES[i] }} />)}

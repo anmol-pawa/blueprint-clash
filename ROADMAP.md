@@ -274,6 +274,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
 
 - [ ] E1. Requirements and estimation (CUR H1)
 - [ ] E2. Network Heights (H2)
+  - [x] E2a. Concept deck `content/cards/network-heights.ts` (51 cards over DNS, transport and TLS, HTTP versions, live updates, CDNs, proxies and gateways, and maths), four lessons (the first request, live updates, CDN keys and lifetimes, HTTP/1.1 to 3), the models `lib/sim/connection.ts`, `liveUpdates.ts` and `streams.ts`, and the mountain relay backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E2b. Two lessons that so far have only cards: moving a service with DNS (how many users still reach the old address after t seconds, from a solver with resolvers that ignore the TTL; when to lower it) and what belongs into a gateway or a backend for one client (calls per screen over a mobile network against inside the data centre, and partial failure).
+  - [ ] E2c. Heights tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
+  - [ ] E2d. Siege levels and boss wave (blocked on D5), plus a bandwidth-and-connections Fermi set.
 - [ ] E3. Load Balancer Junction (H3)
   - [x] E3a. Concept deck `content/cards/balancer-junction.ts` (45 cards over layer 4 and 7, algorithms, health checks, sticky sessions and draining, regions, autoscaling and maths), four lessons (algorithm, health checks, sticky sessions, autoscaling), the models `lib/sim/healthCheck.ts`, `stickyLoad.ts` and `scaleRun.ts`, and the railway-junction backdrop. Done ahead of C14c2 (coverage).
   - [ ] E3b. A lesson that so far has only cards: balancing between regions (DNS, anycast, room for a lost region; how many users still reach a dead region after t seconds, from a solver), and what keeps the balancer itself from being the single point of failure.

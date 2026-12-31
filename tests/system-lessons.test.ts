@@ -19,6 +19,9 @@ describe("system design lessons", () => {
   it("survive the trip from the server page to the browser", () => {
     for (const l of ALL_SYSTEM_LESSONS) expect(structuredClone(l)).toEqual(l);
   });
+  it("cover the Network Heights topics", () => {
+    expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H2").map((l) => l.id)).toEqual(["network-connection", "network-live", "network-cdn", "network-http"]);
+  });
   it("cover the Consensus Citadel topics", () => {
     expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H10").map((l) => l.id)).toEqual(["consensus-log", "consensus-election", "consensus-time", "consensus-ids"]);
   });

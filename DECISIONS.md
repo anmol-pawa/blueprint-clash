@@ -172,3 +172,11 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Model choices: a whole log is copied in one step, so late messages are not covered; the caption says that it is a check and not a proof. Pause lengths in the election lesson are an assumption, labelled as one.
 - UUIDv7 is recommended when 128 bits are fine; the lesson gives the case for each other kind, and says that the id shows when it was made.
 - Alternatives: C14c2; H2 networking; H12 observability and security (both still without content).
+
+## 2026-12-31 - E2a (Network Heights deck, lessons and backdrop) ahead of C14c2
+- What: split E2 into E2a to E2d and did E2a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Networking had no district of its own, and "WebSocket or polling" and "what does the CDN keep" come up in most system design rounds. C3c3 waits for the Siege.
+- Order: the H2 lessons now come first in the list of system lessons, as in the curriculum.
+- Recommendations: server-sent events when only the server talks, a WebSocket when both do, polling when a delay of many seconds is fine. HTTP/3 at the edge for mobile users and HTTP/2 inside. The HTTP lesson says that HTTP/3 helps little if the screen waits for the last piece.
+- Model choices: losses are independent, which is hard on HTTP/2, and the caption says so. 100,000 connections per server is an assumption, labelled as one. The table of what a CDN may keep is a judgement and says so.
+- Alternatives: C14c2; H12 observability and security, H13 platform and big data (both still without content); H1 requirements and estimation (Fermi Forge covers part of it).

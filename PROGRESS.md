@@ -1494,3 +1494,16 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed a banner that cut off the crystals, a chart line that left its chart on the right, and check marks beside plain counts. All fixed.
 - Known gaps: locks and gossip have cards but no lesson; the Raft model has no late messages; the playable Raft simulator is E10b; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
 - Next: E10b, cards and lessons for H12 (observability and security) or H2 (networking), or C14c2.
+
+## 2026-12-31: E2a Network Heights: cards, lessons, connection, live update and stream models, and backdrop
+- Start-of-run hygiene: lock was free, main green (CI and Pages), no unmerged branches apart from the deploy branch `gh-pages`. Coverage check: networking had no district, cards or lessons, so E2 was split into E2a to E2d and E2a done ahead of C14c2 (see DECISIONS).
+- New deck `content/cards/network-heights.ts`: 51 cards on DNS, transport and TLS, HTTP versions, live updates, CDNs, proxies and gateways, and maths. Playable at `/battle?deck=network-heights` (home tile) and in the Daily Review.
+- Four lessons in `content/system-lessons/network-heights.ts`: why the first request is slow, polling to WebSocket, what a CDN keeps and under which key, HTTP/1.1 to 3.
+- New models: `lib/sim/connection.ts`, `liveUpdates.ts`, `streams.ts`, and `splitKey` in `cdn.ts` (see ARCHITECTURE).
+- New backdrop `game/battle/heightsArt.ts`: a relay station above a sea of clouds, with a mast that sends out waves, cable cars and a second station on the next summit.
+- Bar figures now read values below 10 to screen readers with two digits. Before, all values below half a second were read as 0.
+- Tests: `tests/sim-network.test.ts` (models against simulation and hand counts) and `tests/network-content.test.ts` (answers and lesson numbers worked by hand, answer length, card count on the home tile, the backdrop's loop).
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (82 files, 1434 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass (131 tests). `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; they import nothing changed here). Playwright on the static export at 1280x900 and iPhone 14: all four lessons marked as learned, the home and lesson pages; a battle lost on each and with reduced motion. No console errors, no horizontal overflow.
+- The screenshots showed axis labels that were cut off, 99.5 % printed as 100 %, and a lesson whose recommended key still overloaded its own servers, and backticks printed in plain text. All fixed. The preview of the art showed a station that floated in the air, also fixed.
+- Known gaps: DNS moves and gateways have cards but no lesson; the models have no limited bandwidth and no bursts of losses; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
+- Next: cards and lessons for H12 (observability and security), E2b, or C14c2.
