@@ -49,6 +49,9 @@ describe("system design lessons", () => {
   it("cover the Reliability Ramparts topics", () => {
     expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H11").map((l) => l.id)).toEqual(["reliability-slow-dependency", "reliability-retry-storm", "reliability-breaker", "reliability-failover"]);
   });
+  it("cover the Observatory and Security Gate topics", () => {
+    expect(ALL_SYSTEM_LESSONS.filter((l) => l.level === "H12").map((l) => l.id)).toEqual(["observe-alerts", "observe-signals", "observe-traces", "security-tenants"]);
+  });
   it("every lesson of both kinds drills a deck that has its topic", () => {
     for (const l of [...ALL_LESSONS, ...ALL_SYSTEM_LESSONS]) expect(deckForTopic(l.cardTopic).cards.some((c) => c.topic.startsWith(l.cardTopic)), l.id).toBe(true);
     expect(deckForTopic("H4.stampede").id).toBe("cache-caverns");
