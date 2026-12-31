@@ -325,6 +325,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [ ] E11c. Rampart tiles, trainers and master, and the *Retry Storm* and *Cascade Golem* bosses (96x96); a trainer duel and the master fight.
   - [ ] E11d. Siege levels and boss wave (blocked on D5), plus an availability Fermi set.
 - [ ] E12. Observatory and Security Gate (H12)
+  - [x] E12a. Concept deck `content/cards/observatory-gate.ts` (47 cards over signals, alarms, incidents, access, secrets and encryption, abuse and privacy, and maths), four lessons (alarms on an error budget, metric or log or trace, which traces to keep, keeping customers apart), the models `lib/sim/alerting.ts`, `telemetry.ts`, `traceSampling.ts` and `tenants.ts`, and the observatory backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E12b. Two lessons that so far have only cards: secrets and keys (envelope encryption and rotation, what a stolen credential can do for how long, from a solver) and floods and abuse (where each kind of attack has to be stopped, limits by cost instead of by count, figures from a solver).
+  - [ ] E12c. Observatory tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
+  - [ ] E12d. Siege levels and boss wave (blocked on D5), plus a telemetry-volume Fermi set.
 - [ ] E13. Platform Port and Big Data Badlands (H13), with the *Region Kraken* boss
 
 ## Phase F: Interview transfer

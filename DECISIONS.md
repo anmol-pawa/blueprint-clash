@@ -180,3 +180,10 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Recommendations: server-sent events when only the server talks, a WebSocket when both do, polling when a delay of many seconds is fine. HTTP/3 at the edge for mobile users and HTTP/2 inside. The HTTP lesson says that HTTP/3 helps little if the screen waits for the last piece.
 - Model choices: losses are independent, which is hard on HTTP/2, and the caption says so. 100,000 connections per server is an assumption, labelled as one. The table of what a CDN may keep is a judgement and says so.
 - Alternatives: C14c2; H12 observability and security, H13 platform and big data (both still without content); H1 requirements and estimation (Fermi Forge covers part of it).
+
+## 2026-12-31 - E12a (Observatory and Security Gate deck, lessons and backdrop) ahead of C14c2
+- What: split E12 into E12a to E12d and did E12a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. Observability and security had no models, cards or lessons, and "how do you monitor it" and "how do you keep customers apart" are common follow-ups in system design rounds. C3c3 waits for the Siege.
+- Recommendations: alarms on the burn rate with three windows (1 h, 6 h, 3 days); fields with many values into logs, not into metric labels; traces chosen at the end of a request if rare failures matter; shared tables with row-level security, and a database per customer only for a few large ones.
+- Model choices: "worth a call" means 2 % of the month's budget, labelled as a choice. Bytes per value, line and span and memory per series are assumptions, labelled as such. The leak search has no overlapping requests.
+- Alternatives: C14c2; H13 platform and big data (still without content); H1 requirements and estimation (Fermi Forge covers part of it).

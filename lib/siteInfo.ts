@@ -77,6 +77,7 @@ export const PLAYABLE_MODES: readonly PlayableMode[] = [
   { href: "/battle?deck=api-forge", title: "API Forge battle", blurb: "51 cards on API design: methods and errors, paging, idempotency keys, rate limits, sessions and tokens, webhooks and versions." },
   { href: "/battle?deck=consensus-citadel", title: "Consensus Citadel battle", blurb: "47 cards on agreeing: failures, Raft, elections, clocks and order, locks, gossip and unique ids." },
   { href: "/battle?deck=reliability-ramparts", title: "Reliability Ramparts battle", blurb: "43 cards on reliability: timeouts, retry storms, circuit breakers, load shedding, redundancy and safe releases." },
+  { href: "/battle?deck=observatory-gate", title: "Observatory and Security Gate battle", blurb: "47 cards on watching and protecting a system: metrics, logs, traces, alarms, incidents, access, secrets and abuse." },
   { href: "/refactor", title: "Refactor Arena", blurb: "Legacy C++ that works but smells: restructure it under a green test suite until the hidden goal tests pass, with a diff a reviewer can read." },
   { href: "/board", title: "Design Board drills", blurb: "Draw the classes for a short brief, tag who owns each responsibility, then compare with a reference." },
   { href: "/race", title: "Race Hunter", blurb: "Schedule threads step by step to break a program, then let the explorer check every interleaving of the fix." },
