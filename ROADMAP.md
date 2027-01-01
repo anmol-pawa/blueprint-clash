@@ -330,6 +330,10 @@ Work top to bottom: take the **first unchecked box**, and split big boxes into r
   - [ ] E12c. Observatory tiles, trainers and master, and a boss (96x96); a trainer duel and the master fight.
   - [ ] E12d. Siege levels and boss wave (blocked on D5), plus a telemetry-volume Fermi set.
 - [ ] E13. Platform Port and Big Data Badlands (H13), with the *Region Kraken* boss
+  - [x] E13a. Concept deck `content/cards/platform-badlands.ts` (54 cards over splitting services, containers, files and costs, text search, places, sketches, pipelines and maths), four lessons (one program or many services, what is near, counting with sketches, when an hour's number is final), the models `lib/sim/serviceSplit.ts`, `geo.ts`, `sketches.ts`, `eventTime.ts` and `textSearch.ts`, and the badlands backdrop. Done ahead of C14c2 (coverage).
+  - [ ] E13b. Two lessons that so far have only cards: text search (ranking with `lib/sim/textSearch.ts`, shards by document or by word, keeping the index in step with the database) and what a system costs (servers, storage classes and traffic for one product, from a solver with prices labelled illustrative and dated).
+  - [ ] E13c. Port and badlands tiles, trainers and master, and the *Region Kraken* boss (96x96); a trainer duel and the master fight.
+  - [ ] E13d. Siege levels and boss wave (blocked on D5), plus a batch-and-storage Fermi set.
 
 ## Phase F: Interview transfer
 

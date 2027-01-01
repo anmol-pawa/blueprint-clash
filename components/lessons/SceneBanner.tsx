@@ -7,6 +7,7 @@ import { HARBOR_SCENE } from "@/game/battle/harborArt";
 import { FORGE_SCENE } from "@/game/battle/forgeArt";
 import { HEIGHTS_SCENE } from "@/game/battle/heightsArt";
 import { JUNCTION_SCENE } from "@/game/battle/junctionArt";
+import { BADLANDS_SCENE } from "@/game/battle/badlandsArt";
 import { OBSERVATORY_SCENE } from "@/game/battle/observatoryArt";
 import { VAULTS_SCENE } from "@/game/battle/vaultsArt";
 import { MIRRORS_SCENE } from "@/game/battle/mirrorsArt";
@@ -26,6 +27,7 @@ const SCENES: Record<string, { label: string; art: PaintedScene; focus: string }
   H10: { label: "Consensus Citadel", art: CITADEL_SCENE, focus: "50% 0%" },
   H11: { label: "Reliability Ramparts", art: RAMPARTS_SCENE, focus: "50% 6%" },
   H12: { label: "Observatory and Security Gate", art: OBSERVATORY_SCENE, focus: "50% 4%" },
+  H13: { label: "Platform Port and Big Data Badlands", art: BADLANDS_SCENE, focus: "50% 6%" },
 };
 
 /** The district's battle backdrop as a strip across the top of a lesson. Holds still under reduced motion. */

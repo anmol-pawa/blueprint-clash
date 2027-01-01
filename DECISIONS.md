@@ -187,3 +187,11 @@ Routine runs never stop for approval. When in doubt they proceed with their reco
 - Recommendations: alarms on the burn rate with three windows (1 h, 6 h, 3 days); fields with many values into logs, not into metric labels; traces chosen at the end of a request if rare failures matter; shared tables with row-level security, and a database per customer only for a few large ones.
 - Model choices: "worth a call" means 2 % of the month's budget, labelled as a choice. Bytes per value, line and span and memory per series are assumptions, labelled as such. The leak search has no overlapping requests.
 - Alternatives: C14c2; H13 platform and big data (still without content); H1 requirements and estimation (Fermi Forge covers part of it).
+
+## 2027-01-01 - E13a (Platform Port and Big Data Badlands deck, lessons and backdrop) ahead of C14c2
+- What: split E13 into E13a to E13d and did E13a instead of C14c2 (four more mock review banks).
+- Why: ROUTINE_V2 coverage check. H13 was the last district without any content, and "monolith or microservices", "find drivers near me", "count different users" and "late events" are common in system design rounds. C3c3 waits for the Siege.
+- Recommendations: one program with modules first, and a service where a team or a load needs its own way; cells with their neighbours for things that move, the database's spatial index for things that stay; a list of ids for small sets and a HyperLogLog for large ones; an early number that is corrected for a day, and a batch if nobody looks before tomorrow.
+- Model choices: changes, calls and visits are independent. The city is flat and seeded. Delays are a mix of two exponentials. The table of what each way to split gives you is a judgement and says so.
+- Text search has a tested model and cards but no lesson yet (E13b).
+- Alternatives: C14c2; E2b to E12b (second lessons of the other districts); H1 requirements and estimation (Fermi Forge covers part of it).

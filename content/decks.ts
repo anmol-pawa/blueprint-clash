@@ -14,6 +14,7 @@ import { CONSENSUS_CITADEL_DECK } from "./cards/consensus-citadel";
 import { DATA_VAULTS_DECK } from "./cards/data-vaults";
 import { NETWORK_HEIGHTS_DECK } from "./cards/network-heights";
 import { OBSERVATORY_GATE_DECK } from "./cards/observatory-gate";
+import { PLATFORM_BADLANDS_DECK } from "./cards/platform-badlands";
 import { SHARD_ARCHIPELAGO_DECK } from "./cards/shard-archipelago";
 import { MESSAGE_HARBOR_DECK } from "./cards/message-harbor";
 import { API_FORGE_DECK } from "./cards/api-forge";
@@ -55,6 +56,7 @@ export const DECKS: readonly Deck[] = [
   { id: "consensus-citadel", title: "Consensus Citadel", district: "Failures, Raft, elections, clocks and order, locks and gossip, unique ids", cards: CONSENSUS_CITADEL_DECK, scene: "citadel" },
   { id: "reliability-ramparts", title: "Reliability Ramparts", district: "Timeouts, retries, circuit breakers, overload, redundancy and safe releases", cards: RELIABILITY_RAMPARTS_DECK, scene: "ramparts" },
   { id: "observatory-gate", title: "Observatory and Security Gate", district: "Metrics, logs and traces, alarms, incidents, access, secrets, abuse and privacy", cards: OBSERVATORY_GATE_DECK, scene: "observatory" },
+  { id: "platform-badlands", title: "Platform Port and Big Data Badlands", district: "Splitting services, containers, costs, text search, places, sketches, batch and stream", cards: PLATFORM_BADLANDS_DECK, scene: "badlands" },
 ];
 
 export const DEFAULT_DECK_ID = "old-town";
