@@ -1531,3 +1531,14 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed an axis label that was cut off on the phone and a banner that cropped the sun. Both fixed. The preview of the art showed rock without layers and arms that grew out of the quay, also fixed.
 - Known gaps: text search has a model and cards but no lesson, and costs have only cards (both E13b); distances are on a flat map; the foe is still the recoloured Draftling; no trainers, tiles or boss for the district; frame rate and load time were not measured.
 - Next: C14c2, or the second lessons of the districts (E2b to E13b). H1 has only the Fermi Forge and numbers cards.
+
+## 2027-01-01: C14c2 Mock review banks for ride sharing, food delivery, hotel booking and shopping cart
+- Start-of-run hygiene: lock was free, main green (CI and Pages). Unmerged branches: only the deploy branch `gh-pages` and the dependabot branch `all-6f8fb34533` (CI green; left alone, as dependency updates are not part of this box). Coverage check: every district now has cards and lessons, so the roadmap order applies again. C3c3 still waits for the Siege.
+- Four new banks in `content/mock/`, 8 questions each, over all five dimensions and three levels. They are used by `/mock/[id]` and by the review question in the Daily Review. 10 of the 32 eligible workshops now have their own bank.
+- The questions ask about the reference as it is, weak spots included: the trip scan that grows for ever, a basket without units, orders that do not store their coupons, and one refund policy for the whole hotel.
+- 21 new claims in `content/verify/mock-claims.verify.ts` replay the quoted behaviour against the references, such as fares, refunds, coupon order and the answer to a repeated checkout. One checks with 300 random hotels that a room chosen at check-in is always free for the whole stay.
+- Found while writing: in the `food-delivery` reference, a listener that cancels an order when it becomes Ready leaves a courier stuck for good. The question teaches this; the fix is the new box G5.
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (86 files, 1479 pass), `build`, `build:pages` pass. `content:verify`: 8 suites pass (135 tests). `exercises.verify.ts` and `workshop.verify.ts` were not part of the gate (hours; nothing under `content/workshop` or `content/exercises` changed). Playwright on the static export at 1280x900 and iPhone 14: every question of the four banks answered, every debrief opened, and the mock list. No console errors, no horizontal overflow, no raw backticks.
+- The screenshots showed readable questions, answers and debriefs on the phone, and the four problems at the top of the mock list. Nothing had to be changed.
+- Known gaps: 22 eligible workshops still use the general questions (C14c3 to C14c7). G5 is open.
+- Next: C14c3 (`tic-tac-toe`, `chess`, `card-game`, `scoreboard`), or D3f2 on the way to the Siege.

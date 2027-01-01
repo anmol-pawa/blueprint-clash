@@ -188,6 +188,290 @@ TEST(Claims, ARepeatedCallPlaysTheNextPlayersTurn) {
   EXPECT_EQ(g->takeTurn().player, 0);
   EXPECT_EQ(g->takeTurn().player, 1);
 }`,
+  "ride-sharing": String.raw`
+#include "bp_test.h"
+#include "api_storm2.h"
+#include "fare_policy.h"
+static std::unique_ptr<ride::DecliningRides> city(std::vector<std::pair<std::string, int>> drivers) {
+  auto r = ride::makeDecliningRides();
+  for (const auto& [name, x] : drivers) {
+    r->registerDriver(name, {x, 0});
+    r->goOnline(name);
+  }
+  return r;
+}
+TEST(Claims, DemandIsReadBeforeTheTripTakesADriver) {
+  auto r = city({{"ada", 0}, {"bob", 0}});
+  EXPECT_EQ(r->requestRide("ann", {0, 0}, {4, 0}).fare, 810);
+  EXPECT_EQ(r->requestRide("cem", {0, 0}, {4, 0}).fare, 1215);
+}
+TEST(Claims, MultiplierEdges) {
+  EXPECT_EQ(SurgeFare::multiplierPercent(Demand{100, 49}), 100);
+  EXPECT_EQ(SurgeFare::multiplierPercent(Demand{100, 50}), 150);
+  EXPECT_EQ(SurgeFare::multiplierPercent(Demand{100, 79}), 150);
+  EXPECT_EQ(SurgeFare::multiplierPercent(Demand{100, 80}), 200);
+  EXPECT_EQ(SurgeFare::multiplierPercent(Demand{5, 4}), 200);
+  EXPECT_EQ(SurgeFare::multiplierPercent(Demand{0, 0}), 100);
+}
+TEST(Claims, TheDeclinerMayTakeTheNextTripButNotThisOne) {
+  auto r = city({{"ada", 9}, {"bob", 0}});
+  const auto first = r->requestRide("ann", {0, 0}, {4, 0});
+  EXPECT_EQ(first.driver, "bob");
+  EXPECT_EQ(r->decline(first.trip, "bob").driver, "ada");
+  const auto second = r->requestRide("cem", {0, 0}, {4, 0});
+  EXPECT_EQ(second.driver, "bob");
+  EXPECT_TRUE(r->decline(first.trip, "ada").status == ride::Status::NoDriverAvailable);
+}
+TEST(Claims, NearestFirstRefusesARiderThatAnotherPairingServes) {
+  auto r = city({{"ada", 12}, {"bob", 3}});
+  EXPECT_EQ(r->requestRide("ann", {4, 0}, {4, 5}).driver, "bob");
+  EXPECT_TRUE(r->requestRide("cem", {0, 0}, {0, 5}).status == ride::Status::NoDriverAvailable);
+  EXPECT_LE(Grid::blocksBetween({12, 0}, {4, 0}), ride::kMaxPickupDistance);
+  EXPECT_LE(Grid::blocksBetween({3, 0}, {0, 0}), ride::kMaxPickupDistance);
+}`,
+  "food-delivery": String.raw`
+#include "bp_test.h"
+#include "api_storm2.h"
+static std::unique_ptr<food::PromoFood> town(int slots = 5) {
+  auto f = food::makeBusyKitchens({food::Promo{"HALF", food::PromoKind::PercentOff, 50, 0}}, slots);
+  f->addRestaurant("wok", {{"rice", 2000}});
+  return f;
+}
+TEST(Claims, TheFeeIsAQuarterOfTheDiscountedFood) {
+  auto f = town();
+  const auto a = f->placeWithCode("ann", "wok", {{"rice", 1}}, "HALF");
+  EXPECT_EQ(a.total, 1299);
+  f->accept(a.order, "wok");
+  EXPECT_EQ(f->cancel(a.order, "ann").fee, 250);
+  const auto b = f->placeWithCode("ann", "wok", {{"rice", 1}}, "HALF");
+  f->accept(b.order, "wok");
+  f->ready(b.order, "wok");
+  EXPECT_EQ(f->cancel(b.order, "ann").fee, 1000);
+}
+TEST(Claims, ListenersHearReadyBeforeACourierIsAssigned) {
+  auto f = town();
+  f->registerCourier("ada");
+  std::string seen = "?";
+  f->subscribe([&](food::OrderId id, food::OrderState, food::OrderState to) {
+    if (to == food::OrderState::Ready) seen = f->order(id).courier;
+  });
+  const auto a = f->place("ann", "wok", {{"rice", 1}});
+  f->accept(a.order, "wok");
+  f->ready(a.order, "wok");
+  EXPECT_EQ(seen, "");
+  EXPECT_EQ(f->order(a.order).courier, "ada");
+}
+TEST(Claims, ACancelFromInsideAListenerStrandsACourier) {
+  auto f = town();
+  f->registerCourier("ada");
+  bool armed = true;
+  food::Status nested = food::Status::InvalidState;
+  f->subscribe([&](food::OrderId id, food::OrderState, food::OrderState to) {
+    if (armed && to == food::OrderState::Ready) { armed = false; nested = f->cancel(id, "ann").status; }
+  });
+  const auto a = f->place("ann", "wok", {{"rice", 1}});
+  f->accept(a.order, "wok");
+  f->ready(a.order, "wok");
+  EXPECT_TRUE(nested == food::Status::Ok);
+  EXPECT_TRUE(f->order(a.order).state == food::OrderState::Cancelled);
+  EXPECT_EQ(f->order(a.order).courier, "ada");
+  EXPECT_TRUE(f->pickUp(a.order, "ada") == food::Status::InvalidState);
+  EXPECT_TRUE(f->deliver(a.order, "ada") == food::Status::InvalidState);
+  const auto b = f->place("bea", "wok", {{"rice", 1}});
+  f->accept(b.order, "wok");
+  f->ready(b.order, "wok");
+  EXPECT_EQ(f->order(b.order).courier, "");
+}
+TEST(Claims, AThrowingListenerLeavesAReadyOrderWithoutACourier) {
+  auto f = town();
+  f->registerCourier("ada");
+  f->subscribe([](food::OrderId, food::OrderState, food::OrderState to) { if (to == food::OrderState::Ready) throw 1; });
+  const auto a = f->place("ann", "wok", {{"rice", 1}});
+  f->accept(a.order, "wok");
+  bool threw = false;
+  try { f->ready(a.order, "wok"); } catch (int) { threw = true; }
+  EXPECT_TRUE(threw);
+  EXPECT_TRUE(f->order(a.order).state == food::OrderState::Ready);
+  EXPECT_EQ(f->order(a.order).courier, "");
+}
+TEST(Claims, EveryExitFromAcceptedFreesExactlyOnePlace) {
+  auto f = town(1);
+  auto order = [&] { return f->place("ann", "wok", {{"rice", 1}}).order; };
+  const auto a = order(), b = order(), c = order(), d = order();
+  EXPECT_TRUE(f->accept(a, "wok") == food::Status::Ok);
+  EXPECT_TRUE(f->accept(b, "wok") == food::Status::KitchenFull);
+  f->ready(a, "wok");
+  EXPECT_TRUE(f->accept(b, "wok") == food::Status::Ok);
+  f->cancel(a, "ann");
+  EXPECT_TRUE(f->accept(c, "wok") == food::Status::KitchenFull);
+  f->cancel(b, "ann");
+  EXPECT_TRUE(f->accept(c, "wok") == food::Status::Ok);
+  EXPECT_TRUE(f->accept(d, "wok") == food::Status::KitchenFull);
+}
+TEST(Claims, OnAQuietDayAdaGetsEveryOrder) {
+  auto f = town();
+  f->registerCourier("bob");
+  f->registerCourier("ada");
+  for (int i = 0; i < 5; ++i) {
+    const auto o = f->place("ann", "wok", {{"rice", 1}}).order;
+    f->accept(o, "wok");
+    f->ready(o, "wok");
+    EXPECT_EQ(f->order(o).courier, "ada");
+    f->pickUp(o, "ada");
+    f->deliver(o, "ada");
+  }
+}`,
+  "hotel-booking": String.raw`
+#include "bp_test.h"
+#include "api_storm2.h"
+#include <random>
+struct Day : hotel::Clock {
+  long long t = 0;
+  long long today() const override { return t; }
+};
+static std::unique_ptr<hotel::RefundingHotel> inn(std::shared_ptr<Day> day, int rooms, std::vector<hotel::RefundTier> tiers = {}) {
+  auto h = hotel::makeRefundingHotel(day, std::move(tiers));
+  h->addRoomType("single", rooms, 10000);
+  return h;
+}
+TEST(Claims, TheRefundUsesTheBookedTotal) {
+  auto h = inn(std::make_shared<Day>(), 1, {{0, 50}});
+  const auto b = h->book("ann", "single", 10, 12);
+  EXPECT_EQ(b.total, 20000);
+  h->addSeason("single", 0, 100, 30000);
+  EXPECT_EQ(*h->quote("single", 10, 12), 60000);
+  EXPECT_EQ(h->cancelWithRefund(b.id, "ann").refund, 10000);
+}
+TEST(Claims, ThreeStaysInTwoRoomsAsInTheExample) {
+  auto h = inn(std::make_shared<Day>(), 2);
+  EXPECT_TRUE(h->book("ann", "single", 1, 3).status == hotel::Status::Ok);
+  EXPECT_TRUE(h->book("bob", "single", 3, 5).status == hotel::Status::Ok);
+  EXPECT_TRUE(h->book("cem", "single", 1, 5).status == hotel::Status::Ok);
+}
+TEST(Claims, ARoomChosenAtCheckInIsAlwaysFreeForTheWholeStay) {
+  std::mt19937 rng(7);
+  for (int round = 0; round < 300; ++round) {
+    const int rooms = 1 + static_cast<int>(rng() % 4);
+    auto h = inn(std::make_shared<Day>(), rooms);
+    std::vector<std::pair<int, int>> stays;
+    for (int i = 0; i < 40; ++i) {
+      const int from = static_cast<int>(rng() % 20), to = from + 1 + static_cast<int>(rng() % 6);
+      if (h->book("g", "single", from, to).status == hotel::Status::Ok) stays.push_back({from, to});
+    }
+    std::vector<int> freeFrom(rooms, 0);
+    for (int day = 0; day < 20; ++day) {
+      for (const auto& [from, to] : stays) {
+        if (from != day) continue;
+        std::vector<int> open;
+        for (int r = 0; r < rooms; ++r) if (freeFrom[r] <= day) open.push_back(r);
+        ASSERT_TRUE(!open.empty());
+        freeFrom[open[rng() % open.size()]] = to;
+      }
+    }
+  }
+}
+TEST(Claims, TheThreeOverlapTests) {
+  auto h = inn(std::make_shared<Day>(), 1);
+  EXPECT_TRUE(h->book("ann", "single", 10, 12).status == hotel::Status::Ok);
+  EXPECT_TRUE(h->book("bob", "single", 12, 14).status == hotel::Status::Ok);
+  auto mid = inn(std::make_shared<Day>(), 1);
+  mid->book("ann", "single", 11, 12);
+  EXPECT_TRUE(mid->book("bob", "single", 10, 13).status == hotel::Status::SoldOut);
+  EXPECT_EQ(mid->available("single", 10, 11), 1);
+  EXPECT_EQ(mid->available("single", 12, 13), 1);
+  auto two = inn(std::make_shared<Day>(), 2);
+  const auto a = two->book("ann", "single", 5, 6);
+  two->book("bob", "single", 5, 6);
+  two->cancel(a.id, "ann");
+  EXPECT_EQ(two->available("single", 5, 6), 1);
+}
+TEST(Claims, TodayIsAllowedAndYesterdayIsNot) {
+  auto day = std::make_shared<Day>();
+  day->t = 5;
+  auto h = inn(day, 1);
+  EXPECT_TRUE(h->book("ann", "single", 4, 6).status == hotel::Status::InPast);
+  EXPECT_TRUE(h->book("ann", "single", 5, 6).status == hotel::Status::Ok);
+}
+TEST(Claims, OneDayLaterTheFullRefundIsGone) {
+  for (const long long today : {3LL, 4LL}) {
+    auto day = std::make_shared<Day>();
+    auto h = inn(day, 1, {{7, 100}});
+    const auto b = h->book("ann", "single", 10, 12);
+    day->t = today;
+    EXPECT_EQ(h->cancelWithRefund(b.id, "ann").refund, today == 3 ? 20000 : 0);
+  }
+}`,
+  "shopping-cart": String.raw`
+#include "bp_test.h"
+#include "api_storm2.h"
+#include <random>
+using Kind = cart::CouponRule::Kind;
+static std::unique_ptr<cart::StackingShop> shop() {
+  auto s = cart::makeStackingShop();
+  s->addProduct("lamp", 10000, 1000);
+  s->addProduct("pen", 700, 1000);
+  s->addProduct("gum", 99, 1000);
+  s->addStackableCoupon("TEN", {Kind::PercentOffCart, 10, 0, ""});
+  s->addStackableCoupon("FIVER", {Kind::AmountOffCart, 500, 0, ""});
+  s->addStackableCoupon("TENNER", {Kind::AmountOffCart, 1000, 0, ""});
+  s->addStackableCoupon("FIFTEEN", {Kind::PercentOffCart, 15, 0, ""});
+  s->addStackableCoupon("MIN", {Kind::AmountOffCart, 100, 10000, ""});
+  s->addStackableCoupon("PENS", {Kind::PercentOffSku, 40, 0, "pen"});
+  return s;
+}
+TEST(Claims, TheOrderOfAttachingDecides) {
+  auto s = shop();
+  s->addToCart("ann", "lamp", 1);
+  s->applyCoupon("ann", "TEN");
+  s->applyCoupon("ann", "FIVER");
+  EXPECT_EQ(s->total("ann"), 8500);
+  s->clearCoupons("ann");
+  s->applyCoupon("ann", "FIVER");
+  s->applyCoupon("ann", "TEN");
+  EXPECT_EQ(s->total("ann"), 8550);
+}
+TEST(Claims, EdgesOfThePrice) {
+  auto s = shop();
+  s->addToCart("ann", "pen", 1);
+  s->applyCoupon("ann", "TENNER");
+  EXPECT_EQ(s->total("ann"), 0);
+  s->addToCart("bob", "gum", 1);
+  s->applyCoupon("bob", "FIFTEEN");
+  EXPECT_EQ(s->total("bob"), 99 - 14);
+  s->addToCart("cem", "lamp", 1);
+  s->applyCoupon("cem", "MIN");
+  EXPECT_EQ(s->total("cem"), 9900);
+}
+TEST(Claims, ARetryAfterALostReplySaysEmptyCart) {
+  auto s = shop();
+  s->addToCart("ann", "lamp", 1);
+  EXPECT_TRUE(s->checkout("ann").status == cart::Status::Ok);
+  EXPECT_TRUE(s->checkout("ann").status == cart::Status::EmptyCart);
+  s->addToCart("ann", "pen", 1);
+  EXPECT_TRUE(s->checkout("ann").status == cart::Status::Ok);
+  EXPECT_EQ(*s->stock("pen"), 999);
+}
+TEST(Claims, TheTotalStaysInRangeAndIsWhatCheckoutCharges) {
+  auto s = shop();
+  std::mt19937 rng(11);
+  const std::vector<std::string> skus = {"lamp", "pen", "gum"};
+  const std::vector<std::string> codes = {"TEN", "FIVER", "TENNER", "FIFTEEN", "MIN", "PENS"};
+  for (int i = 0; i < 300; ++i) {
+    for (const auto& sku : skus) if (rng() % 2) s->addToCart("ann", sku, 1 + static_cast<int>(rng() % 3));
+    s->addToCart("ann", "gum", 1);
+    for (int k = 0; k < 4; ++k) s->applyCoupon("ann", codes[rng() % codes.size()]);
+    const auto shown = s->total("ann");
+    EXPECT_GE(shown, 0);
+    EXPECT_LE(shown, s->subtotal("ann"));
+    const auto paid = s->checkout("ann");
+    if (paid.status != cart::Status::Ok) break;
+    EXPECT_EQ(paid.total, shown);
+  }
+}
+TEST(Claims, ARegisteredCodeCannotBeChanged) {
+  auto s = shop();
+  EXPECT_FALSE(s->addCoupon("TEN", {Kind::PercentOffCart, 5, 0, ""}));
+}`,
 };
 
 describe("mock review-question claims", () => {
