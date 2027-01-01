@@ -35,7 +35,7 @@ describe("deck registry", () => {
 
 describe("battle scenes", () => {
   it("every deck names a backdrop and SOLID Square has its own", () => {
-    for (const d of DECKS) expect(["old-town", "solid-square", "foundry", "bridges", "theatre", "docks", "caverns", "archipelago", "mirrors", "harbor", "ramparts", "vaults", "forge", "junction", "citadel", "heights", "observatory"]).toContain(d.scene);
+    for (const d of DECKS) expect(["old-town", "solid-square", "foundry", "bridges", "theatre", "docks", "caverns", "archipelago", "mirrors", "harbor", "ramparts", "vaults", "forge", "junction", "citadel", "heights", "observatory", "badlands"]).toContain(d.scene);
     expect(getDeck("solid-square").scene).toBe("solid-square");
     expect(getDeck("old-town").scene).toBe("old-town");
     expect(getDeck("creational-foundry").scene).toBe("foundry");
@@ -53,5 +53,6 @@ describe("battle scenes", () => {
     expect(getDeck("consensus-citadel").scene).toBe("citadel");
     expect(getDeck("balancer-junction").scene).toBe("junction");
     expect(getDeck("observatory-gate").scene).toBe("observatory");
+    expect(getDeck("platform-badlands").scene).toBe("badlands");
   });
 });
