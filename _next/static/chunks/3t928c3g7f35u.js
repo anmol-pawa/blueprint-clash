@@ -1,0 +1,28 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,(()=>{"use strict";return[77671,a=>{var b=a.i(43476),c=a.i(71645),d=a.i(811);let e=`#pragma once
+class Counter {
+ public:
+  virtual ~Counter() = default;
+  virtual int next() = 0;
+};
+Counter* make_counter();
+`,f=`#include "api.h"
+struct Impl : Counter {
+  int n = 0;
+  int next() override { return ++n; }
+};
+Counter* make_counter() { return new Impl; }
+`,g=`#define BP_TEST_MAIN
+#include "bp_test.h"
+#include "api.h"
+#include <memory>
+TEST(Counter, counts) {
+  std::unique_ptr<Counter> c(make_counter());
+  EXPECT_EQ(c->next(), 1);
+  EXPECT_EQ(c->next(), 2);
+}
+TEST(Counter, independent) {
+  std::unique_ptr<Counter> a(make_counter()), b(make_counter());
+  a->next();
+  EXPECT_EQ(b->next(), 1);
+}
+`,h={accepted:f,"wrong behaviour":f.replace("++n","n++"),"compile error":f.replace("return ++n;","return ++n"),crash:f.replace("return ++n;","__builtin_trap(); return 0;"),"infinite loop":f.replace("return ++n;","for (;;) {} return 0;")};a.s(["default",0,function(){let[a,i]=(0,c.useState)(f),[j,k]=(0,c.useState)(!1),[l,m]=(0,c.useState)(null),[n,o]=(0,c.useState)("");return(0,b.jsxs)("main",{className:"mx-auto max-w-3xl space-y-3 p-4 text-sm",children:[(0,b.jsx)("h1",{className:"text-xl font-bold",children:"/dev/judge"}),(0,b.jsx)("div",{className:"flex flex-wrap gap-2",children:Object.entries(h).map(([a,c])=>(0,b.jsx)("button",{className:"min-h-11 rounded border px-3",onClick:()=>i(c),children:a},a))}),(0,b.jsx)("textarea",{"aria-label":"impl.cpp",className:"h-48 w-full rounded border p-2 font-mono",value:a,onChange:a=>i(a.target.value)}),(0,b.jsx)("button",{id:"run",disabled:j,className:"min-h-11 rounded bg-blue-700 px-4 text-white disabled:opacity-50",onClick:async function(){k(!0),o("");try{m(await (0,d.f)([{path:"api.h",content:e,readOnly:!0},{path:"impl.cpp",content:a},{path:"tests.cpp",content:g,readOnly:!0}],3e3))}catch(a){o(String(a))}finally{k(!1)}},children:j?"Judging…":"Run tests"}),n&&(0,b.jsx)("p",{id:"error",className:"text-red-600",children:n}),l&&(0,b.jsxs)("section",{id:"result",className:"space-y-1",children:[(0,b.jsxs)("p",{children:["verdict: ",(0,b.jsx)("b",{id:"verdict",children:l.verdict})," · compile ",l.timings.compileMs," ms · run ",l.timings.runMs," ms · ",l.summary.passed,"/",l.summary.tests.length," passed"]}),(0,b.jsxs)("ul",{className:"break-words font-mono",children:[l.diagnostics.map((a,c)=>(0,b.jsx)("li",{children:`${a.file}:${a.line}:${a.col} ${a.severity}: ${a.message}`},c)),l.summary.tests.map(a=>(0,b.jsx)("li",{children:`${a.status} ${a.suite}.${a.name} ${a.failures.map(a=>`${a.file}:${a.line} ${a.msg}`).join("; ")}`},a.suite+a.name))]})]})]})}])},811,a=>{function b(a){let b,c=[],d=null;for(let b of a.split(/\r?\n/)){let a;if(b.startsWith('{"t":"')){try{a=JSON.parse(b)}catch{continue}"begin"===a.t?d=a:"result"===a.t&&(c.push({suite:a.suite,name:a.name,status:a.status,ms:a.ms,failures:a.failures}),d=null)}}d&&(b=`${d.suite}.${d.name}`,c.push({suite:d.suite,name:d.name,status:"crash",ms:0,failures:[]}));let e=c.filter(a=>"pass"===a.status).length;return{tests:c,passed:e,failed:c.length-e,crashed:b}}let c="/blueprint-clash",d=null,e=null;a.s(["f",0,async function(f,g=1e4){var h,i,j;let k,l,m=await (h=await (e??=fetch(`${c}/clang/bp_test.h`).then(a=>{if(!a.ok)throw Error(`bp_test.h: HTTP ${a.status}`);return a.text()})),k=d??=a.r(29071)(Worker),new Promise((a,b)=>{k.onmessage=b=>a(b.data),k.onerror=a=>{d=null,b(Error(a.message||"compiler worker crashed"))},k.postMessage({base:location.origin+c,req:{files:f,header:h}})})),n=b("");if(!m.ok){if("fatal"in m)throw Error(`Toolchain failure: ${m.fatal}`);return{verdict:"compile_error",diagnostics:m.diagnostics,summary:n,stdout:"",timings:{compileMs:m.compileMs,runMs:0}}}let o=await (i=m.wasm,l=a.r(91026)(Worker),new Promise(a=>{let b=setTimeout(()=>(l.terminate(),a("timeout")),g);l.onmessage=c=>(clearTimeout(b),l.terminate(),a(c.data)),l.onerror=()=>(clearTimeout(b),l.terminate(),a({exitCode:null,stdout:"",stderr:"",runMs:0,trap:"worker error"})),l.postMessage(i,[i.buffer])})),p="timeout"===o,q=p?"":o.stdout,r=b(q),s=p?null:o.exitCode;return{verdict:(j={compileOk:!0,timedOut:p,exitCode:s,summary:r}).compileOk?j.timedOut?"time_limit":j.summary.crashed||0===j.summary.tests.length&&0!==j.exitCode?"runtime_error":0===j.summary.failed&&j.summary.tests.length>0?"accepted":"wrong_behaviour":"compile_error",diagnostics:m.diagnostics,summary:r,stdout:q,timings:{compileMs:m.compileMs,runMs:p?g:o.runMs}}}],811)},10914,a=>{a.s(["f",0,function(b,c){return(d,e)=>(function(b,c,d,e){let f="SharedWorker"===b.name,g=a.b,h=[d.map(b=>a.h("string"==typeof b?b:b.path,g)).reverse(),a.X,g],i=["NEXT_DEPLOYMENT_ID","NEXT_CLIENT_ASSET_SUFFIX"];for(let a=0;a<i.length;a++)h.push(globalThis[i[a]]);let j=new URL(a.h(c,g),location.origin),k=JSON.stringify(h);return f?j.searchParams.set("params",k):j.hash="#params="+encodeURIComponent(k),new b(j,e?{...e,type:void 0}:void 0)})(d,b,c,e)}])}]})(),29071,a=>{a.v(a.r(10914).f("static/chunks/turbopack-worker-1hrsqshz0gfey.js",["static/chunks/11fodkj7yk4ja.js","static/chunks/turbopack-1l1yzwduh12ib.js","static/chunks/turbopack-0oh5c9eajleyz.js"]))},91026,a=>{a.v(a.r(10914).f("static/chunks/turbopack-worker-1hrsqshz0gfey.js",["static/chunks/0oi1h45wpqqda.js","static/chunks/turbopack-3qs7qulyqzwys.js","static/chunks/turbopack-0oh5c9eajleyz.js"]))}]);
