@@ -472,6 +472,471 @@ TEST(Claims, ARegisteredCodeCannotBeChanged) {
   auto s = shop();
   EXPECT_FALSE(s->addCoupon("TEN", {Kind::PercentOffCart, 5, 0, ""}));
 }`,
+  "tic-tac-toe": String.raw`
+#include "bp_test.h"
+#include "api_storm2.h"
+#include "game_config.h"
+#include <random>
+#include <vector>
+TEST(Claims, TheLastCellCanWinInsteadOfDraw) {
+  auto g = ttt::makeGame();
+  const int moves[9][2] = {{0, 0}, {0, 1}, {0, 2}, {1, 0}, {1, 1}, {1, 2}, {2, 1}, {2, 0}, {2, 2}};
+  for (const auto& m : moves) EXPECT_TRUE(g->play(m[0], m[1]) == ttt::Status::Ok);
+  EXPECT_EQ(g->movesPlayed(), 9);
+  EXPECT_TRUE(g->outcome() == ttt::Outcome::Won);
+  EXPECT_EQ(g->winner(), 'X');
+}
+TEST(Claims, SixInARowWinsAGameOfFive) {
+  auto g = ttt::makeConfigurableGame(15, 15, 5);
+  const int xs[6] = {0, 1, 2, 4, 5, 3};
+  for (int i = 0; i < 6; ++i) {
+    EXPECT_TRUE(g->outcome() == ttt::Outcome::InProgress);
+    g->play(7, xs[i]);
+    if (i < 5) g->play(0, 2 * i);
+  }
+  EXPECT_TRUE(g->outcome() == ttt::Outcome::Won);
+}
+TEST(Claims, UndoOfAWinGivesTheWinnerTheMoveBack) {
+  auto g = ttt::makeUndoableGame(3, 3, 3);
+  g->play(0, 0); g->play(1, 0); g->play(0, 1); g->play(1, 1); g->play(0, 2);
+  EXPECT_EQ(g->winner(), 'X');
+  EXPECT_EQ(g->nextPlayer(), '\0');
+  EXPECT_TRUE(g->undo());
+  EXPECT_EQ(g->nextPlayer(), 'X');
+  EXPECT_EQ(g->winner(), '\0');
+  EXPECT_EQ(g->movesPlayed(), 4);
+}
+TEST(Claims, AHugeBoardIsAccepted) {
+  EXPECT_TRUE(GameConfig(100000, 100000, 5).valid());
+}
+TEST(Claims, ARetriedMoveLooksLikeAMistake) {
+  auto g = ttt::makeGame();
+  g->play(0, 0);
+  EXPECT_TRUE(g->play(0, 0) == ttt::Status::CellTaken);
+  g->play(1, 0); g->play(0, 1); g->play(1, 1);
+  EXPECT_TRUE(g->play(0, 2) == ttt::Status::Ok);
+  EXPECT_TRUE(g->play(0, 2) == ttt::Status::GameOver);
+}
+static bool scanFinds(const ttt::UndoableGame& g, char mark) {
+  const int dirs[4][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
+  for (int r = 0; r < g.rows(); ++r)
+    for (int c = 0; c < g.cols(); ++c)
+      for (const auto& d : dirs) {
+        int n = 0;
+        while (n < g.winLength() && g.cellAt(r + n * d[0], c + n * d[1]) == mark) ++n;
+        if (n == g.winLength()) return true;
+      }
+  return false;
+}
+TEST(Claims, AFullScanAgreesOnRandomGames) {
+  std::mt19937 rng(5);
+  int wins = 0, draws = 0;
+  for (int i = 0; i < 400; ++i) {
+    const int rows = 1 + static_cast<int>(rng() % 6), cols = 1 + static_cast<int>(rng() % 6);
+    auto g = ttt::makeUndoableGame(rows, cols, 1 + static_cast<int>(rng() % std::max(rows, cols)));
+    while (g->outcome() == ttt::Outcome::InProgress) {
+      const char mark = g->nextPlayer();
+      if (g->play(static_cast<int>(rng() % rows), static_cast<int>(rng() % cols)) != ttt::Status::Ok) continue;
+      EXPECT_EQ(g->outcome() == ttt::Outcome::Won, scanFinds(*g, mark));
+    }
+    if (g->outcome() == ttt::Outcome::Won) ++wins; else ++draws;
+  }
+  EXPECT_GT(wins, 50);
+  EXPECT_GT(draws, 50);
+}
+TEST(Claims, ADeadPositionIsStillInProgress) {
+  // X O X / X O O / O X .   One cell left and it completes nothing for X.
+  auto g = ttt::makeGame();
+  const int moves[8][2] = {{0, 0}, {0, 1}, {0, 2}, {1, 1}, {1, 0}, {1, 2}, {2, 1}, {2, 0}};
+  for (const auto& m : moves) g->play(m[0], m[1]);
+  EXPECT_TRUE(g->outcome() == ttt::Outcome::InProgress);
+  g->play(2, 2);
+  EXPECT_TRUE(g->outcome() == ttt::Outcome::Draw);
+}`,
+  chess: String.raw`
+#include "bp_test.h"
+#include "game_impl.h"
+#include <algorithm>
+#include <type_traits>
+using Rows = std::vector<std::string>;
+static bool canGo(const chess::Game& g, const std::string& from, const std::string& to) {
+  const auto all = g.legalMoves(from);
+  return std::find(all.begin(), all.end(), to) != all.end();
+}
+TEST(Claims, ARecapturedCornerDoesNotBringTheRightBack) {
+  const Rows before = {"r...k..r", "........", "......N.", "........", "........", ".......r", "........", "...K...."};
+  auto g = chess::makeFullGameFrom(before, chess::Color::White);
+  ASSERT_TRUE(g != nullptr);
+  EXPECT_TRUE(g->move("g6", "h8") == chess::Status::Ok);
+  EXPECT_TRUE(g->move("h3", "h8") == chess::Status::Ok);
+  EXPECT_TRUE(g->move("d1", "d2") == chess::Status::Ok);
+  EXPECT_FALSE(canGo(*g, "e8", "g8"));
+  EXPECT_TRUE(canGo(*g, "e8", "c8"));
+  // The same squares typed in as rows: the parser assumes a rook that never moved.
+  auto loaded = chess::makeFullGameFrom({"r...k..r", "........", "........", "........", "........", "........", "...K....", "........"}, chess::Color::Black);
+  ASSERT_TRUE(loaded != nullptr);
+  EXPECT_TRUE(canGo(*loaded, "e8", "g8"));
+}
+TEST(Claims, APawnBecomesAQueenWhenNobodyAsks) {
+  const Rows rows = {"........", "P......k", "........", "........", "........", "........", "........", "K......."};
+  auto g = chess::makeGameFrom(rows, chess::Color::White);
+  EXPECT_TRUE(g->move("a7", "a8", chess::Kind::King) == chess::Status::InvalidPromotion);
+  EXPECT_TRUE(g->move("a7", "a8") == chess::Status::Ok);
+  chess::Piece p{chess::Color::Black, chess::Kind::Pawn};
+  g->pieceAt("a8", p);
+  EXPECT_TRUE(p.kind == chess::Kind::Queen);
+}
+TEST(Claims, TwoBareKingsAreOngoing) {
+  auto g = chess::makeFullGameFrom({"k.......", "........", "........", "........", "........", "........", "........", "K......."}, chess::Color::White);
+  EXPECT_TRUE(g->outcome() == chess::Outcome::Ongoing);
+}
+TEST(Claims, RepetitionIsNotNoticed) {
+  auto g = chess::makeFullGame();
+  for (int i = 0; i < 6; ++i) {
+    g->move("g1", "f3"); g->move("g8", "f6"); g->move("f3", "g1"); g->move("f6", "g8");
+  }
+  EXPECT_TRUE(g->outcome() == chess::Outcome::Ongoing);
+}
+TEST(Claims, TheSkippedSquareIsStoredEvenWhenNobodyCanCapture) {
+  RuleBook rules(Rules::Full);
+  CheckDetector detector(rules.pieces());
+  MoveApplier applier(rules);
+  Position start;
+  ASSERT_TRUE(PositionParser(detector).parse(PositionParser::startRows(), chess::Color::White, start));
+  applier.apply(start, Move{Square::parse("e2"), Square::parse("e4"), chess::Kind::Pawn, MoveKind::DoublePush});
+  EXPECT_TRUE(start.enPassant == Square::parse("e3"));
+}
+TEST(Claims, AGameCanBeMovedButNotCopied) {
+  EXPECT_FALSE(std::is_copy_constructible<GameImpl>::value);
+  EXPECT_TRUE(std::is_move_constructible<GameImpl>::value);
+}
+struct Count { long nodes = 0, castles = 0, passant = 0, promotions = 0, doubles = 0; };
+static void perft(const MoveGenerator& gen, const MoveApplier& applier, const Position& p, int depth, Count& c) {
+  std::vector<Move> moves;
+  for (const Square& from : p.board.squaresOf(p.turn)) gen.legalFrom(p, from, moves);
+  for (const Move& m : moves) {
+    if (depth == 1) {
+      ++c.nodes;
+      c.castles += m.kind == MoveKind::Castle;
+      c.passant += m.kind == MoveKind::EnPassant;
+      c.promotions += promotes(m);
+      c.doubles += m.kind == MoveKind::DoublePush;
+      continue;
+    }
+    Position next = p;
+    applier.apply(next, m);
+    perft(gen, applier, next, depth - 1, c);
+  }
+}
+TEST(Claims, FourPliesFromTheStartContainNoSpecialMoves) {
+  RuleBook rules(Rules::Full);
+  CheckDetector detector(rules.pieces());
+  MoveApplier applier(rules);
+  MoveGenerator gen(rules, detector, applier);
+  Position start;
+  ASSERT_TRUE(PositionParser(detector).parse(PositionParser::startRows(), chess::Color::White, start));
+  const long expected[5] = {0, 20, 400, 8902, 197281};
+  for (int depth = 1; depth <= 4; ++depth) {
+    Count c;
+    perft(gen, applier, start, depth, c);
+    EXPECT_EQ(c.nodes, expected[depth]);
+    EXPECT_EQ(c.castles + c.passant + c.promotions, 0);
+  }
+}
+TEST(Claims, SavingOnlyTheRowsGivesTheRightBackAndLosesEnPassant) {
+  auto g = chess::makeFullGameFrom({"....k..r", "........", "........", "........", "....p...", "........", "...P....", "K......."}, chess::Color::Black);
+  g->move("e8", "e7"); g->move("a1", "b1"); g->move("e7", "e8"); g->move("d2", "d4");
+  EXPECT_TRUE(canGo(*g, "e4", "d3"));
+  EXPECT_FALSE(canGo(*g, "e8", "g8"));
+  auto resumed = chess::makeFullGameFrom({"....k..r", "........", "........", "........", "...Pp...", "........", "........", ".K......"}, chess::Color::Black);
+  EXPECT_FALSE(canGo(*resumed, "e4", "d3"));
+  EXPECT_TRUE(canGo(*resumed, "e8", "g8"));
+}`,
+  "card-game": String.raw`
+#include "bp_test.h"
+#include "blackjack.h"
+#include <random>
+#include <type_traits>
+using namespace cards;
+static Deck deckOf(const std::vector<int>& ranks) {
+  Deck d;
+  for (const int r : ranks) d.push_back(Card{r, Suit::Clubs});
+  return d;
+}
+static int totalOf(const Game& g, const std::string& who) { int t = -1; g.total(who, t); return t; }
+TEST(Claims, TwoAcesAndAnEight) {
+  auto g = makeBlackjack({"ann"}, deckOf({1, 10, 1, 7, 8, 13, 2}));
+  g->deal();
+  EXPECT_EQ(totalOf(*g, "ann"), 12);
+  g->hit("ann");
+  EXPECT_EQ(totalOf(*g, "ann"), 20);
+  g->hit("ann");
+  EXPECT_EQ(totalOf(*g, "ann"), 20);
+  EXPECT_EQ(g->current(), "ann");
+}
+TEST(Claims, AnEmptyDeckKeepsTheTurnAndStopsTheDealerAtFive) {
+  auto g = makeBlackjack({"ann"}, deckOf({10, 2, 2, 3}));
+  g->deal();
+  EXPECT_TRUE(g->hit("ann") == Status::DeckEmpty);
+  EXPECT_EQ(g->current(), "ann");
+  EXPECT_TRUE(g->stand("ann") == Status::Ok);
+  EXPECT_EQ(g->dealerTotal(), 5);
+  Result r = Result::Lose;
+  g->result("ann", r);
+  EXPECT_TRUE(r == Result::Win);
+}
+TEST(Claims, ANaturalAndAPlainWinLookTheSame) {
+  auto g = makeBlackjack({"ann", "bob"}, deckOf({1, 10, 10, 13, 9, 7}));
+  g->deal();
+  g->stand("bob");
+  Result a = Result::Lose, b = Result::Lose;
+  g->result("ann", a);
+  g->result("bob", b);
+  EXPECT_TRUE(a == Result::Win && b == Result::Win);
+  EXPECT_EQ(totalOf(*g, "ann"), 21);
+}
+TEST(Claims, BothDealerCardsAreVisibleDuringTheTurns) {
+  auto g = makeBlackjack({"ann"}, deckOf({10, 10, 5, 6}));
+  g->deal();
+  EXPECT_TRUE(g->phase() == Phase::PlayerTurns);
+  EXPECT_EQ(g->dealerHand().size(), 2u);
+  EXPECT_EQ(g->dealerTotal(), 16);
+}
+// Can a hook (a const member function) of a game reach the table? The non-const one can, the const one cannot.
+struct Probe : Blackjack {
+  using Blackjack::Blackjack;
+  template <class T> static auto reaches(T* g, int) -> decltype(g->table(), std::true_type{});
+  template <class T> static std::false_type reaches(T*, long);
+  static constexpr bool fromConst = decltype(reaches(static_cast<const Probe*>(nullptr), 0))::value;
+  static constexpr bool fromMutable = decltype(reaches(static_cast<Probe*>(nullptr), 0))::value;
+};
+TEST(Claims, AConstHookCannotReachTheTable) {
+  const bool fromConst = Probe::fromConst, fromMutable = Probe::fromMutable;
+  EXPECT_FALSE(fromConst);
+  EXPECT_TRUE(fromMutable);
+}
+TEST(Claims, TheFactoryRefusesAShortDeckButTheClassDoesNot) {
+  EXPECT_TRUE(makeBlackjack({"ann"}, deckOf({2, 3, 4})) == nullptr);
+  EXPECT_TRUE(makeShowdown({"ann"}, deckOf({2, 3, 4, 5, 6})) == nullptr);
+  Blackjack direct({"ann"}, deckOf({2, 3, 4}), HouseRules{});
+  EXPECT_TRUE(direct.phase() == Phase::Waiting);  // built without a word; deal() would read past the deck
+}
+TEST(Claims, ABustLosesEvenWhenTheDealerBusts) {
+  auto g = makeBlackjack({"ann", "bob"}, deckOf({10, 10, 10, 6, 9, 6, 10, 10}));
+  g->deal();
+  g->hit("ann");
+  g->stand("bob");
+  Result a = Result::Win, b = Result::Lose;
+  g->result("ann", a);
+  g->result("bob", b);
+  EXPECT_EQ(totalOf(*g, "ann"), 26);
+  EXPECT_EQ(g->dealerTotal(), 26);
+  EXPECT_TRUE(a == Result::Lose && b == Result::Win);
+}
+static int bestTotal(const std::vector<Card>& hand) {  // tries every way to count every Ace
+  int best = 0, lowest = 1000;
+  for (int mask = 0; mask < (1 << hand.size()); ++mask) {
+    int sum = 0;
+    for (std::size_t i = 0; i < hand.size(); ++i) sum += hand[i].rank == 1 ? (mask >> i & 1 ? 11 : 1) : std::min(hand[i].rank, 10);
+    lowest = std::min(lowest, sum);
+    if (sum <= 21) best = std::max(best, sum);
+  }
+  return best ? best : lowest;
+}
+TEST(Claims, TotalsMatchABruteForceOverEveryAce) {
+  std::mt19937 rng(3);
+  for (int i = 0; i < 500; ++i) {
+    std::vector<int> ranks;
+    for (int k = 0; k < 20; ++k) ranks.push_back(rng() % 3 ? 1 + static_cast<int>(rng() % 13) : 1);
+    auto g = makeBlackjack({"ann"}, deckOf(ranks));
+    g->deal();
+    while (g->current() == "ann") {
+      std::vector<Card> h;
+      g->hand("ann", h);
+      EXPECT_EQ(totalOf(*g, "ann"), bestTotal(h));
+      rng() % 4 ? g->hit("ann") : g->stand("ann");
+    }
+    std::vector<Card> h;
+    g->hand("ann", h);
+    EXPECT_EQ(totalOf(*g, "ann"), bestTotal(h));
+    EXPECT_EQ(g->dealerTotal(), bestTotal(g->dealerHand()));
+  }
+}
+TEST(Claims, TheSoftSeventeenRuleTurnsAWinIntoALoss) {
+  for (const bool soft : {false, true}) {
+    HouseRules rules;
+    rules.dealerHitsSoft17 = soft;
+    auto g = makeBlackjackWith({"ann"}, deckOf({10, 1, 8, 6, 4}), rules);
+    g->deal();
+    g->stand("ann");
+    Result r = Result::Push;
+    g->result("ann", r);
+    EXPECT_EQ(g->dealerTotal(), soft ? 21 : 17);
+    EXPECT_TRUE(r == (soft ? Result::Lose : Result::Win));
+  }
+}`,
+  scoreboard: String.raw`
+#include "bp_test.h"
+#include "api_storm2.h"
+#include <functional>
+#include <random>
+#include <sstream>
+#include <vector>
+using namespace cricket;
+struct Screen : ScoreListener {
+  std::vector<Event> seen;
+  std::function<void(const Event&)> then;
+  void onEvent(const Event& e) override { seen.push_back(e); if (then) then(e); }
+};
+template <class M> static void fill(M& m, int perTeam) {
+  for (int t = 0; t < 2; ++t) for (int i = 0; i < perTeam; ++i) m.addPlayer(t, std::string(t ? "b" : "a") + std::to_string(i));
+}
+static std::unique_ptr<Match> match(int overs, int perTeam = 4) {
+  auto m = makeMatch(overs);
+  fill(*m, perTeam);
+  m->start();
+  return m;
+}
+TEST(Claims, ASingleOffTheLastBallKeepsTheStrike) {
+  auto m = match(2);
+  for (int i = 0; i < 5; ++i) m->bowl({});
+  EXPECT_EQ(m->striker(), "a0");
+  m->bowl({1, Extra::None, false});
+  EXPECT_EQ(m->striker(), "a0");
+  auto dot = match(2);
+  for (int i = 0; i < 6; ++i) dot->bowl({});
+  EXPECT_EQ(dot->striker(), "a1");
+}
+TEST(Claims, ALateScreenHearsOnlyTheNextBallButGetsTheFullScore) {
+  auto m = match(5);
+  for (int i = 0; i < 4; ++i) m->bowl({4, Extra::None, false});
+  auto late = std::make_shared<Screen>();
+  m->subscribe(late);
+  EXPECT_EQ(late->seen.size(), 0u);
+  m->bowl({1, Extra::None, false});
+  ASSERT_EQ(late->seen.size(), 1u);
+  EXPECT_EQ(late->seen[0].runs, 17);
+  EXPECT_EQ(late->seen[0].balls, 5);
+  EXPECT_EQ(m->batter("a0").runs, 17);
+}
+TEST(Claims, AFiftyCanBeJumpedOver) {
+  auto m = match(5);
+  auto s = std::make_shared<Screen>();
+  for (int i = 0; i < 2; ++i) m->bowl({6, Extra::None, false});
+  m->bowl({1, Extra::None, false});  // a1 on strike, 1 run from a0 and 12 before
+  m->bowl({1, Extra::None, false});  // a0 back
+  m->bowl({6, Extra::None, false});
+  m->bowl({6, Extra::None, false});  // over: a1 on strike, a0 has 25
+  m->bowl({1, Extra::None, false});
+  m->bowl({6, Extra::None, false});
+  m->bowl({6, Extra::None, false});
+  m->bowl({6, Extra::None, false});  // a0 has 43
+  m->bowl({4, Extra::None, false});  // 47
+  m->subscribe(s);
+  EXPECT_EQ(m->batter("a0").runs, 47);
+  m->bowl({4, Extra::None, false});
+  EXPECT_EQ(m->batter("a0").runs, 51);
+  EXPECT_EQ(s->seen[0].batter, "a0");
+  EXPECT_EQ(s->seen[0].runs, 53);  // the team's runs, not the batter's
+}
+TEST(Claims, BowlingFromInsideAListenerTurnsTheOrderRound) {
+  auto m = match(2);
+  auto first = std::make_shared<Screen>();
+  auto second = std::make_shared<Screen>();
+  Match* raw = m.get();
+  first->then = [raw](const Event& e) { if (e.balls == 1) raw->bowl({}); };
+  m->subscribe(first);
+  m->subscribe(second);
+  m->bowl({});
+  ASSERT_EQ(second->seen.size(), 2u);
+  EXPECT_EQ(second->seen[0].balls, 2);
+  EXPECT_EQ(second->seen[1].balls, 1);
+}
+TEST(Claims, AScreenUnsubscribedDuringABallStillHearsAllOfIt) {
+  auto m = match(2);
+  auto first = std::make_shared<Screen>();
+  auto second = std::make_shared<Screen>();
+  Match* raw = m.get();
+  m->subscribe(first);
+  m->subscribe(second);
+  first->then = [&](const Event&) { raw->unsubscribe(second); };
+  m->bowl({0, Extra::None, true});
+  EXPECT_EQ(second->seen.size(), 2u);
+  m->bowl({});
+  EXPECT_EQ(second->seen.size(), 2u);
+  // A screen that is destroyed in the middle is skipped at once.
+  auto n = match(2);
+  auto killer = std::make_shared<Screen>();
+  auto victim = std::make_shared<Screen>();
+  int heard = 0;
+  victim->then = [&](const Event&) { ++heard; };
+  n->subscribe(killer);
+  n->subscribe(victim);
+  killer->then = [&](const Event&) { victim.reset(); };
+  n->bowl({0, Extra::None, true});
+  EXPECT_EQ(heard, 0);
+}
+static std::string show(const CorrectableMatch& m) {
+  std::ostringstream o;
+  for (int i = 0; i < 2; ++i) { const Score s = m.score(i); o << s.runs << ' ' << s.wickets << ' ' << s.balls << ' ' << s.extras << '|'; }
+  for (const char* t : {"a", "b"}) for (int i = 0; i < 4; ++i) {
+    const std::string n = t + std::to_string(i);
+    const BatterCard b = m.batter(n);
+    const BowlerCard w = m.bowler(n);
+    o << b.runs << ' ' << b.balls << ' ' << b.out << ' ' << w.balls << ' ' << w.runs << ' ' << w.wickets << ' ' << w.maidens << '|';
+  }
+  o << m.striker() << ' ' << m.nonStriker() << ' ' << static_cast<int>(m.result().outcome) << ' ' << m.result().margin;
+  return o.str();
+}
+static void chooseAny(CorrectableMatch& m) {
+  for (const char* t : {"a", "b"}) for (int i = 0; i < 4; ++i) if (m.setBowler(t + std::to_string(i)) == Status::Ok) return;
+}
+TEST(Claims, UndoWalksBackThroughEveryRecordedReadout) {
+  std::mt19937 rng(9);
+  int finished = 0;
+  for (int round = 0; round < 60; ++round) {
+    auto m = makeCorrectableMatch(2);
+    fill(*m, 4);
+    m->start();
+    std::vector<std::string> before;
+    for (int i = 0; i < 40 && m->result().outcome == Outcome::InProgress; ++i) {
+      const std::string shown = show(*m);
+      const Ball ball = rng() % 6 == 0 ? Ball{0, Extra::None, true} : Ball{static_cast<int>(1 + rng() % 6), static_cast<Extra>(rng() % 5), false};
+      if (m->bowl(ball) == Status::NoBowler) {
+        chooseAny(*m);
+        if (m->bowl(ball) != Status::Ok) break;
+      }
+      before.push_back(shown);
+    }
+    if (m->result().outcome != Outcome::InProgress) ++finished;
+    while (!before.empty()) {
+      ASSERT_TRUE(m->undoLastBall() == Status::Ok);
+      EXPECT_EQ(show(*m), before.back());
+      before.pop_back();
+    }
+    EXPECT_TRUE(m->undoLastBall() == Status::NothingToUndo);
+  }
+  EXPECT_GT(finished, 20);
+}
+TEST(Claims, AFinishedMatchCanBeReopened) {
+  auto m = makeCorrectableMatch(1);
+  fill(*m, 2);
+  m->start();
+  auto tv = std::make_shared<Screen>();
+  m->setBowler("b0");
+  m->bowl({1, Extra::None, false});
+  m->bowl({0, Extra::None, true});
+  m->setBowler("a0");
+  m->subscribe(tv);
+  m->bowl({0, Extra::None, true});
+  EXPECT_TRUE(tv->seen.back().kind == EventKind::MatchEnd);
+  EXPECT_TRUE(m->result().outcome == Outcome::FirstTeamWon);
+  const auto heard = tv->seen.size();
+  EXPECT_TRUE(m->undoLastBall() == Status::Ok);
+  EXPECT_EQ(tv->seen.size(), heard + 1);
+  EXPECT_TRUE(tv->seen.back().kind == EventKind::Undo);
+  EXPECT_TRUE(m->result().outcome == Outcome::InProgress);
+}`,
 };
 
 describe("mock review-question claims", () => {
