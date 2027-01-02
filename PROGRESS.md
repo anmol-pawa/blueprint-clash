@@ -1542,3 +1542,13 @@ See `DECISIONS.md` (the routine proceeds with its recommendation and logs it the
 - The screenshots showed readable questions, answers and debriefs on the phone, and the four problems at the top of the mock list. Nothing had to be changed.
 - Known gaps: 22 eligible workshops still use the general questions (C14c3 to C14c7). G5 is open.
 - Next: C14c3 (`tic-tac-toe`, `chess`, `card-game`, `scoreboard`), or D3f2 on the way to the Siege.
+
+## 2027-01-02: C14c3 Mock review banks for tic-tac-toe, chess, card game and scoreboard
+- Start-of-run hygiene: lock was free, main green (CI and Pages). Unmerged branches: only the deploy branch `gh-pages` and the dependabot branch `all-6f8fb34533` (left alone, not part of this box). C3c3 still waits for the Siege, so C14c3 was the first open box.
+- Four new banks in `content/mock/` (8, 7, 8 and 8 questions), over all five dimensions and three levels. 14 of the 32 eligible workshops now have their own bank.
+- The questions ask about the reference as it is, weak spots included: no upper limit for the board size, a chess game object that may be moved although its parts refer to each other, a dealer total that gives a hidden card away, and a listener that bowls from inside `onEvent`, so that the others hear ball two before ball one.
+- 31 new claims in `content/verify/mock-claims.verify.ts` replay the quoted behaviour. Random games are compared with a full board scan, hand totals with a brute force over every ace, and undo with readouts noted before each ball. The chess count at four plies (197,281) is reproduced, and contains no castling, en passant or promotion.
+- The length check caught the first draft: the strong answer was the longest in 30 of 31 questions. Now it is in 13 of 31.
+- Verification: `lint` (0 errors, 10 existing warnings), `typecheck`, `npm test` (Test Files  86 passed, Tests  1479 passed), `build`, `build:pages` pass. `content:verify`: 8 suites pass (139 tests). `exercises.verify.ts` and `workshop.verify.ts` were not run (hours; nothing under `content/workshop` or `content/exercises` changed). Playwright on the static export at 1280x900 and iPhone 14: every question of the four banks answered, every debrief opened, and the mock list. No console errors, no horizontal overflow, no raw backticks. The screenshots viewed (one question and one debrief per bank and size, and the desktop list) were readable.
+- Known gaps: 18 eligible workshops still use the general questions (C14c4 to C14c7). The weak spots above are taught, not fixed, in the references. G5 is open.
+- Next: C14c4 (`kv-store`, `file-system`, `text-editor`, `spreadsheet`), or D3f2 on the way to the Siege.
